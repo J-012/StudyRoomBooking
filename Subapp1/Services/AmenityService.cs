@@ -6,7 +6,6 @@ namespace StudyRoomBooking.Services;
 public class AmenityService(IAmenityRepository repository) : IAmenityService
 {
     public Task<List<Amenity>> GetAllAsync() => repository.GetAllAsync();
-    public Task<Amenity?> GetByIdAsync(int id) => repository.GetByIdAsync(id);
 
     public async Task<string?> CreateAsync(Amenity amenity)
     {

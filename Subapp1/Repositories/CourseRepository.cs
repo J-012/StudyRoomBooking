@@ -12,7 +12,6 @@ public class CourseRepository : ICourseRepository
         _context = context;
     }
 
-    // Hent alle emner
     public Task<List<Course>> GetAllAsync()
     {
         return _context.Courses
@@ -21,41 +20,34 @@ public class CourseRepository : ICourseRepository
             .ToListAsync();
     }
 
-    // Hent ett emne
+    // The edit flow uses the tracked entity and saves its changes without reattaching it.
     public Task<Course?> GetByCourseCodeAsync(string courseCode)
     {
         return _context.Courses
             .FirstOrDefaultAsync(c => c.CourseCode == courseCode);
     }
 
-    // Sjekk om emnekoden finnes fra før
     public Task<bool> CourseCodeExistsAsync(
         string courseCode)
     {
         return _context.Courses.AnyAsync(c => c.CourseCode == courseCode);
     }
 
-    // Sjekk om emnet er knyttet til bookinger
+    // Older bookings also retain a primary-course FK, so deletion checks both links.
     public async Task<bool> HasBookingsAsync(string courseCode)
     {
         return await _context.BookingCourses.AnyAsync(link => link.CourseCode == courseCode) ||
             await _context.Bookings.AnyAsync(booking => booking.CourseCode == courseCode);
     }
 
-    // Opprett emne
     public async Task AddAsync(Course course)
     {
         _context.Courses.Add(course);
         await _context.SaveChangesAsync();
     }
 
-    // Oppdater emne
-    public async Task UpdateAsync(Course course)
-    {
-        await _context.SaveChangesAsync();
-    }
+    public Task SaveChangesAsync() => _context.SaveChangesAsync();
 
-    // Slett emne
     public async Task DeleteAsync(Course course)
     {
         _context.Courses.Remove(course);

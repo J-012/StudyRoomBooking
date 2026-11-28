@@ -13,33 +13,17 @@ public class RoomService : IRoomService
         _roomRepository = roomRepository;
     }
 
-    public Task<List<Room>> GetAllAsync()
-    {
-        return _roomRepository.GetAllAsync();
-    }
-
     public Task<Room?> GetByIdAsync(int id)
     {
         return _roomRepository.GetByIdAsync(id);
     }
 
-    public Task AddAsync(Room room)
-    {
-        return _roomRepository.AddAsync(room);
-    }
-
-    public Task UpdateAsync(Room room)
-    {
-        return _roomRepository.UpdateAsync(room);
-    }
-
-    public Task DeleteAsync(Room room)
-    {
-        return _roomRepository.DeleteAsync(room);
-    }
-
     public async Task<string?> SaveAsync(Room room, List<int> amenityIds)
     {
+        room.RoomNumber = room.RoomNumber?.Trim() ?? string.Empty;
+        if (room.RoomNumber.Length == 0)
+            return "Enter a room number.";
+
         if (!await _roomRepository.BuildingExistsAsync(room.BuildingId))
             return "Select an existing building.";
 

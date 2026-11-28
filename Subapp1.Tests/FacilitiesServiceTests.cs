@@ -90,6 +90,22 @@ public class FacilitiesServiceTests
     }
 
     [Fact]
+    public async Task RoomSave_NormalizesNumberBeforeSaving()
+    {
+        var repository = new Mock<IRoomRepository>();
+        repository.Setup(r => r.BuildingExistsAsync(1)).ReturnsAsync(true);
+        repository.Setup(r => r.GetValidAmenityIdsAsync(It.IsAny<List<int>>()))
+            .ReturnsAsync(new List<int>());
+        var room = new Room { RoomNumber = "  101A  ", BuildingId = 1, Capacity = 6 };
+
+        var error = await new RoomService(repository.Object).SaveAsync(room, []);
+
+        Assert.Null(error);
+        Assert.Equal("101A", room.RoomNumber);
+        repository.Verify(r => r.SaveWithAmenitiesAsync(room, It.IsAny<List<int>>()), Times.Once);
+    }
+
+    [Fact]
     public async Task RoomWithBookings_CannotBeDeletedFromAdmin()
     {
         var repository = new Mock<IRoomRepository>();

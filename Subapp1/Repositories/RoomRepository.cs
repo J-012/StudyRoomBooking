@@ -33,20 +33,6 @@ public class RoomRepository : IRoomRepository
         return _context.Rooms.AnyAsync(room => room.Id == id);
     }
 
-    // Add a new room.
-    public async Task AddAsync(Room room)
-    {
-        _context.Rooms.Add(room);
-        await _context.SaveChangesAsync();
-    }
-
-    // Update an existing room.
-    public async Task UpdateAsync(Room room)
-    {
-        _context.Rooms.Update(room);
-        await _context.SaveChangesAsync();
-    }
-
     // Delete an existing room.
     public async Task DeleteAsync(Room room)
     {
@@ -61,31 +47,7 @@ public class RoomRepository : IRoomRepository
         int? minCapacity,
         int? amenityId)
     {
-        var query = _context.Rooms.AsNoTracking().AsSplitQuery().AsQueryable();
-
-        // Search by room number or building.
-        if (!string.IsNullOrWhiteSpace(searchTerm))
-        {
-            var term = searchTerm.Trim().ToLower();
-
-            query = query.Where(room =>
-                room.RoomNumber.ToLower().Contains(term) ||
-                room.Building!.Name.ToLower().Contains(term));
-        }
-
-        // Filter by building.
-        if (!string.IsNullOrWhiteSpace(building))
-        {
-            query = query.Where(room =>
-                room.Building!.Name == building);
-        }
-
-        // Filter by minimum capacity.
-        if (minCapacity.HasValue)
-        {
-            query = query.Where(room =>
-                room.Capacity >= minCapacity.Value);
-        }
+        var query = FilterRooms(searchTerm, building, minCapacity);
 
         if (amenityId.HasValue)
         {
@@ -101,22 +63,6 @@ public class RoomRepository : IRoomRepository
             .ToListAsync();
     }
 
-    public async Task<List<Room>> GetRoomsWithBookingsAsync(
-    DateTime startTime,
-    DateTime endTime)
-    {
-        return await _context.Rooms
-            .AsNoTracking()
-            .AsSplitQuery()
-            .Include(r => r.Building)
-            .Include(r => r.Bookings
-                .Where(b => b.StartTime < endTime &&
-                            b.EndTime > startTime))
-                .ThenInclude(b => b.Participants)
-                    .ThenInclude(bp => bp.Participant)
-            .ToListAsync();
-    }
-
     public async Task<List<Room>> SearchWithBookingsAsync(
         string? searchTerm,
         string? building,
@@ -124,36 +70,7 @@ public class RoomRepository : IRoomRepository
         DateTime startTime,
         DateTime endTime)
     {
-        var query = _context.Rooms
-            .AsNoTracking()
-            .AsSplitQuery()
-            .AsQueryable();
-
-        // Search by room number or building.
-        if (!string.IsNullOrWhiteSpace(searchTerm))
-        {
-            searchTerm = searchTerm.Trim();
-
-            query = query.Where(room =>
-                room.RoomNumber.Contains(searchTerm) ||
-                room.Building!.Name.Contains(searchTerm));
-        }
-
-        // Filter by building.
-        if (!string.IsNullOrWhiteSpace(building))
-        {
-            building = building.Trim();
-
-            query = query.Where(room =>
-                room.Building!.Name == building);
-        }
-
-        // Filter by minimum capacity.
-        if (minCapacity.HasValue)
-        {
-            query = query.Where(room =>
-                room.Capacity >= minCapacity.Value);
-        }
+        var query = FilterRooms(searchTerm, building, minCapacity);
 
         // Load bookings that overlap the selected time interval.
         return await query
@@ -170,6 +87,28 @@ public class RoomRepository : IRoomRepository
             .ToListAsync();
     }
 
+    private IQueryable<Room> FilterRooms(string? searchTerm, string? building, int? minCapacity)
+    {
+        var query = _context.Rooms.AsNoTracking().AsSplitQuery();
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLowerInvariant();
+            query = query.Where(room => room.RoomNumber.ToLower().Contains(term) ||
+                room.Building!.Name.ToLower().Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(building))
+        {
+            var selectedBuilding = building.Trim();
+            query = query.Where(room => room.Building!.Name == selectedBuilding);
+        }
+
+        if (minCapacity.HasValue)
+            query = query.Where(room => room.Capacity >= minCapacity.Value);
+
+        return query;
+    }
+
     public Task<bool> BuildingExistsAsync(int buildingId) =>
         _context.Buildings.AnyAsync(b => b.Id == buildingId);
 
@@ -182,6 +121,7 @@ public class RoomRepository : IRoomRepository
 
     public async Task SaveWithAmenitiesAsync(Room room, List<int> amenityIds)
     {
+        // Edit receives a tracked room with its links loaded; create attaches a new room.
         var selected = amenityIds.ToHashSet();
         foreach (var link in room.RoomAmenities.Where(ra => !selected.Contains(ra.AmenityId)).ToList())
             _context.RoomAmenities.Remove(link);

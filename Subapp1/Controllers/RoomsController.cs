@@ -72,7 +72,7 @@ public class RoomsController(
 
         var room = new Room
         {
-            RoomNumber = input.RoomNumber.Trim(),
+            RoomNumber = input.RoomNumber,
             BuildingId = input.BuildingId,
             Capacity = input.Capacity
         };
@@ -114,7 +114,7 @@ public class RoomsController(
         input.Id = id;
         if (!ModelState.IsValid) return RoomView("Edit", await PopulateOptionsAsync(input));
 
-        room.RoomNumber = input.RoomNumber.Trim();
+        room.RoomNumber = input.RoomNumber;
         room.BuildingId = input.BuildingId;
         room.Capacity = input.Capacity;
 

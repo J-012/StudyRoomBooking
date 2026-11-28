@@ -124,6 +124,7 @@ namespace StudyRoomBooking.Models
                 .HasForeignKey(b => b.CourseCode)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // The composite key prevents selecting the same course twice for one booking.
             modelBuilder.Entity<BookingCourse>(entity =>
             {
                 entity.HasKey(link => new { link.BookingId, link.CourseCode });

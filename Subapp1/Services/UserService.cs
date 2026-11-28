@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using StudyRoomBooking.Models;
 using StudyRoomBooking.Repositories;
@@ -61,7 +62,7 @@ public class UserService : IUserService
             return UserRegistrationResult.Failure("Email is required.");
         }
 
-        if (!email.Contains("@"))
+        if (!new EmailAddressAttribute().IsValid(email))
         {
             return UserRegistrationResult.Failure("Email is not valid.");
         }
@@ -82,6 +83,7 @@ public class UserService : IUserService
         }
 
         var user = new User { UserId = userId, Name = name, Role = UserRole.Student, Email = email };
+        // Only the salted password hash is persisted; authentication verifies against this value.
         user.PasswordHash = _passwordHasher.HashPassword(user, password);
 
         await _userRepository.AddAsync(user);

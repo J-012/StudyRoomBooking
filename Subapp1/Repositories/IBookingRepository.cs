@@ -23,7 +23,7 @@ public interface IBookingRepository
     Task<bool> HasConflictAsync(Booking booking, int? excludedBookingId);
 
     // Add a new booking.
-    Task<Booking> AddAsync(Booking booking);
+    Task AddAsync(Booking booking);
 
     // Save changes to the database.
     Task SaveChangesAsync();
@@ -31,6 +31,6 @@ public interface IBookingRepository
     // Delete an existing booking.
     Task DeleteAsync(Booking booking);
 
-        Task<Booking?> GetWithParticipantsAsync(int bookingId);
+    Task<Booking?> GetWithParticipantsAsync(int bookingId);
 
 }
