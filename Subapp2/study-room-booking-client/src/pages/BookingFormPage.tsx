@@ -6,7 +6,7 @@ import { getCourses } from '../api/coursesApi'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useAvailableRooms } from '../hooks/useAvailableRooms'
 import BookingFormPanel from '../components/bookings/BookingFormPanel'
-import { createFormFromParams } from '../utils/bookingForm'
+import { createFormFromParams, hasLockedSelection, roomOverviewHref } from '../utils/bookingForm'
 import type { BookingForm } from '../utils/bookingForm'
 import { validateBookingTimes } from '../utils/bookingTime'
 import { hasValidCourseSelection } from '../utils/bookingCourses'
@@ -24,26 +24,33 @@ export default function BookingFormPage() {
 function BookingFormLoader({ id }: { id: string | undefined }) {
     const [params] = useSearchParams()
     const bookingId = id === undefined ? null : Number(id)
+    const locked = bookingId === null && hasLockedSelection(params)
     const loadBooking = useCallback(async () => {
         if (bookingId === null) return null
-        if (!Number.isSafeInteger(bookingId) || bookingId <= 0) throw new Error('Ugyldig booking.')
+        if (!Number.isSafeInteger(bookingId) || bookingId <= 0) throw new Error('Invalid booking.')
         const booking = await getBooking(bookingId)
-        if (!booking.canManage) throw new Error('Du kan ikke endre denne bookingen.')
+        if (!booking.canManage) throw new Error('You cannot edit this booking.')
         return booking
     }, [bookingId])
-    const { data: booking, loading, error, refresh } = useAsyncData(loadBooking, 'Kunne ikke hente bookingen.')
+    const { data: booking, loading, error, refresh } = useAsyncData(loadBooking, 'Could not load the booking.')
 
     return (
         <main className="container py-5" style={{ maxWidth: 760 }}>
-            <Link to="/bookings" className="text-secondary">Til bookinger</Link>
+            {locked
+                ? <Link to="/room-overview" className="text-secondary">Back to room overview</Link>
+                : <Link to="/bookings" className="text-secondary">Back to bookings</Link>}
             <header className="mt-3 mb-4">
-                <h1 className="h2 fw-bold">{bookingId === null ? 'Book et studierom' : 'Endre booking'}</h1>
-                <p className="text-secondary">Velg rom, tidspunkt, emner og tema for studieøkten.</p>
+                <h1 className="h2 fw-bold">{bookingId === null ? 'Book a study room' : 'Edit booking'}</h1>
+                <p className="text-secondary">
+                    {locked
+                        ? 'Add courses and a topic to finish your booking.'
+                        : 'Choose a time, a room, courses and a topic for the study session.'}
+                </p>
             </header>
-            {loading ? <p role="status">Henter booking…</p> : error ? (
-                <div className="error-message" role="alert">{error} <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Prøv igjen</button></div>
+            {loading ? <p role="status">Loading booking…</p> : error ? (
+                <div className="error-message" role="alert">{error} <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Try again</button></div>
             ) : (
-                <BookingEditor key={bookingId ?? params.toString()} booking={booking} params={params} />
+                <BookingEditor key={bookingId ?? params.toString()} booking={booking} params={params} locked={locked} />
             )}
         </main>
     )
@@ -52,6 +59,7 @@ function BookingFormLoader({ id }: { id: string | undefined }) {
 interface BookingEditorProps {
     booking: Booking | null
     params: URLSearchParams
+    locked: boolean
 }
 
 /** Initializes a booking from its saved values, including legacy bookings without courses. */
@@ -64,16 +72,17 @@ function initialForm(booking: Booking | null, params: URLSearchParams): BookingF
         date: booking.startTime.slice(0, 10),
         start: booking.startTime.slice(11, 16),
         end: booking.endTime.slice(11, 16),
+        isPrivate: booking.isPrivate,
     }
 }
 
 /** Shares validation, availability and submit behavior between create and edit. */
-function BookingEditor({ booking, params }: BookingEditorProps) {
+function BookingEditor({ booking, params, locked }: BookingEditorProps) {
     const navigate = useNavigate()
     const [form, setForm] = useState(() => initialForm(booking, params))
     const [saving, setSaving] = useState(false)
     const [formError, setFormError] = useState('')
-    const courses = useAsyncData(getCourses, 'Kunne ikke hente emner.')
+    const courses = useAsyncData(getCourses, 'Could not load courses.')
     const availability = useAvailableRooms(form.date, form.start, form.end, booking?.id)
     const selectedRoomId = availability.ready && availability.rooms.some(room => room.id === form.roomId)
         ? form.roomId : 0
@@ -89,12 +98,15 @@ function BookingEditor({ booking, params }: BookingEditorProps) {
         if (saving) return
         const timeError = validateBookingTimes(form.date, form.start, form.end)
         if (timeError) { setFormError(timeError); return }
-        if (!availability.ready || selectedRoomId <= 0) { setFormError('Velg et ledig rom.'); return }
+        if (!availability.ready || selectedRoomId <= 0) {
+            setFormError(locked ? 'This room is no longer available at this time.' : 'Choose an available room.')
+            return
+        }
         if (courses.loading || courses.error || !hasValidCourseSelection(form.courseCodes, courses.data ?? [])) {
-            setFormError('Velg mellom ett og tre ulike, gyldige emner.'); return
+            setFormError('Choose between one and three different, valid courses.'); return
         }
         if (!form.topic.trim() || form.topic.trim().length > 200) {
-            setFormError('Fyll inn et tema på maksimalt 200 tegn.'); return
+            setFormError('Enter a topic of at most 200 characters.'); return
         }
 
         const request: BookingRequest = {
@@ -103,15 +115,16 @@ function BookingEditor({ booking, params }: BookingEditorProps) {
             roomId: selectedRoomId,
             startTime: `${form.date}T${form.start}`,
             endTime: `${form.date}T${form.end}`,
+            isPrivate: form.isPrivate,
         }
         setSaving(true)
         setFormError('')
         try {
             if (booking === null) await createBooking(request)
             else await updateBooking(booking.id, request)
-            navigate('/bookings', { replace: true, state: { message: booking === null ? 'Bookingen er opprettet.' : 'Bookingen er oppdatert.' } })
+            navigate('/bookings', { replace: true, state: { message: booking === null ? 'Your booking has been created.' : 'Your booking has been updated.' } })
         } catch (error) {
-            setFormError(errorText(error, 'Kunne ikke lagre bookingen.'))
+            setFormError(errorText(error, 'Could not save the booking.'))
             availability.refresh()
         } finally {
             setSaving(false)
@@ -120,10 +133,12 @@ function BookingEditor({ booking, params }: BookingEditorProps) {
 
     return (
         <>
-            {booking && booking.courses.length === 0 && <p className="alert alert-info">Denne bookingen har tidligere brukt fritekst ({booking.subject}). Velg et emne før du lagrer.</p>}
+            {booking && booking.courses.length === 0 && <p className="alert alert-info">This booking used free text earlier ({booking.subject}). Choose a course before saving.</p>}
             <BookingFormPanel
                 form={form}
                 isEditing={booking !== null}
+                locked={locked}
+                changeHref={roomOverviewHref(form)}
                 roomsLoading={availability.loading}
                 timesValid={availability.valid}
                 selectedRoomId={selectedRoomId}
@@ -139,7 +154,7 @@ function BookingEditor({ booking, params }: BookingEditorProps) {
                 formError={formError}
                 updateField={updateField}
                 handleSubmit={handleSubmit}
-                cancelEditing={() => navigate('/bookings')}
+                cancelEditing={() => navigate(locked ? roomOverviewHref(form) : '/bookings')}
             />
         </>
     )

@@ -15,6 +15,9 @@ export interface Booking {
     startTime: string
     endTime: string
 
+    // Private sessions are hidden from Open sessions and cannot be joined.
+    isPrivate: boolean
+
     organizerName: string
     // The organizer (if present) plus registered participants.
     attendeeCount: number
@@ -30,4 +33,5 @@ export interface BookingRequest {
     roomId: number
     startTime: string
     endTime: string
+    isPrivate: boolean
 }

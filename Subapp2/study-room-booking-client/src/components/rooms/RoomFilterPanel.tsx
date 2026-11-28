@@ -1,4 +1,6 @@
 import type { Building } from '../../types/Building'
+import TimeSelect from '../TimeSelect'
+import { earliestStartTime, endTimeAfterStartChange, startsInPast } from '../../utils/bookingTime'
 
 export interface RoomFilters {
     search: string
@@ -21,103 +23,29 @@ interface RoomFilterPanelProps {
 
 const capacityOptions = [0, 2, 4, 6, 8, 10]
 
-/** Presents the controlled search and availability filters for the room overview. */
+/**
+ * Filters for the room overview. The time comes first, because which rooms
+ * are relevant depends on when you need one.
+ */
 export default function RoomFilterPanel({ filters, buildings, minDate, timesValid, availabilityReady, updateFilter }: RoomFilterPanelProps) {
     const { search, buildingId, minCapacity, date, start, end, onlyAvailable } = filters
 
+    /** Changing the start also moves the end if it would no longer be valid. */
+    function changeStart(value: string) {
+        updateFilter('start', value)
+        updateFilter('end', endTimeAfterStartChange(value, end))
+    }
+
     return (
-        <section className="card filter-panel sticky-panel" aria-label="Filtre">
+        <section className="card filter-panel sticky-panel" aria-label="Filters">
             <div className="card-body p-3 p-md-4">
-                <div className="row g-3">
-                    <div className="col-12">
-                        <label
-                            className="form-label"
-                            htmlFor="room-search"
-                        >
-                            Søk
-                        </label>
-                        <input
-                            id="room-search"
-                            type="search"
-                            className="form-control"
-                            placeholder="Romnummer eller bygg"
-                            value={search}
-                            onChange={(e) =>
-                                updateFilter('search', e.target.value)
-                            }
-                        />
-                    </div>
-
-                    <div className="col-6 col-lg-12">
-                        <label
-                            className="form-label"
-                            htmlFor="room-building"
-                        >
-                            Bygg
-                        </label>
-
-                        <select
-                            id="room-building"
-                            className="form-select"
-                            value={buildingId}
-                            onChange={(event) =>
-                                updateFilter('buildingId', Number(event.target.value))
-                            }
-                        >
-                            <option value={0}>
-                                Alle bygg
-                            </option>
-
-                            {buildings.map(
-                                (building) => (
-                                    <option
-                                        key={building.id}
-                                        value={building.id}
-                                    >
-                                        {building.name}
-                                    </option>
-                                )
-                            )}
-                        </select>
-                    </div>
-
-                    <div className="col-6 col-lg-12">
-                        <label
-                            className="form-label"
-                            htmlFor="room-capacity"
-                        >
-                            Plasser
-                        </label>
-                        <select
-                            id="room-capacity"
-                            className="form-select"
-                            value={minCapacity}
-                            onChange={(e) =>
-                                updateFilter('minCapacity', Number(e.target.value))
-                            }
-                        >
-                            {capacityOptions.map((value) => (
-                                <option key={value} value={value}>
-                                    {value === 0
-                                        ? 'Alle størrelser'
-                                        : `Minst ${value}`}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                </div>
-
-                <hr className="my-3" />
-
-                <span className="filter-heading">Tidsrom</span>
+                {/* 1. When */}
+                <span className="filter-heading">When do you need a room?</span>
 
                 <div className="row g-3 align-items-end">
                     <div className="col-12 col-md-4 col-lg-12">
-                        <label
-                            className="form-label"
-                            htmlFor="room-date"
-                        >
-                            Dato
+                        <label className="form-label" htmlFor="room-date">
+                            Date
                         </label>
                         <input
                             id="room-date"
@@ -125,45 +53,31 @@ export default function RoomFilterPanel({ filters, buildings, minDate, timesVali
                             className="form-control"
                             min={minDate}
                             value={date}
-                            onChange={(e) =>
-                                updateFilter('date', e.target.value)
-                            }
+                            onChange={(e) => updateFilter('date', e.target.value)}
                         />
                     </div>
 
                     <div className="col-6 col-md-4 col-lg-6">
-                        <label
-                            className="form-label"
-                            htmlFor="room-start"
-                        >
-                            Fra
+                        <label className="form-label" htmlFor="room-start">
+                            Start
                         </label>
-                        <input
+                        <TimeSelect
                             id="room-start"
-                            type="time"
-                            step={900}
-                            className="form-control"
                             value={start}
-                            onChange={(e) =>
-                                updateFilter('start', e.target.value)
-                            }
+                            minTime={earliestStartTime(date)}
+                            onChange={changeStart}
                         />
                     </div>
 
                     <div className="col-6 col-md-4 col-lg-6">
-                        <label
-                            className="form-label"
-                            htmlFor="room-end"
-                        >
-                            Til
+                        <label className="form-label" htmlFor="room-end">
+                            End
                         </label>
-                        <input
+                        <TimeSelect
                             id="room-end"
-                            type="time"
-                            step={900}
-                            className="form-control"
                             value={end}
-                            onChange={(e) => updateFilter('end', e.target.value)}
+                            startTime={start}
+                            onChange={(value) => updateFilter('end', value)}
                         />
                     </div>
 
@@ -176,25 +90,82 @@ export default function RoomFilterPanel({ filters, buildings, minDate, timesVali
                                 className="form-check-input"
                                 checked={onlyAvailable}
                                 disabled={!onlyAvailable && (!timesValid || !availabilityReady)}
-                                onChange={(e) =>
-                                    updateFilter('onlyAvailable', e.target.checked)
-                                }
+                                onChange={(e) => updateFilter('onlyAvailable', e.target.checked)}
                             />
-                            <label
-                                className="form-check-label"
-                                htmlFor="only-available"
-                            >
-                                Vis bare ledige rom
+                            <label className="form-check-label" htmlFor="only-available">
+                                Show available rooms only
                             </label>
                         </div>
                     </div>
                 </div>
 
-                {start !== '' && end !== '' && end <= start && (
+                {start !== '' && end !== '' && end <= start ? (
                     <p className="text-danger small mt-2 mb-0">
-                        Sluttid må være etter starttid.
+                        The end time must be after the start time.
+                    </p>
+                ) : startsInPast(date, start) && (
+                    <p className="text-danger small mt-2 mb-0">
+                        This time has already passed. Choose a later time.
                     </p>
                 )}
+
+                <hr className="my-3" />
+
+                {/* 2. Where */}
+                <span className="filter-heading">Narrow it down</span>
+
+                <div className="row g-3">
+                    <div className="col-12">
+                        <label className="form-label" htmlFor="room-search">
+                            Search
+                        </label>
+                        <input
+                            id="room-search"
+                            type="search"
+                            className="form-control"
+                            placeholder="Room number or building"
+                            value={search}
+                            onChange={(e) => updateFilter('search', e.target.value)}
+                        />
+                    </div>
+
+                    <div className="col-6 col-lg-12">
+                        <label className="form-label" htmlFor="room-building">
+                            Building
+                        </label>
+                        <select
+                            id="room-building"
+                            className="form-select"
+                            value={buildingId}
+                            onChange={(event) => updateFilter('buildingId', Number(event.target.value))}
+                        >
+                            <option value={0}>All buildings</option>
+                            {buildings.map((building) => (
+                                <option key={building.id} value={building.id}>
+                                    {building.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div className="col-6 col-lg-12">
+                        <label className="form-label" htmlFor="room-capacity">
+                            Seats
+                        </label>
+                        <select
+                            id="room-capacity"
+                            className="form-select"
+                            value={minCapacity}
+                            onChange={(e) => updateFilter('minCapacity', Number(e.target.value))}
+                        >
+                            {capacityOptions.map((value) => (
+                                <option key={value} value={value}>
+                                    {value === 0 ? 'Any size' : `At least ${value}`}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
             </div>
         </section>
     )

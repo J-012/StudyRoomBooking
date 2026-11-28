@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 
 import { getRooms } from '../api/roomsApi'
 import { getBuildings } from '../api/buildingsApi'
 import { useAuth } from '../context/useAuth'
 import type { Room } from '../types/Room'
-import { getDefaultBookingWindow } from '../utils/bookingTime'
-import { formatDay } from '../utils/dateFormatting'
+import { getDefaultBookingWindow, startsInPast } from '../utils/bookingTime'
+import { readTimeWindow } from '../utils/bookingForm'
+import { formatDay, formatLocalDate } from '../utils/dateFormatting'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useAvailableRooms } from '../hooks/useAvailableRooms'
 import RoomCard from '../components/rooms/RoomCard'
@@ -21,21 +23,30 @@ async function loadRoomOverview() {
     return { rooms, buildings }
 }
 
-/** Creates a fresh set of room filters with the default booking time. */
-function createDefaultFilters(): RoomFilters {
-    return { search: '', buildingId: 0, minCapacity: 0, onlyAvailable: false, ...getDefaultBookingWindow() }
+/**
+ * Creates a fresh set of room filters. A time window in the URL (from "Change"
+ * on the booking page) is used if valid; otherwise the next free quarter-hour.
+ */
+function createDefaultFilters(params?: URLSearchParams): RoomFilters {
+    const timeWindow = (params && readTimeWindow(params)) ?? getDefaultBookingWindow()
+    return { search: '', buildingId: 0, minCapacity: 0, onlyAvailable: false, ...timeWindow }
 }
 
 /** Displays rooms with combined filters and live availability. */
 function RoomOverviewPage() {
     const { isAuthenticated } = useAuth()
-    const [filters, setFilters] = useState(createDefaultFilters)
-    const [minDate] = useState(() => filters.date)
+    const [params] = useSearchParams()
+    const [filters, setFilters] = useState(() => createDefaultFilters(params))
+    // Today, not the initial filter date, so a date from the URL does not block earlier days.
+    const [minDate] = useState(() => formatLocalDate())
     const { search, buildingId, minCapacity, date, start, end, onlyAvailable } = filters
-    const { data, loading, error: loadError, refresh } = useAsyncData(loadRoomOverview, 'Kunne ikke hente rom og bygg.')
+    const { data, loading, error: loadError, refresh } = useAsyncData(loadRoomOverview, 'Could not load rooms and buildings.')
 
     const availability = useAvailableRooms(date, start, end)
-    const { valid: timesValid, loading: checking, rooms: freeRooms, ready } = availability
+    const { loading: checking, rooms: freeRooms } = availability
+    // A time that has already passed is treated like no time chosen: no statuses, no "Book" buttons.
+    const timesValid = availability.valid && !startsInPast(date, start)
+    const ready = availability.ready && timesValid
     const availableIds = useMemo(
         () => ready ? new Set(freeRooms.map(room => room.id)) : null,
         [ready, freeRooms]
@@ -82,29 +93,28 @@ function RoomOverviewPage() {
         setFilters(createDefaultFilters())
     }
 
-    /** Carries the selected room and time window to the booking form. */
+    /** Carries the selected room and time window to the booking form, where they are locked. */
     function bookingLink(room: Room) {
-        const params = new URLSearchParams({ roomId: String(room.id) })
+        const linkParams = new URLSearchParams({ roomId: String(room.id) })
         if (timesValid) {
-            params.set('date', date)
-            params.set('start', start)
-            params.set('end', end)
+            linkParams.set('date', date)
+            linkParams.set('start', start)
+            linkParams.set('end', end)
         }
-        return `/bookings/new?${params}`
+        return `/bookings/new?${linkParams}`
     }
 
     return (
         <main className="container py-5">
             <header className="mb-4">
-                <span className="section-eyebrow">Rom</span>
-                <h1 className="h2 fw-bold mt-1 mb-2">Romoversikt</h1>
+                <span className="section-eyebrow">Rooms</span>
+                <h1 className="h2 fw-bold mt-1 mb-2">Room overview</h1>
                 <p className="text-secondary mb-0">
-                    Se alle grupperom, og sjekk hvilke som er ledige når du
-                    trenger dem.
+                    Choose when you need a room, then see which group rooms are free.
                 </p>
             </header>
 
-            {availability.error && <div className="error-message mb-4" role="alert">{availability.error} <button type="button" className="btn btn-sm btn-light" onClick={availability.refresh}>Prøv igjen</button></div>}
+            {availability.error && <div className="error-message mb-4" role="alert">{availability.error} <button type="button" className="btn btn-sm btn-light" onClick={availability.refresh}>Try again</button></div>}
 
             <div className="row g-4">
                 {/* Filter panel */}
@@ -124,13 +134,13 @@ function RoomOverviewPage() {
                     {/* Results summary */}
                     <div className="results-bar">
                         <p className="mb-0">
-                            {loading ? 'Henter rom…' : loadError ? 'Rom kunne ikke hentes' : waitingForAvailability ? 'Ledighet ikke bekreftet' : (
-                                <><strong>{filteredRooms.length}</strong> rom</>
+                            {loading ? 'Loading rooms…' : loadError ? 'Rooms could not be loaded' : waitingForAvailability ? 'Availability not confirmed' : (
+                                <><strong>{filteredRooms.length}</strong> {filteredRooms.length === 1 ? 'room' : 'rooms'}</>
                             )}
                             {!loading && !loadError && timesValid && freeCount !== null && (
                                 <span className="text-secondary">
                                     {' '}
-                                    · {freeCount} av {rooms.length} ledige{' '}
+                                    · {freeCount} of {rooms.length} free{' '}
                                     {formatDay(date)}, {start}–{end}
                                 </span>
                             )}
@@ -142,7 +152,7 @@ function RoomOverviewPage() {
                                 className="btn btn-link btn-sm text-secondary text-decoration-none p-0"
                                 onClick={resetFilters}
                             >
-                                Nullstill filtre
+                                Reset filters
                             </button>
                         )}
                     </div>
@@ -161,26 +171,26 @@ function RoomOverviewPage() {
                     ) : loadError ? (
                         <div className="error-message" role="alert">
                             {loadError}{' '}
-                            <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Prøv igjen</button>
+                            <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Try again</button>
                         </div>
                     ) : waitingForAvailability ? (
                         <p className="text-secondary" role="status">
-                            {!timesValid ? 'Velg et gyldig tidsrom for å se ledige rom.' : checking ? 'Sjekker ledige rom…' : 'Kunne ikke bekrefte hvilke rom som er ledige.'}
+                            {!timesValid ? 'Choose a valid time to see available rooms.' : checking ? 'Checking available rooms…' : 'Could not confirm which rooms are available.'}
                         </p>
                     ) : filteredRooms.length === 0 ? (
                         <div className="empty-state">
                             <p className="fw-semibold text-body mb-1">
-                                Ingen rom passer filtrene
+                                No rooms match your filters
                             </p>
                             <p className="mb-3">
-                                Prøv et annet tidspunkt eller færre filtre.
+                                Try a different time or fewer filters.
                             </p>
                             <button
                                 type="button"
                                 className="btn btn-light btn-sm"
                                 onClick={resetFilters}
                             >
-                                Nullstill filtre
+                                Reset filters
                             </button>
                         </div>
                     ) : (

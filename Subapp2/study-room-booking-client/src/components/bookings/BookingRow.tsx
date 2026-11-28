@@ -34,6 +34,9 @@ export default function BookingRow({
                     <span className="booking-chip">
                         {booking.roomNumber} · {booking.building}
                     </span>
+                    {booking.isPrivate && (
+                        <span className="badge rounded-pill text-bg-secondary">Private</span>
+                    )}
                 </div>
 
                 <BookingCourseBadges booking={booking} className="mb-2" />
@@ -58,7 +61,7 @@ export default function BookingRow({
                             disabled={busy}
                             onClick={onEdit}
                         >
-                            Endre
+                            Edit
                         </button>
                     )}
                     <button
@@ -67,7 +70,7 @@ export default function BookingRow({
                         disabled={busy}
                         onClick={onDelete}
                     >
-                        Slett
+                        Delete
                     </button>
                 </div>
             )}

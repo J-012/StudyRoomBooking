@@ -429,6 +429,9 @@ namespace StudyRoomBooking.Api.Migrations
                     b.Property<DateTime>("EndTime")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsPrivate")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("OrganizerUserId")
                         .HasColumnType("TEXT");
 

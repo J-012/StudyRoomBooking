@@ -1,7 +1,23 @@
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../../context/useAuth'
 
-/** Main navigation, adapted to the current user's permissions. */
+/** Up to two initials for the avatar, e.g. "Ismail Hansen" → "IH". */
+function initialsOf(name: string | null | undefined): string {
+    const parts = (name ?? '').trim().split(/\s+/).filter(Boolean)
+    if (parts.length === 0) return '?'
+    const first = parts[0][0]
+    const last = parts.length > 1 ? parts[parts.length - 1][0] : ''
+    return (first + last).toUpperCase()
+}
+
+/** Bootstrap classes for main navigation links; the current page is highlighted. */
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `nav-link ${isActive ? 'active fw-semibold text-dark' : 'text-secondary'}`
+
+/**
+ * Main navigation. Only the pages everyone uses are in the bar; personal
+ * and admin pages are in the dropdown under the user's name.
+ */
 export default function SiteHeader() {
     const { isAuthenticated, isAdmin, fullName, logout } = useAuth()
 
@@ -25,80 +41,78 @@ export default function SiteHeader() {
                         <span className="navbar-toggler-icon"></span>
                     </button>
 
-                    <div
-                        className="collapse navbar-collapse"
-                        id="mainNav"
-                    >
+                    <div className="collapse navbar-collapse" id="mainNav">
                         <ul className="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                             {/* The room overview is public */}
                             <li className="nav-item">
-                                <Link
-                                    className="nav-link text-secondary"
-                                    to="/room-overview"
-                                >
-                                    Romoversikt
-                                </Link>
+                                <NavLink className={navLinkClass} to="/room-overview">
+                                    Room overview
+                                </NavLink>
                             </li>
 
-                            {isAdmin && (
+                            {isAuthenticated && (
                                 <li className="nav-item">
-                                    <Link className="nav-link text-secondary" to="/admin">Administrasjon</Link>
+                                    <NavLink className={navLinkClass} to="/sessions">
+                                        Open sessions
+                                    </NavLink>
                                 </li>
                             )}
 
-                            {/* Study sessions and bookings require authentication */}
-                            {isAuthenticated && (
-                                <>
-                                    <li className="nav-item">
-                                        <Link
-                                            className="nav-link text-secondary"
-                                            to="/sessions"
-                                        >
-                                            Åpne økter
-                                        </Link>
-                                    </li>
-
-                                    <li className="nav-item">
-                                        <Link
-                                            className="nav-link text-secondary"
-                                            to="/bookings"
-                                        >
-                                            {isAdmin ? 'Alle bookinger' : 'Mine bookinger'}
-                                        </Link>
-                                    </li>
-                                </>
-                            )}
-
                             {isAuthenticated ? (
-                                <li className="nav-item mt-2 mt-lg-0 d-flex align-items-center gap-2">
-                                    <span className="text-secondary small">
-                                        {fullName}
-                                    </span>
+                                <li className="nav-item dropdown ms-lg-2">
                                     <button
                                         type="button"
-                                        className="btn btn-outline-secondary px-3"
-                                        onClick={logout}
+                                        className="btn btn-light border d-flex align-items-center gap-2 dropdown-toggle"
+                                        data-bs-toggle="dropdown"
+                                        aria-expanded="false"
                                     >
-                                        Logg ut
+                                        <span
+                                            className="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-semibold"
+                                            style={{ width: 28, height: 28, fontSize: '0.75rem' }}
+                                            aria-hidden="true"
+                                        >
+                                            {initialsOf(fullName)}
+                                        </span>
+                                        <span className="small">{fullName}</span>
                                     </button>
+
+                                    <ul className="dropdown-menu dropdown-menu-end shadow-sm">
+                                        <li>
+                                            <span className="dropdown-item-text small text-secondary">
+                                                Signed in as {isAdmin ? 'admin' : 'student'}
+                                            </span>
+                                        </li>
+                                        <li><hr className="dropdown-divider" /></li>
+                                        <li>
+                                            <Link className="dropdown-item" to="/bookings">
+                                                {isAdmin ? 'All bookings' : 'My bookings'}
+                                            </Link>
+                                        </li>
+                                        {isAdmin && (
+                                            <li>
+                                                <Link className="dropdown-item" to="/admin">
+                                                    Administration
+                                                </Link>
+                                            </li>
+                                        )}
+                                        <li><hr className="dropdown-divider" /></li>
+                                        <li>
+                                            <button type="button" className="dropdown-item text-danger" onClick={logout}>
+                                                Log out
+                                            </button>
+                                        </li>
+                                    </ul>
                                 </li>
                             ) : (
                                 <>
                                     <li className="nav-item mt-2 mt-lg-0">
-                                        <Link
-                                            className="btn btn-outline-dark px-3"
-                                            to="/login"
-                                        >
+                                        <Link className="btn btn-outline-dark px-3" to="/login">
                                             Log in
                                         </Link>
                                     </li>
-
                                     <li className="nav-item mt-2 mt-lg-0">
-                                        <Link
-                                            className="btn btn-primary px-3"
-                                            to="/register"
-                                        >
-                                            Registrer deg
+                                        <Link className="btn btn-primary px-3" to="/register">
+                                            Register
                                         </Link>
                                     </li>
                                 </>

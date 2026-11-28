@@ -39,7 +39,11 @@ public class BookingService : IBookingService
     {
         List<StudySession> sessions = await _bookingRepository.GetUpcomingAsync();
 
-        return sessions.Select(session => ToDto(session, currentUserId, isAdmin)).ToList();
+// Private sessions are only listed for the organizer and people already in them.
+        return sessions
+            .Where(session => !session.IsPrivate
+                || session.OrganizerUserId == currentUserId
+                || IsParticipant(session, currentUserId)).Select(session => ToDto(session, currentUserId, isAdmin)).ToList();
     }
 
     public async Task<BookingDto?> GetByIdAsync(int id, string currentUserId, bool isAdmin)
@@ -77,6 +81,7 @@ public class BookingService : IBookingService
             RoomId = bookingDto.RoomId,
             StartTime = bookingDto.StartTime,
             EndTime = bookingDto.EndTime,
+            IsPrivate = bookingDto.IsPrivate,
             OrganizerUserId = currentUserId
         };
 
@@ -116,6 +121,7 @@ public class BookingService : IBookingService
         session.RoomId = bookingDto.RoomId;
         session.StartTime = bookingDto.StartTime;
         session.EndTime = bookingDto.EndTime;
+        session.IsPrivate = bookingDto.IsPrivate;
 
         await _bookingRepository.SaveChangesAsync();
 
@@ -143,6 +149,11 @@ public class BookingService : IBookingService
         if (session == null)
         {
             return false;
+        }
+
+        if (session.IsPrivate)
+        {
+            throw new ArgumentException("This session is private and cannot be joined.");
         }
 
         if (session.EndTime < DateTime.Now)
@@ -320,6 +331,7 @@ public class BookingService : IBookingService
         Building = session.Room?.Building?.Name ?? string.Empty,
         StartTime = session.StartTime,
         EndTime = session.EndTime,
+        IsPrivate = session.IsPrivate,
         OrganizerName = session.Organizer?.FullName ?? "Unknown",
         Capacity = session.Room?.Capacity ?? 0,
         AttendeeCount = CountAttendees(session),

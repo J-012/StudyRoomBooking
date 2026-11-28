@@ -20,6 +20,7 @@ public class BookingDto
 
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
+    public bool IsPrivate { get; set; }
 
     public string OrganizerName { get; set; } = string.Empty;
 
@@ -56,4 +57,5 @@ public class BookingRequestDto
 
     public DateTime StartTime { get; set; }
     public DateTime EndTime { get; set; }
+    public bool IsPrivate { get; set; }
 }

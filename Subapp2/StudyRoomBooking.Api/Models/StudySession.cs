@@ -36,6 +36,9 @@ public class StudySession
     [ForeignKey(nameof(OrganizerUserId))]
     public ApplicationUser? Organizer { get; set; }
 
+    // Private sessions are hidden from Open sessions and cannot be joined.
+    public bool IsPrivate { get; set; }
+
     // Other users who have joined the session.
     public List<SessionParticipant> Participants { get; set; } = new();
 }
