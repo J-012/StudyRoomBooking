@@ -16,9 +16,6 @@ public interface IRoomRepository
     // Add a new room.
     Task AddAsync(Room room);
 
-    // Update an existing room.
-    Task UpdateAsync(Room room);
-
     // Delete an existing room.
     Task DeleteAsync(Room room);
 
@@ -28,10 +25,6 @@ public interface IRoomRepository
         string? building,
         int? minCapacity,
         int? amenityId);
-
-    Task<List<Room>> GetRoomsWithBookingsAsync(
-        DateTime startTime,
-        DateTime endTime);
 
     Task<List<Room>> SearchWithBookingsAsync(
         string? searchTerm,

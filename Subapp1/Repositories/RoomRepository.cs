@@ -40,13 +40,6 @@ public class RoomRepository : IRoomRepository
         await _context.SaveChangesAsync();
     }
 
-    // Update an existing room.
-    public async Task UpdateAsync(Room room)
-    {
-        _context.Rooms.Update(room);
-        await _context.SaveChangesAsync();
-    }
-
     // Delete an existing room.
     public async Task DeleteAsync(Room room)
     {
@@ -98,22 +91,6 @@ public class RoomRepository : IRoomRepository
             .Include(room => room.RoomAmenities).ThenInclude(link => link.Amenity)
             .OrderBy(room => room.Building!.Name)
             .ThenBy(room => room.RoomNumber)
-            .ToListAsync();
-    }
-
-    public async Task<List<Room>> GetRoomsWithBookingsAsync(
-    DateTime startTime,
-    DateTime endTime)
-    {
-        return await _context.Rooms
-            .AsNoTracking()
-            .AsSplitQuery()
-            .Include(r => r.Building)
-            .Include(r => r.Bookings
-                .Where(b => b.StartTime < endTime &&
-                            b.EndTime > startTime))
-                .ThenInclude(b => b.Participants)
-                    .ThenInclude(bp => bp.Participant)
             .ToListAsync();
     }
 

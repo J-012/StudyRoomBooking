@@ -28,11 +28,6 @@ public class RoomService : IRoomService
         return _roomRepository.AddAsync(room);
     }
 
-    public Task UpdateAsync(Room room)
-    {
-        return _roomRepository.UpdateAsync(room);
-    }
-
     public Task DeleteAsync(Room room)
     {
         return _roomRepository.DeleteAsync(room);

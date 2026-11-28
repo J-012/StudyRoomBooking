@@ -10,8 +10,6 @@ public interface IRoomService
 
     Task AddAsync(Room room);
 
-    Task UpdateAsync(Room room);
-
     Task DeleteAsync(Room room);
     Task<string?> SaveAsync(Room room, List<int> amenityIds);
     Task<string?> DeleteForAdminAsync(int id);
