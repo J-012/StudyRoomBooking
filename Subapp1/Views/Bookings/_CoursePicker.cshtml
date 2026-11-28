@@ -1,7 +1,10 @@
 @model StudyRoomBooking.Models.BookingFormViewModel
+@{
+    var selectedCourseCodes = Model.CourseCodes.ToHashSet(StringComparer.OrdinalIgnoreCase);
+}
 
 <fieldset class="course-picker" data-course-picker>
-    <legend class="h6 fw-bold mb-3">Choose a course</legend>
+    <legend class="h6 fw-bold mb-3">Choose one or more courses</legend>
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-2 mb-3">
         <div class="flex-grow-1">
             <label for="courseSearch" class="form-label">Search courses by course code or name</label>
@@ -18,8 +21,8 @@
             var inputId = $"course-option-{index}";
             <div data-course-card data-course-search-text="@($"{course.CourseCode} {course.Name}")"
                  class="@(index >= 4 ? "d-none" : "")">
-                <input asp-for="CourseCode" type="radio" id="@inputId" value="@course.CourseCode" class="visually-hidden"
-                       required />
+                <input type="checkbox" name="CourseCodes" id="@inputId" value="@course.CourseCode"
+                       checked="@selectedCourseCodes.Contains(course.CourseCode)" class="visually-hidden" />
                 <label for="@inputId" class="course-option">
                     <span class="course-option-text">
                         <span class="course-option-code">@course.CourseCode</span>
@@ -46,5 +49,6 @@
             </button>
         }
     }
-    <span asp-validation-for="CourseCode" class="text-danger d-block mt-2"></span>
+    <span class="text-danger d-block mt-2" data-course-error hidden>Select at least one course.</span>
+    <span asp-validation-for="CourseCodes" class="text-danger d-block mt-2"></span>
 </fieldset>

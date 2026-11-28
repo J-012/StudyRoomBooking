@@ -36,10 +36,10 @@ public class CourseRepository : ICourseRepository
     }
 
     // Sjekk om emnet er knyttet til bookinger
-    public Task<bool> HasBookingsAsync(string courseCode)
+    public async Task<bool> HasBookingsAsync(string courseCode)
     {
-        return _context.Bookings.AnyAsync(b =>
-            b.CourseCode == courseCode);
+        return await _context.BookingCourses.AnyAsync(link => link.CourseCode == courseCode) ||
+            await _context.Bookings.AnyAsync(booking => booking.CourseCode == courseCode);
     }
 
     // Opprett emne

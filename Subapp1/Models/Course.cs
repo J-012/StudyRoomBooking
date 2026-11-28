@@ -18,4 +18,5 @@ public class Course
 
     // Ett emne kan ha flere bookinger
     public List<Booking> Bookings { get; set; } = new();
+    public List<BookingCourse> BookingCourses { get; set; } = new();
 }

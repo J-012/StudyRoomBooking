@@ -11,6 +11,8 @@ public class Booking
 
     public Course? Course { get; set; }
 
+    public List<BookingCourse> BookingCourses { get; set; } = new();
+
     [Required]
     [StringLength(200)]
     public string Topic { get; set; } = string.Empty;

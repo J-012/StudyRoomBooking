@@ -6,9 +6,8 @@ public class BookingFormViewModel
 {
     public int BookingId { get; set; }
 
-    [Required(ErrorMessage = "Please select a course.")]
-    [StringLength(20)]
-    public string CourseCode { get; set; } = string.Empty;
+    [MinLength(1, ErrorMessage = "Select at least one course.")]
+    public List<string> CourseCodes { get; set; } = new();
 
     public List<Course> Courses { get; set; } = new();
 

@@ -50,6 +50,8 @@ using (IServiceScope scope = app.Services.CreateScope())
         scope.ServiceProvider.GetRequiredService<StudyRoomDbContext>();
 
     await context.Database.MigrateAsync();
+    if (app.Environment.IsDevelopment())
+        await DemoBookingSeeder.SeedAsync(context);
 }
 
 // Configure the HTTP request pipeline.

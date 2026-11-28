@@ -14,6 +14,7 @@ namespace StudyRoomBooking.Models
         public DbSet<Participant> Participants { get; set; } = null!;
 
         public DbSet<BookingParticipant> BookingParticipants { get; set; } = null!;
+        public DbSet<BookingCourse> BookingCourses => Set<BookingCourse>();
         public DbSet<Building> Buildings => Set<Building>();
         public DbSet<Amenity> Amenities => Set<Amenity>();
         public DbSet<RoomAmenity> RoomAmenities => Set<RoomAmenity>();
@@ -122,6 +123,15 @@ namespace StudyRoomBooking.Models
                 .WithMany(c => c.Bookings)
                 .HasForeignKey(b => b.CourseCode)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<BookingCourse>(entity =>
+            {
+                entity.HasKey(link => new { link.BookingId, link.CourseCode });
+                entity.HasOne(link => link.Booking).WithMany(booking => booking.BookingCourses)
+                    .HasForeignKey(link => link.BookingId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne(link => link.Course).WithMany(course => course.BookingCourses)
+                    .HasForeignKey(link => link.CourseCode).OnDelete(DeleteBehavior.Restrict);
+            });
 
             modelBuilder.Entity<Participant>(entity =>
             {

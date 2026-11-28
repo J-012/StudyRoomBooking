@@ -5,6 +5,7 @@ using StudyRoomBooking.Models;
 using StudyRoomBooking.Repositories;
 using StudyRoomBooking.Services;
 using StudyRoomBooking.ViewModels;
+using StudyRoomBooking.ViewModels.Admin;
 
 namespace StudyRoomBooking.Controllers;
 
@@ -16,6 +17,7 @@ public class BookingsController : Controller
     private readonly IUserRepository _userRepository;
     private readonly IBookingService _bookingService;
     private readonly ICourseService _courseService;
+    private readonly IBuildingService _buildingService;
     private readonly ILogger<BookingsController> _logger;
 
     public BookingsController(
@@ -24,7 +26,8 @@ public class BookingsController : Controller
         IUserRepository userRepository,
         IBookingService bookingService,
         ILogger<BookingsController> logger,
-        ICourseService courseService
+        ICourseService courseService,
+        IBuildingService buildingService
     )
     {
         _bookingRepository = bookingRepository;
@@ -33,6 +36,7 @@ public class BookingsController : Controller
         _bookingService = bookingService;
         _logger = logger;
         _courseService = courseService;
+        _buildingService = buildingService;
     }
 
     // GET: /Bookings
@@ -50,12 +54,52 @@ public class BookingsController : Controller
 
         var viewModel = new BookingsIndexViewModel
         {
-            MyBookings = await _bookingRepository.GetByUserIdAsync(userId),
-            JoinedBookings = await _bookingRepository.GetJoinedByUserIdAsync(userId),
-            JoinableBookings = await _bookingRepository.GetJoinableBookingsAsync(userId)
+            MyBookings = await _bookingRepository.GetByUserIdAsync(userId)
         };
 
         return View(viewModel);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> JoinedRooms([FromQuery] JoinedRoomsViewModel filters)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId)) return Challenge();
+
+        filters.Buildings = await _buildingService.GetAllAsync();
+        filters.Courses = await _courseService.GetAllAsync();
+        if (filters.Status is not ("all" or "upcoming" or "in-progress" or "completed"))
+            ModelState.AddModelError(nameof(filters.Status), "Invalid status.");
+        if (ModelState.IsValid)
+            filters.Bookings = await _bookingRepository.SearchJoinedAsync(userId, filters);
+        return View(filters);
+    }
+
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<IActionResult> ToJoin([FromQuery] JoinRoomsViewModel filters)
+    {
+        filters.Buildings = await _buildingService.GetAllAsync();
+        filters.Courses = await _courseService.GetAllAsync();
+        if (filters.MinSeats is < 1 or > 100)
+            ModelState.AddModelError(nameof(filters.MinSeats), "Choose between 1 and 100 free seats.");
+        if (ModelState.IsValid)
+            filters.Bookings = await _bookingRepository.SearchPublicSessionsAsync(
+                filters, User.FindFirstValue(ClaimTypes.NameIdentifier));
+        return View(filters);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("/Admin/Bookings")]
+    public async Task<IActionResult> AdminIndex([FromQuery] AdminBookingsViewModel filters)
+    {
+        filters.Buildings = await _buildingService.GetAllAsync();
+        filters.Courses = await _courseService.GetAllAsync();
+        if (filters.Status is not ("all" or "upcoming" or "in-progress" or "completed"))
+            ModelState.AddModelError(nameof(filters.Status), "Invalid status.");
+        if (ModelState.IsValid)
+            filters.Bookings = await _bookingRepository.SearchAdminAsync(filters);
+        return View("~/Views/Admin/Bookings/Index.cshtml", filters);
     }
 
     [HttpGet]
@@ -102,7 +146,7 @@ public class BookingsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("CourseCode,Topic,RoomId,StartDate,StartClock,EndClock,IsPublic")] BookingFormViewModel viewModel)
+    public async Task<IActionResult> Create([Bind("CourseCodes,Topic,RoomId,StartDate,StartClock,EndClock,IsPublic")] BookingFormViewModel viewModel)
     {
         var user = await GetCurrentUserAsync();
 
@@ -116,16 +160,10 @@ public class BookingsController : Controller
             return await ReturnBookingFormAsync(viewModel);
         }
 
-        var course = await _courseService.GetByCourseCodeAsync(viewModel.CourseCode);
+        var selectedCodes = await ValidateCourseSelectionAsync(viewModel);
+        if (selectedCodes is null) return await ReturnBookingFormAsync(viewModel);
 
-        if (course is null)
-        {
-            ModelState.AddModelError(nameof(viewModel.CourseCode), "Please select a valid course.");
-
-            return await ReturnBookingFormAsync(viewModel);
-        }
-
-        var booking = CreateBooking(viewModel, user);
+        var booking = CreateBooking(viewModel, user, selectedCodes);
 
         AddValidationErrors(await _bookingService.ValidateAsync(booking, null));
 
@@ -137,10 +175,10 @@ public class BookingsController : Controller
         await _bookingRepository.AddAsync(booking);
 
         _logger.LogInformation(
-            "Booking {BookingId} created for room {RoomId} and course {CourseCode}.",
+            "Booking {BookingId} created for room {RoomId} and courses {CourseCodes}.",
             booking.BookingId,
             booking.RoomId,
-            booking.CourseCode
+            string.Join(", ", selectedCodes)
         );
 
         return RedirectToAction(nameof(Index));
@@ -156,12 +194,27 @@ public class BookingsController : Controller
             return NotFound();
         }
 
-        var viewModel = new BookingFormViewModel
+        return View(await BuildBookingFormAsync(booking));
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("/Admin/Bookings/Edit/{id:int}")]
+    public async Task<IActionResult> AdminEdit(int id)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(id);
+        return booking is null ? NotFound() : View("~/Views/Admin/Bookings/Edit.cshtml", await BuildBookingFormAsync(booking));
+    }
+
+    private async Task<BookingFormViewModel> BuildBookingFormAsync(Booking booking)
+    {
+        return new BookingFormViewModel
         {
             BookingId = booking.BookingId,
 
             IsPublic = booking.IsPublic,
-            CourseCode = booking.CourseCode ?? string.Empty,
+            CourseCodes = booking.BookingCourses.Count > 0
+                ? booking.BookingCourses.Select(link => link.CourseCode).ToList()
+                : booking.CourseCode is null ? new List<string>() : new List<string> { booking.CourseCode },
             Topic = booking.Topic,
             RoomId = booking.RoomId,
 
@@ -175,7 +228,6 @@ public class BookingsController : Controller
             EndClock = TimeOnly.FromDateTime(booking.EndTime),
         };
 
-        return View(viewModel);
     }
 
     [HttpPost]
@@ -189,21 +241,29 @@ public class BookingsController : Controller
             return NotFound();
         }
 
+        return await SaveEditAsync(existingBooking, viewModel, false);
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("/Admin/Bookings/Edit/{id:int}"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> AdminEdit(int id, BookingFormViewModel viewModel)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(id);
+        return booking is null ? NotFound() : await SaveEditAsync(booking, viewModel, true);
+    }
+
+    private async Task<IActionResult> SaveEditAsync(Booking existingBooking, BookingFormViewModel viewModel, bool admin)
+    {
+        var id = existingBooking.BookingId;
         viewModel.BookingId = id;
 
         if (!ModelState.IsValid)
         {
-            return await ReturnBookingFormAsync(viewModel);
+            return await ReturnEditFormAsync(viewModel, admin);
         }
 
-        var course = await _courseService.GetByCourseCodeAsync(viewModel.CourseCode);
-
-        if (course is null)
-        {
-            ModelState.AddModelError(nameof(viewModel.CourseCode), "Please select a valid course.");
-
-            return await ReturnBookingFormAsync(viewModel);
-        }
+        var selectedCodes = await ValidateCourseSelectionAsync(viewModel);
+        if (selectedCodes is null) return await ReturnEditFormAsync(viewModel, admin);
 
         var candidate = new Booking
         {
@@ -211,7 +271,7 @@ public class BookingsController : Controller
             UserId = existingBooking.UserId,
             UserName = existingBooking.UserName,
 
-            CourseCode = course.CourseCode,
+            CourseCode = selectedCodes[0],
             Topic = viewModel.Topic,
             RoomId = viewModel.RoomId,
 
@@ -224,10 +284,11 @@ public class BookingsController : Controller
 
         if (!ModelState.IsValid)
         {
-            return await ReturnBookingFormAsync(viewModel);
+            return await ReturnEditFormAsync(viewModel, admin);
         }
 
         existingBooking.CourseCode = candidate.CourseCode;
+        SyncBookingCourses(existingBooking, selectedCodes);
         existingBooking.Topic = candidate.Topic;
         existingBooking.RoomId = candidate.RoomId;
         existingBooking.StartTime = candidate.StartTime;
@@ -237,12 +298,19 @@ public class BookingsController : Controller
         await _bookingRepository.SaveChangesAsync();
 
         _logger.LogInformation(
-            "Booking {BookingId} was updated. Course: {CourseCode}.",
+            "Booking {BookingId} was updated. Courses: {CourseCodes}.",
             existingBooking.BookingId,
-            existingBooking.CourseCode
+            string.Join(", ", selectedCodes)
         );
 
-        return RedirectToAction(nameof(Index));
+        return admin ? RedirectToAction(nameof(AdminIndex)) : RedirectToAction(nameof(Index));
+    }
+
+    private async Task<IActionResult> ReturnEditFormAsync(BookingFormViewModel viewModel, bool admin)
+    {
+        viewModel.Rooms = await _roomRepository.GetAllAsync();
+        viewModel.Courses = await _courseService.GetAllAsync();
+        return admin ? View("~/Views/Admin/Bookings/Edit.cshtml", viewModel) : View("Edit", viewModel);
     }
 
     [HttpPost]
@@ -268,6 +336,20 @@ public class BookingsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Admin")]
+    [HttpPost("/Admin/Bookings/Delete/{id:int}"), ValidateAntiForgeryToken]
+    public async Task<IActionResult> AdminDelete(int id)
+    {
+        var booking = await _bookingRepository.GetByIdAsync(id);
+        if (booking is null) return NotFound();
+
+        await _bookingRepository.DeleteAsync(booking);
+        _logger.LogInformation("Admin {AdminId} deleted booking {BookingId}.",
+            User.FindFirstValue(ClaimTypes.NameIdentifier), id);
+        TempData["Success"] = "Booking deleted.";
+        return RedirectToAction(nameof(AdminIndex));
+    }
+
     private async Task<User?> GetCurrentUserAsync()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -285,6 +367,7 @@ public class BookingsController : Controller
     private async Task<IActionResult> ReturnBookingFormAsync(BookingFormViewModel viewModel)
     {
         viewModel.SelectedRoom = await _roomRepository.GetByIdAsync(viewModel.RoomId);
+        viewModel.Rooms = await _roomRepository.GetAllAsync();
         viewModel.Courses = await _courseService.GetAllAsync();
 
         return View(viewModel);
@@ -298,14 +381,48 @@ public class BookingsController : Controller
         }
     }
 
-    private static Booking CreateBooking(BookingFormViewModel viewModel, User user)
+    private async Task<List<string>?> ValidateCourseSelectionAsync(BookingFormViewModel viewModel)
+    {
+        var selectedCodes = (viewModel.CourseCodes ?? new List<string>())
+            .Where(code => !string.IsNullOrWhiteSpace(code))
+            .Select(code => code.Trim().ToUpperInvariant())
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        var availableCodes = (await _courseService.GetAllAsync())
+            .Select(course => course.CourseCode)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        if (selectedCodes.Count == 0 || selectedCodes.Any(code => !availableCodes.Contains(code)))
+        {
+            ModelState.AddModelError(nameof(viewModel.CourseCodes), "Select one or more valid courses.");
+            return null;
+        }
+
+        viewModel.CourseCodes = selectedCodes;
+        return selectedCodes;
+    }
+
+    private static void SyncBookingCourses(Booking booking, IReadOnlyCollection<string> selectedCodes)
+    {
+        var selected = selectedCodes.ToHashSet(StringComparer.Ordinal);
+        foreach (var link in booking.BookingCourses.Where(link => !selected.Contains(link.CourseCode)).ToList())
+            booking.BookingCourses.Remove(link);
+
+        var existing = booking.BookingCourses.Select(link => link.CourseCode).ToHashSet(StringComparer.Ordinal);
+        foreach (var code in selected.Where(code => !existing.Contains(code)))
+            booking.BookingCourses.Add(new BookingCourse { CourseCode = code });
+    }
+
+    private static Booking CreateBooking(BookingFormViewModel viewModel, User user, IReadOnlyList<string> selectedCodes)
     {
         return new Booking
         {
             UserId = user.UserId,
             UserName = user.Name,
             IsPublic = viewModel.IsPublic,
-            CourseCode = viewModel.CourseCode.Trim().ToUpperInvariant(),
+            CourseCode = selectedCodes[0],
+            BookingCourses = selectedCodes.Select(code => new BookingCourse { CourseCode = code }).ToList(),
             Topic = viewModel.Topic,
             RoomId = viewModel.RoomId,
 
@@ -328,7 +445,7 @@ public class BookingsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Join(int id, bool returnToRooms = false)
+    public async Task<IActionResult> Join(int id)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -361,14 +478,12 @@ public class BookingsController : Controller
             );
         }
 
-        return returnToRooms
-            ? RedirectToAction("Index", "Rooms")
-            : RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(ToJoin));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Leave(int id, bool returnToRooms = false)
+    public async Task<IActionResult> Leave(int id, bool returnToJoin = false)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
@@ -401,9 +516,7 @@ public class BookingsController : Controller
             );
         }
 
-        return returnToRooms
-            ? RedirectToAction("Index", "Rooms")
-            : RedirectToAction(nameof(Index));
+        return RedirectToAction(returnToJoin ? nameof(ToJoin) : nameof(JoinedRooms));
     }
 
     [HttpPost]

@@ -50,6 +50,7 @@
                                         <a class="dropdown-item" asp-controller="Bookings" asp-action="Index">My
                                             Bookings</a>
                                         </li>
+                                        <li><a class="dropdown-item" asp-controller="Bookings" asp-action="JoinedRooms">Joined rooms</a></li>
                                         <li>
                                             <hr class="dropdown-divider" />
                                         </li>
@@ -82,6 +83,7 @@
                             <div>&copy; @DateTime.Now.Year - Study Room Booking</div>
                             <div class="d-flex gap-4">
                                 <a asp-area="" asp-controller="Rooms" asp-action="Index">Rooms</a>
+                                <a asp-area="" asp-controller="Bookings" asp-action="ToJoin">Rooms to join</a>
                                 <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                             </div>
                         </div>

@@ -89,6 +89,22 @@ namespace StudyRoomBooking.Mvc.Migrations
                     b.ToTable("Bookings");
                 });
 
+            modelBuilder.Entity("StudyRoomBooking.Models.BookingCourse", b =>
+                {
+                    b.Property<int>("BookingId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CourseCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("BookingId", "CourseCode");
+
+                    b.HasIndex("CourseCode");
+
+                    b.ToTable("BookingCourses");
+                });
+
             modelBuilder.Entity("StudyRoomBooking.Models.BookingParticipant", b =>
                 {
                     b.Property<int>("BookingId")
@@ -314,6 +330,25 @@ namespace StudyRoomBooking.Mvc.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("StudyRoomBooking.Models.BookingCourse", b =>
+                {
+                    b.HasOne("StudyRoomBooking.Models.Booking", "Booking")
+                        .WithMany("BookingCourses")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StudyRoomBooking.Models.Course", "Course")
+                        .WithMany("BookingCourses")
+                        .HasForeignKey("CourseCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("Course");
+                });
+
             modelBuilder.Entity("StudyRoomBooking.Models.BookingParticipant", b =>
                 {
                     b.HasOne("StudyRoomBooking.Models.Booking", "Booking")
@@ -381,6 +416,8 @@ namespace StudyRoomBooking.Mvc.Migrations
 
             modelBuilder.Entity("StudyRoomBooking.Models.Booking", b =>
                 {
+                    b.Navigation("BookingCourses");
+
                     b.Navigation("Participants");
                 });
 
@@ -391,6 +428,8 @@ namespace StudyRoomBooking.Mvc.Migrations
 
             modelBuilder.Entity("StudyRoomBooking.Models.Course", b =>
                 {
+                    b.Navigation("BookingCourses");
+
                     b.Navigation("Bookings");
                 });
 

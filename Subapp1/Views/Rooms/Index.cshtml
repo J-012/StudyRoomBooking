@@ -1,11 +1,9 @@
 @model StudyRoomBooking.ViewModels.RoomsIndexViewModel
-@using System.Security.Claims
 @using System.Globalization
 
 @{
     ViewData["Title"] = "Study Rooms";
 
-    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
     var dateValue = Model.Date.ToString("yyyy-MM-dd");
     var startValue = Model.StartTime.ToString(@"hh\:mm");
     var endValue = Model.EndTime.ToString(@"hh\:mm");
@@ -128,8 +126,10 @@
                     <div>
                         <h1 class="h2 fw-bold mt-1 mb-2">Study Rooms</h1>
                         <p class="text-secondary mb-0">
-                            Find an available room or join an existing study session.
+                            Find an available room for your next study session.
                         </p>
+                        <a asp-controller="Bookings" asp-action="ToJoin"
+                           class="small fw-semibold d-inline-block mt-2">Looking for a session to join?</a>
                     </div>
 
                     <div class="d-flex align-items-center gap-2">
@@ -158,7 +158,9 @@
             @if (Model.Rooms.Any())
             {
                 <div class="row g-3" data-load-more data-load-more-size="9" data-load-more-label="rooms">
-                    @{ var roomIndex = 0; }
+                    @{
+                        var roomIndex = 0;
+                    }
                     @foreach (var room in Model.Rooms)
                     {
                         var isBooked = room.Bookings.Any();
@@ -222,106 +224,6 @@
                                         }
                                     </div>
 
-                                    @if (isBooked)
-                                    {
-                                        <div class="border-top mt-3 pt-3">
-
-                                            <p class="small fw-semibold mb-3">
-                                                Study sessions
-                                            </p>
-
-                                            @foreach (var booking in room.Bookings.OrderBy(b => b.StartTime))
-                                            {
-                                                var occupied = booking.Participants.Count + 1;
-                                                var isFull = occupied >= room.Capacity;
-                                                var isOwner = booking.UserId == currentUserId;
-
-                                                var hasJoined = booking.Participants.Any(
-                                                    bp => bp.Participant.UserId == currentUserId);
-
-                                                var hasStarted = booking.StartTime <= DateTime.Now;
-
-                                                @if (!booking.IsPublic && !isOwner && !hasJoined)
-                                                {
-                                                    <div class="border rounded-3 p-3 mb-3">
-                                                        <span class="fw-semibold">Private session</span>
-                                                        <p class="small text-secondary mb-0">This room is reserved.</p>
-                                                    </div>
-                                                }
-                                                else
-                                                {
-                                                    <div class="border rounded-3 p-3 mb-3">
-
-                                                        <div class="d-flex justify-content-between gap-2 mb-2">
-                                                            <span class="fw-semibold">
-                                                                @booking.Topic
-                                                            </span>
-
-                                                            <span class="badge bg-light text-dark border">
-                                                                @occupied / @room.Capacity
-                                                            </span>
-                                                        </div>
-
-                                                        <p class="small text-secondary mb-2">
-                                                            @booking.StartTime.ToString("dd MMM yyyy")
-                                                            ·
-                                                            @booking.StartTime.ToString("HH:mm")
-                                                            -
-                                                            @booking.EndTime.ToString("HH:mm")
-                                                        </p>
-
-                                                        <p class="small text-secondary mb-3">
-                                                            Hosted by @booking.UserName
-                                                        </p>
-
-                                                        @if (isOwner)
-                                                        {
-                                                            <span class="btn btn-outline-secondary w-100 disabled">
-                                                                Your session
-                                                            </span>
-                                                        }
-                                                        else if (hasJoined)
-                                                        {
-                                                            <form asp-controller="Bookings" asp-action="Leave" asp-route-id="@booking.BookingId"
-                                                                  method="post">
-
-                                                                <input type="hidden" name="returnToRooms" value="true" />
-
-                                                                <button type="submit" class="btn btn-outline-danger w-100">
-                                                                    Leave session
-                                                                </button>
-                                                            </form>
-                                                        }
-                                                        else if (hasStarted)
-                                                        {
-                                                            <button class="btn btn-secondary w-100" disabled>
-                                                                Session started
-                                                            </button>
-                                                        }
-                                                        else if (isFull)
-                                                        {
-                                                            <button class="btn btn-secondary w-100" disabled>
-                                                                Session full
-                                                            </button>
-                                                        }
-                                                        else
-                                                        {
-                                                            <form asp-controller="Bookings" asp-action="Join" asp-route-id="@booking.BookingId"
-                                                                  method="post">
-
-                                                                <input type="hidden" name="returnToRooms" value="true" />
-
-                                                                <button type="submit" class="btn btn-primary w-100">
-                                                                    Join session
-                                                                </button>
-                                                            </form>
-                                                        }
-
-                                                    </div>
-                                                }
-                                            }
-                                        </div>
-                                    }
                                 </div>
 
                                 <div class="card-footer px-3 px-md-4 pb-3 pb-md-4 pt-0">
@@ -339,7 +241,7 @@
                                     {
                                         <button type="button" class="btn btn-outline-secondary w-100 fw-semibold" disabled
                                                 title="@(selectedIntervalError ?? "This room is unavailable for the selected time.")">
-                                            @(selectedIntervalError ?? "Room unavailable")
+                                            @(selectedIntervalError ?? "Room unavailable at this time")
                                         </button>
                                     }
 

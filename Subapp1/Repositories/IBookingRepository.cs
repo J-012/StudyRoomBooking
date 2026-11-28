@@ -1,4 +1,6 @@
 using StudyRoomBooking.Models;
+using StudyRoomBooking.ViewModels;
+using StudyRoomBooking.ViewModels.Admin;
 
 namespace StudyRoomBooking.Repositories;
 
@@ -7,9 +9,11 @@ public interface IBookingRepository
     // Get all bookings for a specific user by their user ID
     Task<List<Booking>> GetByUserIdAsync(string userId);
 
-    Task<List<Booking>> GetJoinedByUserIdAsync(string userId);
+    Task<List<Booking>> SearchJoinedAsync(string userId, JoinedRoomsViewModel filters);
 
-    Task<List<Booking>> GetJoinableBookingsAsync(string userId);
+    Task<List<Booking>> SearchPublicSessionsAsync(JoinRoomsViewModel filters, string? userId);
+    Task<List<Booking>> SearchAdminAsync(AdminBookingsViewModel filters);
+    Task<Booking?> GetByIdAsync(int bookingId);
 
     // Get a specific booking for a user by booking ID and user ID.
     Task<Booking?> GetByIdForUserAsync(int bookingId, string? userId);

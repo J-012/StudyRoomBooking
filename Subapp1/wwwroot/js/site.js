@@ -5,6 +5,7 @@ document.querySelectorAll('[data-course-picker]').forEach(picker => {
     const count = picker.querySelector('[data-course-count]');
     const empty = picker.querySelector('[data-course-empty]');
     const loadMore = picker.querySelector('[data-course-load-more]');
+    const selectionError = picker.querySelector('[data-course-error]');
     const pageSize = 4;
     let visibleCount = pageSize;
 
@@ -22,7 +23,7 @@ document.querySelectorAll('[data-course-picker]').forEach(picker => {
 
         const hasSelection = cards.some(card => card.querySelector('input').checked);
         count.textContent = matches === 0
-            ? (hasSelection ? 'No matches; selected course shown' : 'No matching courses')
+            ? (hasSelection ? 'No matches; selected courses shown' : 'No matching courses')
             : `${matches} ${matches === 1 ? 'course' : 'courses'} found`;
         if (empty) empty.hidden = matches > 0 || hasSelection;
         if (loadMore) {
@@ -45,10 +46,20 @@ document.querySelectorAll('[data-course-picker]').forEach(picker => {
     search.addEventListener('keydown', event => {
         if (event.key === 'Enter' || event.key === 'ArrowDown') {
             event.preventDefault();
-            cards.find(card => !card.hidden)?.querySelector('input').focus();
+            cards.find(card => !card.classList.contains('d-none'))?.querySelector('input').focus();
         }
     });
-    cards.forEach(card => card.querySelector('input').addEventListener('change', render));
+    cards.forEach(card => card.querySelector('input').addEventListener('change', () => {
+        if (selectionError) selectionError.hidden = true;
+        render();
+    }));
+    picker.closest('form')?.addEventListener('submit', event => {
+        if (cards.length > 0 && !cards.some(card => card.querySelector('input').checked)) {
+            event.preventDefault();
+            if (selectionError) selectionError.hidden = false;
+            cards[0].querySelector('input').focus();
+        }
+    });
     render();
 });
 

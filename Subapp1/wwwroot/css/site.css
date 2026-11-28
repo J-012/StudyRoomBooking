@@ -496,17 +496,17 @@ h6 {
   color: transparent;
   font-size: 0.85rem;
 }
-.course-picker input[type="radio"]:checked + .course-option {
+.course-picker input[type="checkbox"]:checked + .course-option {
   border-color: #b9940f;
   background: #fffbeb;
   box-shadow: 0 0 0 1px #b9940f;
 }
-.course-picker input[type="radio"]:checked + .course-option .course-option-check {
+.course-picker input[type="checkbox"]:checked + .course-option .course-option-check {
   border-color: #b9940f;
   background: #f3cf43;
   color: #212529;
 }
-.course-picker input[type="radio"]:focus-visible + .course-option {
+.course-picker input[type="checkbox"]:focus-visible + .course-option {
   outline: 3px solid #b9940f;
   outline-offset: 2px;
 }

@@ -1,0 +1,69 @@
+@model StudyRoomBooking.ViewModels.JoinRoomsViewModel
+@{
+    ViewData["Title"] = "Rooms to join";
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.Search) || Model.BuildingId.HasValue ||
+        !string.IsNullOrWhiteSpace(Model.CourseCode) || Model.Date.HasValue || Model.MinSeats.HasValue;
+}
+
+<section class="py-4 py-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <p class="text-uppercase small text-secondary fw-semibold mb-1">Study together</p>
+            <h1 class="h2 fw-bold mb-1">Rooms to join</h1>
+            <p class="text-secondary mb-0">Find a public study session with a free seat.</p>
+        </div>
+        <a asp-controller="Rooms" asp-action="Index" class="btn btn-outline-secondary">Book your own room</a>
+    </div>
+
+    @if (TempData["Success"] is not null) { <div class="alert alert-success">@TempData["Success"]</div> }
+    @if (TempData["Error"] is not null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+
+    <form method="get" asp-action="ToJoin" class="card border shadow-sm mb-4">
+        <div class="card-body p-3 p-md-4">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-6 col-xl-3"><label asp-for="Search" class="form-label">Search topic, host, room or course</label><input asp-for="Search" class="form-control" placeholder="Search sessions" /></div>
+                <div class="col-6 col-md-3 col-xl-2"><label asp-for="BuildingId" class="form-label">Building</label><select asp-for="BuildingId" class="form-select"><option value="">All buildings</option>@foreach (var building in Model.Buildings) { <option value="@building.Id">@building.Name</option> }</select></div>
+                <div class="col-6 col-md-3 col-xl-2"><label asp-for="CourseCode" class="form-label">Course</label><select asp-for="CourseCode" class="form-select"><option value="">All courses</option>@foreach (var course in Model.Courses) { <option value="@course.CourseCode">@course.CourseCode</option> }</select></div>
+                <div class="col-6 col-md-4 col-xl-2"><label asp-for="Date" class="form-label">Date</label><input asp-for="Date" type="date" class="form-control" /></div>
+                <div class="col-6 col-md-4 col-xl-1"><label asp-for="MinSeats" class="form-label">Free seats</label><input asp-for="MinSeats" type="number" min="1" max="100" class="form-control" /><span asp-validation-for="MinSeats" class="text-danger small"></span></div>
+                <div class="col-12 col-md-4 col-xl-2 d-flex gap-2"><button class="btn btn-primary flex-fill" type="submit">Search</button><a asp-action="ToJoin" class="btn btn-outline-secondary">Clear</a></div>
+            </div>
+        </div>
+    </form>
+
+    <p class="small text-secondary mb-3">@Model.Bookings.Count @(Model.Bookings.Count == 1 ? "session" : "sessions") found</p>
+    @if (Model.Bookings.Count == 0)
+    {
+        <div class="card"><div class="card-body text-center py-5"><h2 class="h5">@(hasFilters ? "No matching sessions" : "No sessions to join yet")</h2><p class="text-secondary mb-3">@(hasFilters ? "Try another date, course or building." : "Public sessions with free seats will appear here.")</p>@if (hasFilters) { <a asp-action="ToJoin" class="btn btn-outline-secondary">Clear filters</a> }</div></div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var booking in Model.Bookings)
+            {
+                var seats = booking.Room!.Capacity - booking.Participants.Count - 1;
+                var isOwner = User.Identity?.IsAuthenticated == true && booking.UserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                var joined = User.Identity?.IsAuthenticated == true && booking.Participants.Any(p => p.Participant.UserId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
+                <div class="col-6 col-lg-3">
+                    <article class="card h-100 shadow-sm border">
+                        <div class="card-body d-flex flex-column p-3">
+                            <div class="d-flex flex-wrap justify-content-between gap-1"><span class="small text-secondary">@booking.Room.Building?.Name · Room @booking.Room.RoomNumber</span><span class="badge @(seats > 0 ? "bg-success-subtle text-success-emphasis" : "bg-secondary-subtle text-secondary-emphasis")">@(seats > 0 ? $"{seats} free" : "Full")</span></div>
+                            <h2 class="h6 fw-bold mt-3 mb-1">@booking.Topic</h2>
+                            <p class="small text-secondary mb-2">Hosted by @booking.UserName</p>
+                            <p class="small mb-3">@booking.StartTime.ToString("ddd, dd MMM yyyy") · @booking.StartTime.ToString("HH:mm")–@booking.EndTime.ToString("HH:mm")</p>
+                            <div class="d-flex flex-wrap gap-1 mb-3">@foreach (var link in booking.BookingCourses) { <span class="badge bg-light text-dark border">@link.CourseCode</span> }</div>
+                            <div class="mt-auto">
+                                @if (isOwner) { <span class="btn btn-outline-secondary w-100 disabled">Your session</span> }
+                                else if (joined) { <form asp-action="Leave" asp-route-id="@booking.BookingId" method="post"><input type="hidden" name="returnToJoin" value="true" /><button type="submit" class="btn btn-outline-danger w-100">Leave session</button></form> }
+                                else if (seats <= 0) { <button class="btn btn-outline-secondary w-100" disabled>Session full</button> }
+                                else if (User.Identity?.IsAuthenticated != true) { <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("ToJoin", "Bookings")" class="btn btn-primary w-100">Log in to join</a> }
+                                else { <form asp-action="Join" asp-route-id="@booking.BookingId" method="post"><button class="btn btn-primary w-100">Join session</button></form> }
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</section>

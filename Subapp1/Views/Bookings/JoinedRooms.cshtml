@@ -1,0 +1,64 @@
+@model StudyRoomBooking.ViewModels.JoinedRoomsViewModel
+@{
+    ViewData["Title"] = "Joined rooms";
+    var now = DateTime.Now;
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.Search) || Model.BuildingId.HasValue ||
+        !string.IsNullOrWhiteSpace(Model.CourseCode) || Model.Date.HasValue || Model.Status != "all";
+}
+
+<section class="py-4 py-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <p class="text-uppercase small text-secondary fw-semibold mb-1">Your study sessions</p>
+            <h1 class="h2 fw-bold mb-1">Joined rooms</h1>
+            <p class="text-secondary mb-0">See the sessions you joined and when they take place.</p>
+        </div>
+        <a asp-action="ToJoin" class="btn btn-primary">Find a room to join</a>
+    </div>
+
+    @if (TempData["Success"] is not null) { <div class="alert alert-success" role="alert">@TempData["Success"]</div> }
+    @if (TempData["Error"] is not null) { <div class="alert alert-danger" role="alert">@TempData["Error"]</div> }
+
+    <form method="get" asp-action="JoinedRooms" class="card shadow-sm mb-4">
+        <div class="card-body p-3 p-md-4">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-6 col-xl-3"><label asp-for="Search" class="form-label">Search topic, host, room or course</label><input asp-for="Search" type="search" class="form-control" placeholder="Search joined rooms" /></div>
+                <div class="col-6 col-md-3 col-xl-2"><label asp-for="BuildingId" class="form-label">Building</label><select asp-for="BuildingId" class="form-select"><option value="">All buildings</option>@foreach (var building in Model.Buildings) { <option value="@building.Id">@building.Name</option> }</select></div>
+                <div class="col-6 col-md-3 col-xl-2"><label asp-for="CourseCode" class="form-label">Course</label><select asp-for="CourseCode" class="form-select"><option value="">All courses</option>@foreach (var course in Model.Courses) { <option value="@course.CourseCode">@course.CourseCode</option> }</select></div>
+                <div class="col-6 col-md-4 col-xl-2"><label asp-for="Date" class="form-label">Date</label><input asp-for="Date" type="date" class="form-control" /></div>
+                <div class="col-6 col-md-4 col-xl-1"><label asp-for="Status" class="form-label">Status</label><select asp-for="Status" class="form-select"><option value="all">All</option><option value="upcoming">Upcoming</option><option value="in-progress">In progress</option><option value="completed">Completed</option></select></div>
+                <div class="col-12 col-md-4 col-xl-2 d-flex gap-2"><button type="submit" class="btn btn-primary flex-fill">Search</button><a asp-action="JoinedRooms" class="btn btn-outline-secondary">Clear</a></div>
+            </div>
+        </div>
+    </form>
+
+    <p class="small text-secondary mb-3">@Model.Bookings.Count @(Model.Bookings.Count == 1 ? "joined session" : "joined sessions") found</p>
+    @if (Model.Bookings.Count == 0)
+    {
+        <div class="card"><div class="card-body text-center py-5"><h2 class="h5">@(hasFilters ? "No matching joined rooms" : "You have not joined a room yet")</h2><p class="text-secondary mb-3">@(hasFilters ? "Try different search or filter options." : "Find a public study session and join the group.")</p><a asp-action="@(hasFilters ? "JoinedRooms" : "ToJoin")" class="btn btn-outline-secondary">@(hasFilters ? "Clear filters" : "Rooms to join")</a></div></div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var booking in Model.Bookings)
+            {
+                var status = booking.EndTime <= now ? "Completed" : booking.StartTime <= now ? "In progress" : "Upcoming";
+                var statusClass = booking.EndTime <= now ? "bg-secondary-subtle text-secondary-emphasis" : booking.StartTime <= now ? "bg-success-subtle text-success-emphasis" : "bg-warning-subtle text-warning-emphasis";
+                <div class="col-12 col-md-6 col-xl-4">
+                    <article class="card h-100 shadow-sm"><div class="card-body d-flex flex-column p-3 p-md-4">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3"><span class="small text-secondary">@booking.Room?.Building?.Name · Room @booking.Room?.RoomNumber</span><span class="badge rounded-pill @statusClass">@status</span></div>
+                        <h2 class="h5 fw-bold mb-1">@booking.Topic</h2>
+                        <p class="small text-secondary mb-2">Hosted by @booking.UserName</p>
+                        <p class="small mb-2">@booking.StartTime.ToString("ddd, dd MMM yyyy") · @booking.StartTime.ToString("HH:mm")–@booking.EndTime.ToString("HH:mm")</p>
+                        <div class="d-flex flex-wrap gap-1 mb-3">@foreach (var link in booking.BookingCourses) { <span class="badge bg-light text-dark border">@link.CourseCode</span> }</div>
+                        @if (booking.EndTime > now)
+                        {
+                            <form asp-action="Leave" asp-route-id="@booking.BookingId" method="post" class="mt-auto"><button type="submit" class="btn btn-outline-danger w-100">Leave session</button></form>
+                        }
+                    </div></article>
+                </div>
+            }
+        </div>
+    }
+</section>
