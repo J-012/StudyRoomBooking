@@ -90,7 +90,7 @@ function RoomOverviewPage() {
             params.set('start', start)
             params.set('end', end)
         }
-        return `/bookings?${params}`
+        return `/bookings/new?${params}`
     }
 
     return (

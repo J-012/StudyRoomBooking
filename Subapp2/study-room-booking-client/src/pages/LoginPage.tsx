@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { authPath, getReturnPath } from '../utils/returnPath'
 
 import { login } from '../api/authApi'
 import { useAuth } from '../context/useAuth'
@@ -17,6 +18,8 @@ function LoginPage() {
 
     const { login: setAuth } = useAuth()
     const navigate = useNavigate()
+    const [params] = useSearchParams()
+    const returnPath = getReturnPath(params)
 
     /** Collects client-side validation errors before sending credentials. */
     function validate(): string[] {
@@ -54,7 +57,7 @@ function LoginPage() {
             const auth = await login({ email: email.trim(), password })
 
             setAuth(auth)
-            navigate('/')
+            navigate(returnPath ?? (auth.role === 'Admin' ? '/admin' : '/'), { replace: true })
         } catch (error) {
             setErrors([errorText(error, 'Feil e-post eller passord.')])
         } finally {
@@ -107,7 +110,7 @@ function LoginPage() {
 
                 <p className="text-center mt-3 mb-0">
                     Har du ikke en bruker?{' '}
-                    <Link to="/register">
+                    <Link to={authPath('/register', returnPath)}>
                         Registrer deg
                     </Link>
                 </p>

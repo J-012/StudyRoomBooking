@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { Booking } from '../types/Booking'
+import BookingCourseBadges from './BookingCourseBadges'
 import { formatDay, formatTime } from '../utils/dateFormatting'
 
 interface SessionCardProps {
@@ -17,7 +18,7 @@ export default function SessionCard({ session, busy, onJoin, onLeave }: SessionC
         <article className="card h-100">
             <div className="card-body p-4 d-flex flex-column">
                 <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-                    <h2 className="h5 fw-bold mb-0">{session.subject}</h2>
+                    <h2 className="h5 fw-bold mb-0 text-break">{session.topic}</h2>
 
                     <span
                         className={`badge rounded-pill session-seats ${isFull ? 'is-full' : ''}`}
@@ -26,7 +27,7 @@ export default function SessionCard({ session, busy, onJoin, onLeave }: SessionC
                     </span>
                 </div>
 
-                <p className="text-secondary mb-3">{session.topic}</p>
+                <BookingCourseBadges booking={session} className="mb-3" />
 
                 <ul className="session-facts">
                     <li>

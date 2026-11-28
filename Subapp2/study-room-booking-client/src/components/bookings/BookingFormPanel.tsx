@@ -1,7 +1,10 @@
 import type { FormEvent } from 'react'
 import type { BookingForm } from '../../utils/bookingForm'
 import type { Room } from '../../types/Room'
+import type { Course } from '../../types/Course'
 import { formatLocalDate } from '../../utils/dateFormatting'
+import CoursePicker from './CoursePicker'
+import { hasValidCourseSelection } from '../../utils/bookingCourses'
 
 interface BookingFormPanelProps {
     form: BookingForm
@@ -13,6 +16,10 @@ interface BookingFormPanelProps {
     availabilityError: string
     refreshAvailability: () => void
     availableRooms: Room[]
+    courses: Course[]
+    coursesLoading: boolean
+    coursesError: string
+    refreshCourses: () => void
     saving: boolean
     formError: string
     updateField: <K extends keyof BookingForm>(key: K, value: BookingForm[K]) => void
@@ -23,7 +30,7 @@ interface BookingFormPanelProps {
 /** Presents the booking form; data loading and mutations remain in the page. */
 export default function BookingFormPanel({ form, isEditing, roomsLoading, timesValid,
     selectedRoomId, availabilityReady, availabilityError, refreshAvailability, availableRooms, saving,
-    formError, updateField, handleSubmit, cancelEditing }: BookingFormPanelProps) {
+    courses, coursesLoading, coursesError, refreshCourses, formError, updateField, handleSubmit, cancelEditing }: BookingFormPanelProps) {
     return (
         <aside
             className={`card booking-panel sticky-panel ${isEditing ? 'is-editing' : ''}`}
@@ -33,16 +40,14 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                     <h2 className="h5 fw-bold mb-0">
                         {isEditing ? 'Endre booking' : 'Ny booking'}
                     </h2>
-                    {isEditing && (
-                        <button
-                            type="button"
-                            className="btn btn-sm btn-link text-secondary text-decoration-none p-0"
-                            disabled={saving}
-                            onClick={cancelEditing}
-                        >
-                            Avbryt
-                        </button>
-                    )}
+                    <button
+                        type="button"
+                        className="btn btn-sm btn-link text-secondary text-decoration-none p-0"
+                        disabled={saving}
+                        onClick={cancelEditing}
+                    >
+                        Avbryt
+                    </button>
                 </div>
 
                 <form
@@ -176,22 +181,14 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
 
                         <hr className="my-1" />
 
-                        <div>
-                            <label className="form-label" htmlFor="subject">
-                                Fag
-                            </label>
-                            <input
-                                id="subject"
-                                className="form-control"
-                                placeholder="F.eks. DATA2410"
-                                required
-                                maxLength={100}
-                                value={form.subject}
-                                onChange={(e) =>
-                                    updateField('subject', e.target.value)
-                                }
-                            />
-                        </div>
+                        <CoursePicker
+                            courses={courses}
+                            value={form.courseCodes}
+                            loading={coursesLoading}
+                            error={coursesError}
+                            onChange={codes => updateField('courseCodes', codes)}
+                            onRetry={refreshCourses}
+                        />
 
                         <div>
                             <label className="form-label" htmlFor="topic">
@@ -217,7 +214,7 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                         <button
                             type="submit"
                             className="btn btn-primary w-100 py-2"
-                            disabled={saving || roomsLoading || !availabilityReady || selectedRoomId <= 0 || !timesValid}
+                            disabled={saving || roomsLoading || !availabilityReady || selectedRoomId <= 0 || !timesValid || coursesLoading || !!coursesError || !hasValidCourseSelection(form.courseCodes, courses)}
                         >
                             {saving
                                 ? 'Lagrer…'

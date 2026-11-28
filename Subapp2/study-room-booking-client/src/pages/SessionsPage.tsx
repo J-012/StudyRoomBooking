@@ -11,6 +11,7 @@ import type { Booking } from '../types/Booking'
 
 import SessionCard from '../components/SessionCard'
 import { useAsyncData } from '../hooks/useAsyncData'
+import { formatBookingCourses } from '../utils/bookingCourses'
 import { errorText } from '../utils/errorHandling'
 
 import './SessionsPage.css'
@@ -33,7 +34,7 @@ function SessionsPage() {
         return (data ?? []).filter((session) => {
             if (
                 query &&
-                !session.subject.toLowerCase().includes(query) &&
+                !formatBookingCourses(session).toLowerCase().includes(query) &&
                 !session.topic.toLowerCase().includes(query)
             ) {
                 return false

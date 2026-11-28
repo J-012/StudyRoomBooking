@@ -295,6 +295,27 @@ namespace StudyRoomBooking.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("StudyRoomBooking.Api.Models.Course", b =>
+                {
+                    b.Property<string>("CourseCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("CourseCode");
+
+                    b.ToTable("Courses");
+                });
+
             modelBuilder.Entity("StudyRoomBooking.Api.Models.Room", b =>
                 {
                     b.Property<int>("Id")
@@ -436,6 +457,21 @@ namespace StudyRoomBooking.Api.Migrations
                     b.ToTable("StudySessions");
                 });
 
+            modelBuilder.Entity("StudyRoomBooking.Api.Models.StudySessionCourse", b =>
+                {
+                    b.Property<int>("StudySessionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("CourseCode")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("StudySessionId", "CourseCode");
+
+                    b.HasIndex("CourseCode");
+
+                    b.ToTable("StudySessionCourses", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -552,6 +588,25 @@ namespace StudyRoomBooking.Api.Migrations
                     b.Navigation("Organizer");
 
                     b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("StudyRoomBooking.Api.Models.StudySessionCourse", b =>
+                {
+                    b.HasOne("StudyRoomBooking.Api.Models.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("StudyRoomBooking.Api.Models.StudySession", "StudySession")
+                        .WithMany()
+                        .HasForeignKey("StudySessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("StudySession");
                 });
 
             modelBuilder.Entity("StudyRoomBooking.Api.Models.Amenity", b =>

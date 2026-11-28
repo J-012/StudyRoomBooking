@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { authPath, getReturnPath } from '../utils/returnPath'
 
 import { register } from '../api/authApi'
 import { useAuth } from '../context/useAuth'
@@ -21,6 +22,8 @@ function RegisterPage() {
 
     const { login: setAuth } = useAuth()
     const navigate = useNavigate()
+    const [params] = useSearchParams()
+    const returnPath = getReturnPath(params)
 
     /** Collects client-side validation errors before sending credentials. */
     function validate(): string[] {
@@ -77,7 +80,7 @@ function RegisterPage() {
             })
 
             setAuth(auth)
-            navigate('/')
+            navigate(returnPath ?? (auth.role === 'Admin' ? '/admin' : '/'), { replace: true })
         } catch (error) {
             setErrors([errorText(error, 'Kunne ikke registrere bruker.')])
         } finally {
@@ -169,7 +172,7 @@ function RegisterPage() {
 
                 <p className="text-center mt-3 mb-0">
                     Har du allerede en bruker?{' '}
-                    <Link to="/login">
+                    <Link to={authPath('/login', returnPath)}>
                         Logg inn
                     </Link>
                 </p>

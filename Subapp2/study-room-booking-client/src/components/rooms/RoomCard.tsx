@@ -79,7 +79,9 @@ export default function RoomCard({ room, status, isAuthenticated, bookingHref, t
             <AmenityBadges amenities={room.amenities} className="mb-3" />
 
             <div className="room-card-footer">
-                {status === 'checking' || status === 'error' ? (
+                {status === null ? (
+                    <span className="room-card-note">Velg dato og tidspunkt</span>
+                ) : status === 'checking' || status === 'error' ? (
                     <span className="room-card-note">{status === 'checking' ? 'Sjekker ledighet…' : 'Ledighet ukjent'}</span>
                 ) : status === 'busy' ? (
                     <span className="room-card-note">
@@ -87,7 +89,7 @@ export default function RoomCard({ room, status, isAuthenticated, bookingHref, t
                     </span>
                 ) : !isAuthenticated ? (
                     <Link
-                        to="/login"
+                        to={bookingHref}
                         className="btn btn-sm btn-light w-100"
                     >
                         Logg inn for å booke

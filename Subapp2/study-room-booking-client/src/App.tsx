@@ -1,6 +1,9 @@
 import { Routes, Route, Link } from 'react-router-dom'
 
 import HomePage from './pages/HomePage'
+import AdminOverviewPage from './pages/AdminOverviewPage'
+import CoursesPage from './pages/CoursesPage'
+import BookingFormPage from './pages/BookingFormPage'
 import RoomsPage from './pages/RoomsPage'
 import BookingsPage from './pages/BookingsPage'
 import SessionsPage from './pages/SessionsPage'
@@ -21,6 +24,10 @@ function App() {
 
             <Routes>
                 <Route path="/" element={<HomePage />} />
+                <Route path="/admin" element={<ProtectedRoute adminOnly><AdminOverviewPage /></ProtectedRoute>} />
+                <Route path="/courses" element={<ProtectedRoute adminOnly><CoursesPage /></ProtectedRoute>} />
+                <Route path="/bookings/new" element={<ProtectedRoute><BookingFormPage /></ProtectedRoute>} />
+                <Route path="/bookings/:id/edit" element={<ProtectedRoute><BookingFormPage /></ProtectedRoute>} />
 
                 <Route
                     path="/rooms"

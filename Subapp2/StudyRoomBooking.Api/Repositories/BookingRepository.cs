@@ -18,8 +18,10 @@ public class BookingRepository : IBookingRepository
         _context.StudySessions
             .Include(session => session.Room)
                 .ThenInclude(room => room!.Building)
+            .Include(session => session.Courses)
             .Include(session => session.Organizer)
-            .Include(session => session.Participants);
+            .Include(session => session.Participants)
+            .AsSplitQuery(); // Avoid a Cartesian product of courses and participants.
 
     // Sessions that overlap the time range [startTime, endTime).
     // Two ranges overlap when each one starts before the other ends.

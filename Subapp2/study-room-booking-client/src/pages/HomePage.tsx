@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { getBookings } from '../api/bookingsApi'
 import { useAuth } from '../context/useAuth'
 import type { Booking } from '../types/Booking'
+import BookingCourseBadges from '../components/BookingCourseBadges'
 
 import { formatTime } from '../utils/dateFormatting'
 import DateBlock from '../components/DateBlock'
@@ -81,8 +82,9 @@ function UpcomingSessions() {
                             <DateBlock iso={booking.startTime} compact />
                             <div className="min-w-0">
                                 <p className="hp-session-title">
-                                    {booking.subject}
+                                    {booking.topic}
                                 </p>
+                                <BookingCourseBadges booking={booking} className="my-1" />
                                 <p className="hp-session-meta">
                                     {formatTime(booking.startTime)}–
                                     {formatTime(booking.endTime)} ·{' '}
@@ -201,10 +203,10 @@ function HomePage() {
                                 {isAdmin && (
                                     <>
                                         <Link
-                                            to="/rooms"
+                                            to="/admin"
                                             className="btn btn-primary btn-lg px-4"
                                         >
-                                            Administrer rom
+                                            Administrasjon
                                         </Link>
                                         <Link
                                             to="/room-overview"

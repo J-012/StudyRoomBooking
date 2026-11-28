@@ -8,18 +8,22 @@ public class BookingService : IBookingService
 {
     // Booking rules.
     private const int MaxActiveBookingsPerUser = 3;
+    private const int MaxCoursesPerBooking = 3;
     private const int MinDurationMinutes = 15;
     private const int MaxDurationMinutes = 180;
 
     private readonly IBookingRepository _bookingRepository;
     private readonly IRoomRepository _roomRepository;
+    private readonly ICourseRepository _courseRepository;
 
     public BookingService(
         IBookingRepository bookingRepository,
-        IRoomRepository roomRepository)
+        IRoomRepository roomRepository,
+        ICourseRepository courseRepository)
     {
         _bookingRepository = bookingRepository;
         _roomRepository = roomRepository;
+        _courseRepository = courseRepository;
     }
 
     public async Task<List<BookingDto>> GetAllAsync(string currentUserId, bool isAdmin)
@@ -63,10 +67,12 @@ public class BookingService : IBookingService
         }
 
         await ValidateAsync(bookingDto, null);
+        List<Course> courses = await RequireCoursesAsync(bookingDto.CourseCodes);
 
         StudySession session = new StudySession
         {
-            Subject = bookingDto.Subject,
+            Courses = courses,
+            Subject = courses[0].Name, // Retain the legacy required field; the links are authoritative.
             Topic = bookingDto.Topic,
             RoomId = bookingDto.RoomId,
             StartTime = bookingDto.StartTime,
@@ -102,7 +108,10 @@ public class BookingService : IBookingService
                 "The selected room is too small for the people who have joined this session.");
         }
 
-        session.Subject = bookingDto.Subject;
+        List<Course> courses = await RequireCoursesAsync(bookingDto.CourseCodes);
+        // EF tracks the loaded course collection and updates the join table.
+        session.Courses = courses;
+        session.Subject = courses[0].Name;
         session.Topic = bookingDto.Topic;
         session.RoomId = bookingDto.RoomId;
         session.StartTime = bookingDto.StartTime;
@@ -253,6 +262,36 @@ public class BookingService : IBookingService
         return room;
     }
 
+    // Validate all selections before modifying the booking or its course links.
+    private async Task<List<Course>> RequireCoursesAsync(List<string>? codes)
+    {
+        if (codes == null || codes.Count < 1 || codes.Count > MaxCoursesPerBooking)
+        {
+            throw new ArgumentException($"Select between 1 and {MaxCoursesPerBooking} courses.");
+        }
+
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var courses = new List<Course>();
+
+        foreach (string code in codes)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+                throw new ArgumentException("You must select valid courses.");
+
+            string normalized = code.Trim().ToUpperInvariant();
+            if (!seen.Add(normalized))
+                throw new ArgumentException("A course can only be selected once per booking.");
+
+            Course? course = await _courseRepository.GetByCodeAsync(normalized);
+            if (course == null)
+                throw new ArgumentException($"Course '{normalized}' does not exist.");
+
+            courses.Add(course);
+        }
+
+        return courses;
+    }
+
     // Organizer or admin may edit and delete.
     private static bool CanManage(StudySession session, string currentUserId, bool isAdmin) =>
         isAdmin || session.OrganizerUserId == currentUserId;
@@ -270,7 +309,11 @@ public class BookingService : IBookingService
     private static BookingDto ToDto(StudySession session, string currentUserId, bool isAdmin) => new()
     {
         Id = session.Id,
-        Subject = session.Subject,
+        Courses = session.Courses.OrderBy(course => course.CourseCode)
+            .Select(course => new BookingCourseDto(course.CourseCode, course.Name)).ToList(),
+        Subject = session.Courses.Count == 0
+            ? session.Subject
+            : string.Join(", ", session.Courses.OrderBy(course => course.CourseCode).Select(course => course.Name)),
         Topic = session.Topic,
         RoomId = session.RoomId,
         RoomNumber = session.Room?.RoomNumber ?? string.Empty,

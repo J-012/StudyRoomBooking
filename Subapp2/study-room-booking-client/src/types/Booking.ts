@@ -1,6 +1,9 @@
+import type { Course } from './Course'
+
 /** A booked study session, including permissions calculated by the server. */
 export interface Booking {
     id: number
+    courses: Pick<Course, 'courseCode' | 'name'>[]
     subject: string
     topic: string
 
@@ -22,7 +25,7 @@ export interface Booking {
 
 /** Create/update payload. Ownership and permissions are determined by the API. */
 export interface BookingRequest {
-    subject: string
+    courseCodes: string[]
     topic: string
     roomId: number
     startTime: string

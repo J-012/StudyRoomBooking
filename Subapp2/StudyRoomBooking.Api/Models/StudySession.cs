@@ -12,6 +12,9 @@ public class StudySession
     [StringLength(100)]
     public string Subject { get; set; } = string.Empty;
 
+    // A session may cover several courses. Subject remains for historical free-text bookings.
+    public List<Course> Courses { get; set; } = new();
+
     [Required]
     [StringLength(200)]
     public string Topic { get; set; } = string.Empty;

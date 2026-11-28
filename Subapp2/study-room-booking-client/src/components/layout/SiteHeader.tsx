@@ -41,34 +41,9 @@ export default function SiteHeader() {
                             </li>
 
                             {isAdmin && (
-                                <>
-                                    <li className="nav-item">
-                                        <Link
-                                            className="nav-link text-secondary"
-                                            to="/rooms"
-                                        >
-                                            Rooms
-                                        </Link>
-                                    </li>
-
-                                    <li className="nav-item">
-                                        <Link
-                                            className="nav-link text-secondary"
-                                            to="/amenities"
-                                        >
-                                            Amenities
-                                        </Link>
-                                    </li>
-
-                                    <li className="nav-item">
-                                        <Link
-                                            className="nav-link text-secondary"
-                                            to="/buildings"
-                                        >
-                                            Buildings
-                                        </Link>
-                                    </li>
-                                </>
+                                <li className="nav-item">
+                                    <Link className="nav-link text-secondary" to="/admin">Administrasjon</Link>
+                                </li>
                             )}
 
                             {/* Study sessions and bookings require authentication */}
@@ -88,7 +63,7 @@ export default function SiteHeader() {
                                             className="nav-link text-secondary"
                                             to="/bookings"
                                         >
-                                            Bookings
+                                            {isAdmin ? 'Alle bookinger' : 'Mine bookinger'}
                                         </Link>
                                     </li>
                                 </>

@@ -9,6 +9,12 @@ export async function getBookings(): Promise<Booking[]> {
     return response.json()
 }
 
+/** Loads a single booking when opening the edit page directly. */
+export async function getBooking(id: number): Promise<Booking> {
+    const response = await apiRequest(`${url}/${id}`, 'Kunne ikke hente bookingen.')
+    return response.json()
+}
+
 /** Retrieves upcoming sessions available for participation. */
 export async function getOpenSessions(): Promise<Booking[]> {
     const response = await apiRequest(`${url}/open`, 'Kunne ikke hente økter.')

@@ -2,7 +2,7 @@ import { getDefaultBookingWindow, hasOrderedBookingTimes } from './bookingTime'
 
 /** Local form fields; date and time are combined when sending the API request. */
 export interface BookingForm {
-    subject: string
+    courseCodes: string[]
     topic: string
     roomId: number
     date: string // YYYY-MM-DD
@@ -15,7 +15,7 @@ export function createEmptyForm(): BookingForm {
     const defaultWindow = getDefaultBookingWindow()
 
     return {
-        subject: '',
+        courseCodes: [],
         topic: '',
         roomId: 0,
         date: defaultWindow.date,

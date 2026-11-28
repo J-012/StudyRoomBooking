@@ -2,11 +2,15 @@ using System.ComponentModel.DataAnnotations;
 
 namespace StudyRoomBooking.Api.DTOs;
 
+// Lightweight course details for booking lists and the edit form.
+public record BookingCourseDto(string CourseCode, string Name);
+
 // Sent to the client. Some fields depend on who is asking
 // (CanManage, IsOrganizer, IsParticipant).
 public class BookingDto
 {
     public int Id { get; set; }
+    public List<BookingCourseDto> Courses { get; set; } = new();
     public string Subject { get; set; } = string.Empty;
     public string Topic { get; set; } = string.Empty;
 
@@ -39,9 +43,9 @@ public class BookingDto
 // Time rules (duration, not in the past, no overlap) are checked in BookingService.
 public class BookingRequestDto
 {
-    [Required]
-    [StringLength(100)]
-    public string Subject { get; set; } = string.Empty;
+    // At least one and at most three distinct courses are required.
+    [Required, MinLength(1), MaxLength(3)]
+    public List<string> CourseCodes { get; set; } = new();
 
     [Required]
     [StringLength(200)]

@@ -12,16 +12,38 @@ public class StudyRoomBookingDbContext : IdentityDbContext<ApplicationUser>
     {
     }
 
+    public DbSet<Course> Courses { get; set; }
     public DbSet<Building> Buildings { get; set; }
     public DbSet<Room> Rooms { get; set; }
     public DbSet<Amenity> Amenities { get; set; }
     public DbSet<RoomAmenity> RoomAmenities { get; set; }
     public DbSet<StudySession> StudySessions { get; set; }
+    public DbSet<StudySessionCourse> StudySessionCourses { get; set; }
     public DbSet<SessionParticipant> SessionParticipants { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // StudySession <-> Course: unique pairs; deleting a booking removes its links,
+        // while deleting a referenced course is restricted.
+        modelBuilder.Entity<StudySession>()
+            .HasMany(session => session.Courses)
+            .WithMany(course => course.Sessions)
+            .UsingEntity<StudySessionCourse>(
+                link => link.HasOne(item => item.Course)
+                    .WithMany()
+                    .HasForeignKey(item => item.CourseCode)
+                    .OnDelete(DeleteBehavior.Restrict),
+                link => link.HasOne(item => item.StudySession)
+                    .WithMany()
+                    .HasForeignKey(item => item.StudySessionId)
+                    .OnDelete(DeleteBehavior.Cascade),
+                link =>
+                {
+                    link.ToTable("StudySessionCourses");
+                    link.HasKey(item => new { item.StudySessionId, item.CourseCode });
+                });
 
         // Building
         modelBuilder.Entity<Building>()
