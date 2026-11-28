@@ -12,6 +12,6 @@ public interface ICourseRepository
     Task<bool> HasBookingsAsync(string courseCode);
 
     Task AddAsync(Course course);
-    Task UpdateAsync(Course course);
+    Task SaveChangesAsync();
     Task DeleteAsync(Course course);
 }

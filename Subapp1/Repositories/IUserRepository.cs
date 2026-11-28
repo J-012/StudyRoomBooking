@@ -11,5 +11,5 @@ public interface IUserRepository
     Task<bool> ExistsAsync(string userId);
 
     // Add a new user.
-    Task<User> AddAsync(User user);
+    Task AddAsync(User user);
 }

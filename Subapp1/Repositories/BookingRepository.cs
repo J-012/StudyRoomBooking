@@ -19,9 +19,7 @@ public class BookingRepository : IBookingRepository
     {
         return _context.Bookings
             .AsNoTracking()
-            .Include(booking => booking.Course)
-            .Include(booking => booking.BookingCourses).ThenInclude(link => link.Course)
-            .Include(booking => booking.Room)
+            .Include(booking => booking.BookingCourses)
             .Where(booking => booking.UserId == userId)
             .ToListAsync();
     }
@@ -31,14 +29,7 @@ public class BookingRepository : IBookingRepository
         var query = ApplyCommonFilters(DetailsQuery().Where(booking =>
                 booking.Participants.Any(participant => participant.Participant.UserId == userId)),
             filters.Search, filters.BuildingId, filters.CourseCode, filters.Date);
-        var now = DateTime.Now;
-        query = filters.Status switch
-        {
-            "upcoming" => query.Where(booking => booking.StartTime > now),
-            "in-progress" => query.Where(booking => booking.StartTime <= now && booking.EndTime > now),
-            "completed" => query.Where(booking => booking.EndTime <= now),
-            _ => query
-        };
+        query = ApplyStatusFilter(query, filters.Status, DateTime.Now);
         return query.OrderByDescending(booking => booking.StartTime).ToListAsync();
     }
 
@@ -58,14 +49,7 @@ public class BookingRepository : IBookingRepository
     {
         var query = ApplyCommonFilters(DetailsQuery(), filters.Search, filters.BuildingId,
             filters.CourseCode, filters.Date);
-        var now = DateTime.Now;
-        query = filters.Status switch
-        {
-            "upcoming" => query.Where(booking => booking.StartTime > now),
-            "in-progress" => query.Where(booking => booking.StartTime <= now && booking.EndTime > now),
-            "completed" => query.Where(booking => booking.EndTime <= now),
-            _ => query
-        };
+        query = ApplyStatusFilter(query, filters.Status, DateTime.Now);
         return query.OrderByDescending(booking => booking.StartTime).ToListAsync();
     }
 
@@ -73,9 +57,10 @@ public class BookingRepository : IBookingRepository
         .Include(booking => booking.BookingCourses)
         .FirstOrDefaultAsync(booking => booking.BookingId == bookingId);
 
-    private IQueryable<Booking> DetailsQuery() => _context.Bookings.AsNoTracking()
+    // Split the two collection includes to avoid multiplying course and participant rows.
+    private IQueryable<Booking> DetailsQuery() => _context.Bookings.AsNoTracking().AsSplitQuery()
         .Include(booking => booking.Room).ThenInclude(room => room!.Building)
-        .Include(booking => booking.BookingCourses).ThenInclude(link => link.Course)
+        .Include(booking => booking.BookingCourses)
         .Include(booking => booking.Participants).ThenInclude(participant => participant.Participant);
 
     private static IQueryable<Booking> ApplyCommonFilters(IQueryable<Booking> query, string? search,
@@ -83,10 +68,13 @@ public class BookingRepository : IBookingRepository
     {
         if (!string.IsNullOrWhiteSpace(search))
         {
-            var term = search.Trim();
-            query = query.Where(booking => booking.Topic.Contains(term) || booking.UserName.Contains(term) ||
-                booking.Room!.RoomNumber.Contains(term) || booking.Room.Building!.Name.Contains(term) ||
-                booking.BookingCourses.Any(link => link.CourseCode.Contains(term) || link.Course!.Name.Contains(term)));
+            var term = search.Trim().ToLowerInvariant();
+            query = query.Where(booking => booking.Topic.ToLower().Contains(term) ||
+                booking.UserName.ToLower().Contains(term) ||
+                booking.Room!.RoomNumber.ToLower().Contains(term) ||
+                booking.Room.Building!.Name.ToLower().Contains(term) ||
+                booking.BookingCourses.Any(link => link.CourseCode.ToLower().Contains(term) ||
+                    link.Course!.Name.ToLower().Contains(term)));
         }
         if (buildingId is > 0)
             query = query.Where(booking => booking.Room!.BuildingId == buildingId);
@@ -101,11 +89,21 @@ public class BookingRepository : IBookingRepository
         return query;
     }
 
+    // Status is calculated at query time so sessions change state without a scheduled update.
+    private static IQueryable<Booking> ApplyStatusFilter(
+        IQueryable<Booking> query, string status, DateTime now) => status switch
+    {
+        "upcoming" => query.Where(booking => booking.StartTime > now),
+        "in-progress" => query.Where(booking => booking.StartTime <= now && booking.EndTime > now),
+        "completed" => query.Where(booking => booking.EndTime <= now),
+        _ => query
+    };
+
     // Get a specific booking for a user by booking ID and user ID.
     public Task<Booking?> GetByIdForUserAsync(int bookingId, string? userId)
     {
         return _context.Bookings
-            .Include(booking => booking.BookingCourses).ThenInclude(link => link.Course)
+            .Include(booking => booking.BookingCourses)
             .FirstOrDefaultAsync(booking =>
                 booking.BookingId == bookingId && booking.UserId == userId);
     }
@@ -122,12 +120,11 @@ public class BookingRepository : IBookingRepository
     }
 
     // Add a new booking.
-    public async Task<Booking> AddAsync(Booking booking)
+    public async Task AddAsync(Booking booking)
     {
         _context.Bookings.Add(booking);
         await _context.SaveChangesAsync();
 
-        return booking;
     }
 
     // Save changes to the database.
@@ -147,8 +144,6 @@ public class BookingRepository : IBookingRepository
     {
         return _context.Bookings
             .Include(b => b.Room)
-            .Include(b => b.Course)
-            .Include(b => b.BookingCourses).ThenInclude(link => link.Course)
             .Include(b => b.Participants)
                 .ThenInclude(bp => bp.Participant)
             .FirstOrDefaultAsync(b => b.BookingId == bookingId);

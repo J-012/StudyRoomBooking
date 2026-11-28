@@ -4,13 +4,8 @@ namespace StudyRoomBooking.Services;
 
 public interface IRoomService
 {
-    Task<List<Room>> GetAllAsync();
-
     Task<Room?> GetByIdAsync(int id);
 
-    Task AddAsync(Room room);
-
-    Task DeleteAsync(Room room);
     Task<string?> SaveAsync(Room room, List<int> amenityIds);
     Task<string?> DeleteForAdminAsync(int id);
     Task<List<Room>> SearchAndFilterAsync(

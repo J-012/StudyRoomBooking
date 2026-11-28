@@ -23,7 +23,7 @@ public class ParticipantRepository : IParticipantRepository
     // Create a participant profile.
     public async Task AddAsync(Participant participant)
     {
-        await _context.Participants.AddAsync(participant);
+        _context.Participants.Add(participant);
         await _context.SaveChangesAsync();
     }
 
@@ -31,8 +31,7 @@ public class ParticipantRepository : IParticipantRepository
     public async Task AddToBookingAsync(
         BookingParticipant bookingParticipant)
     {
-        await _context.BookingParticipants
-            .AddAsync(bookingParticipant);
+        _context.BookingParticipants.Add(bookingParticipant);
 
         await _context.SaveChangesAsync();
     }
@@ -41,14 +40,17 @@ public class ParticipantRepository : IParticipantRepository
         int bookingId,
         IReadOnlyCollection<User> users)
     {
-        foreach (var user in users)
-        {
-            var participant = await _context.Participants
-                .FirstOrDefaultAsync(p => p.UserId == user.UserId);
+        // Load participant profiles in one query; EF links new profiles when saving the booking links.
+        var userIds = users.Select(user => user.UserId).Distinct().ToList();
+        var existing = await _context.Participants
+            .Where(participant => userIds.Contains(participant.UserId))
+            .ToDictionaryAsync(participant => participant.UserId);
 
-            if (participant is null)
+        foreach (var userId in userIds)
+        {
+            if (!existing.TryGetValue(userId, out var participant))
             {
-                participant = new Participant { UserId = user.UserId };
+                participant = new Participant { UserId = userId };
                 _context.Participants.Add(participant);
             }
 

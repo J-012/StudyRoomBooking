@@ -1,6 +1,6 @@
 namespace StudyRoomBooking.Services;
 
-    // Representerer resultatet av validering av en booking
+// Collects field-level errors so the booking form can show each rule beside its input.
 public sealed class BookingValidationResult
 {
     private readonly List<ValidationError> _errors = new();

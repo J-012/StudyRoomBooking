@@ -92,6 +92,17 @@ public class UserServiceTests
     }
 
     [Fact]
+    public async Task RegisterAsync_MalformedEmail_IsRejected()
+    {
+        var result = await _service.RegisterAsync(
+            "student1", "Student One", "password123", "student@", "password123");
+
+        Assert.False(result.Succeeded);
+        Assert.Equal("Email is not valid.", result.ErrorMessage);
+        _userRepo.Verify(repository => repository.AddAsync(It.IsAny<User>()), Times.Never);
+    }
+
+    [Fact]
     public async Task AuthenticateAsync_WrongPassword_ReturnsNull()
     {
         var user = CreateUser("student1", "password123");

@@ -22,7 +22,6 @@ public class CourseService : ICourseService
         return _courseRepository.GetByCourseCodeAsync(NormalizeCourseCode(courseCode));
     }
 
-    // CREATE
     public async Task<string?> CreateAsync(Course course)
     {
         var error = ValidateCourse(course);
@@ -45,7 +44,6 @@ public class CourseService : ICourseService
         return null;
     }
 
-    // UPDATE
     public async Task<string?> UpdateAsync(string courseCode, Course input)
     {
         var normalizedCourseCode = NormalizeCourseCode(courseCode);
@@ -65,12 +63,11 @@ public class CourseService : ICourseService
         course.Name = input.Name.Trim();
         course.Description = input.Description?.Trim() ?? string.Empty;
 
-        await _courseRepository.UpdateAsync(course);
+        await _courseRepository.SaveChangesAsync();
 
         return null;
     }
 
-    // DELETE
     public async Task<string?> DeleteAsync(string courseCode)
     {
         var normalizedCourseCode = NormalizeCourseCode(courseCode);
@@ -89,7 +86,7 @@ public class CourseService : ICourseService
         return null;
     }
 
-    // Felles validering for Create og Update
+    // The same length and required-field rules apply before creating or editing a course.
     private static string? ValidateCourse(Course course)
     {
         if (string.IsNullOrWhiteSpace(course.CourseCode))
@@ -110,6 +107,6 @@ public class CourseService : ICourseService
         return null;
     }
 
-    private static string NormalizeCourseCode(string courseCode) =>
-        courseCode.Trim().ToUpperInvariant();
+    private static string NormalizeCourseCode(string? courseCode) =>
+        courseCode?.Trim().ToUpperInvariant() ?? string.Empty;
 }

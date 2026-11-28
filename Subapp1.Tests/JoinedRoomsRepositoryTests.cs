@@ -58,9 +58,17 @@ public class JoinedRoomsRepositoryTests
             Status = "upcoming",
             CourseCode = "TEST1000"
         }));
+        Assert.Single(await repository.SearchJoinedAsync("guest", new JoinedRoomsViewModel
+        {
+            Search = "TEST course"
+        }));
         Assert.Empty(await repository.SearchJoinedAsync("guest", new JoinedRoomsViewModel
         {
             Status = "completed"
         }));
+
+        var rooms = await new RoomRepository(context).SearchWithBookingsAsync(
+            "MAIN", null, null, booking.StartTime, booking.EndTime);
+        Assert.Contains(rooms, matching => matching.Id == room.Id && matching.Bookings.Count == 1);
     }
 }

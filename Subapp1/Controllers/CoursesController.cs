@@ -5,7 +5,7 @@ using StudyRoomBooking.Services;
 
 namespace StudyRoomBooking.Controllers;
 
-public class CoursesController(ICourseService courseService) : Controller
+public class CoursesController(ICourseService courseService, ILogger<CoursesController> logger) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index() => View(await courseService.GetAllAsync());
@@ -27,10 +27,12 @@ public class CoursesController(ICourseService courseService) : Controller
         var error = await courseService.CreateAsync(course);
         if (error is not null)
         {
+            logger.LogWarning("Course {CourseCode} creation rejected: {Reason}", course.CourseCode, error);
             ModelState.AddModelError(string.Empty, error);
             return CourseView("Create", course);
         }
 
+        logger.LogInformation("Course {CourseCode} created.", course.CourseCode);
         TempData["Success"] = "Course created successfully!";
         return RedirectToAction(nameof(AdminIndex));
     }
@@ -54,6 +56,7 @@ public class CoursesController(ICourseService courseService) : Controller
         var error = await courseService.UpdateAsync(courseCode, input);
         if (error is not null)
         {
+            logger.LogWarning("Course {CourseCode} update rejected: {Reason}", courseCode, error);
             // Keep the route key unchanged when redisplaying a failed edit.
             input.CourseCode = existingCourse.CourseCode;
             ModelState.Remove(nameof(input.CourseCode));
@@ -61,6 +64,7 @@ public class CoursesController(ICourseService courseService) : Controller
             return CourseView("Edit", input);
         }
 
+        logger.LogInformation("Course {CourseCode} updated.", courseCode);
         TempData["Success"] = "Course updated successfully!";
         return RedirectToAction(nameof(AdminIndex));
     }
@@ -70,6 +74,8 @@ public class CoursesController(ICourseService courseService) : Controller
     public async Task<IActionResult> AdminDelete(string courseCode)
     {
         var error = await courseService.DeleteAsync(courseCode);
+        if (error is null) logger.LogInformation("Course {CourseCode} deleted.", courseCode);
+        else logger.LogWarning("Course {CourseCode} deletion rejected: {Reason}", courseCode, error);
         TempData[error is null ? "Success" : "Error"] = error ?? "Course deleted successfully!";
         return RedirectToAction(nameof(AdminIndex));
     }

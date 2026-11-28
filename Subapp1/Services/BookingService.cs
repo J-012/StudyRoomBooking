@@ -9,7 +9,6 @@ public class BookingService : IBookingService
     private readonly IRoomRepository _roomRepository;
     private readonly IParticipantRepository _participantRepository;
 
-    // Constructor for BookingService.
     public BookingService(
         IBookingRepository bookingRepository,
         IRoomRepository roomRepository,
@@ -20,7 +19,7 @@ public class BookingService : IBookingService
         _participantRepository = participantRepository;
     }
 
-    // Validate a booking.
+    // The controller uses these field keys to display domain-rule failures beside form inputs.
     public async Task<BookingValidationResult> ValidateAsync(
         Booking booking,
         int? excludedBookingId)
@@ -58,7 +57,7 @@ public class BookingService : IBookingService
         return result;
     }
 
-    // Join a booking.
+    // A join must be revalidated at submission time: a public session may have filled since it was listed.
     public async Task<JoinBookingResult> JoinAsync(
     int bookingId,
     string userId)
@@ -150,6 +149,7 @@ public class BookingService : IBookingService
         string ownerUserId,
         IReadOnlyCollection<User> users)
     {
+        // Private invitations belong to the owner; the owner also occupies one room seat.
         if (string.IsNullOrWhiteSpace(ownerUserId))
         {
             return JoinBookingResult.Failure(
@@ -224,7 +224,6 @@ public class BookingService : IBookingService
         return JoinBookingResult.Success();
     }
 
-    // Leave a booking.
     public async Task<JoinBookingResult> LeaveAsync(
     int bookingId,
     string userId)

@@ -13,9 +13,6 @@ public interface IRoomRepository
     // Check whether a room exists by ID.
     Task<bool> ExistsAsync(int id);
 
-    // Add a new room.
-    Task AddAsync(Room room);
-
     // Delete an existing room.
     Task DeleteAsync(Room room);
 
