@@ -1,131 +1,93 @@
 @{
     ViewData["Title"] = "Home";
+    var signedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<div class="container pt-1 pb-4">
-    <section class="row align-items-center mb-0"
-             style="min-height: calc(100vh - 260px);">
-        <div class="col-lg-6 mb-3 mb-lg-0">
-            <p class="text-uppercase fw-bold mb-3" style="color: #2f6855; letter-spacing: 0.12em;">
-                Student study spaces
-            </p>
-            <h1 class="display-4 fw-bold mb-4">
-                Welcome to <br><div style="color: #2f6855;">Study Room Booking</div>
-            </h1>
-
-            <p class="text-secondary mb-3">
-                Find fellow students, join study rooms, and plan your study sessions.
-            </p>
-            <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-primary btn-lg px-4" asp-controller="Rooms" asp-action="Index">
-                    Find a room
-                </a>
-                <a class="btn btn-outline-dark btn-lg px-4" asp-controller="Bookings" asp-action="ToJoin">
-                    Rooms to join
-                </a>
-            </div>
-        </div>
-
-        <div class="col-lg-6">
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <div class="card border rounded-1 shadow-sm p-4 p-md-5 text-center">
-                    <div class="mb-3" style="color: #2f6855;">
-                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
-                              style="width: 64px; height: 64px; background-color: #f0f0e8;">
-                            <strong class="fs-4">✓</strong>
-                        </span>
-                    </div>
-                    <h2 class="h4 fw-bold mb-2">You're logged in</h2>
-                    <p class="text-secondary mb-4">Welcome back, @User.Identity.Name.</p>
-                    <a asp-controller="Rooms" asp-action="Index" class="btn btn-primary">
-                        Browse study rooms
-                    </a>
-                </div>
-            }
-            else
-            {
-                <div class="card border rounded-1 shadow-sm p-4">
-                    <h2 class="h4 fw-bold mb-4">Log in</h2>
-
-                    <form asp-controller="Account" asp-action="Login" method="post">
-                        @Html.AntiForgeryToken()
-
-                        <div class="mb-3">
-                            <label for="homeUserId" class="form-label fw-semibold">User ID</label>
-                            <input id="homeUserId" name="userId" class="form-control" autocomplete="username" required />
-                        </div>
-
-                        <div class="mb-4">
-                            <label for="homePassword" class="form-label fw-semibold">Password</label>
-                            <input id="homePassword" name="password" type="password" class="form-control"
-                                   autocomplete="current-password" required />
-                        </div>
-
-                        <button type="submit" class="btn btn-primary w-100">
-                            Log in
-                        </button>
-                    </form>
-
-                    <p class="text-secondary text-center small mb-0 mt-3">
-                        Don't have an account?
-                        <a asp-controller="Account" asp-action="Register" class="fw-semibold">Register</a>
+<div class="home-page">
+    <div class="container home-content">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6">
+                <div class="home-left">
+                <div class="home-intro">
+                    <h1 class="home-title">Make space for better study days.</h1>
+                    <p class="home-lead">
+                        Find a room that fits your plans, bring classmates together, and keep every study session easy
+                        to find.
                     </p>
+                    <div class="home-actions d-flex flex-wrap gap-3">
+                        <a class="btn btn-primary btn-lg" asp-controller="Rooms" asp-action="Index">Find a room</a>
+                        <a class="btn btn-rooms-to-join btn-lg" asp-controller="Bookings" asp-action="ToJoin">Rooms to
+                            join</a>
+                        </div>
+                    </div>
+
+                    <section class="home-steps" aria-labelledby="home-steps-heading">
+                        <h2 id="home-steps-heading" class="visually-hidden">How it works</h2>
+                        <div class="home-step">
+                            <span class="home-step-number" aria-hidden="true">01</span>
+                            <div>
+                                <h3>Find the right room</h3>
+                                <p>Filter by building, capacity, date, time, and amenities.</p>
+                            </div>
+                        </div>
+                        <div class="home-step">
+                            <span class="home-step-number" aria-hidden="true">02</span>
+                            <div>
+                                <h3>Meet your classmates</h3>
+                                <p>Join an existing study session or invite others to yours.</p>
+                            </div>
+                        </div>
+                        <div class="home-step">
+                            <span class="home-step-number" aria-hidden="true">03</span>
+                            <div>
+                                <h3>Stay on track</h3>
+                                <p>Keep upcoming reservations and joined rooms in one place.</p>
+                            </div>
+                        </div>
+                    </section>
                 </div>
-            }
-        </div>
-    </section>
+                </div>
 
-    <hr class="mt-0 mb-3" style="border-top: 3px solid #2f6855; opacity: 1;" />
+                <div class="col-lg-6">
+                    <div class="home-panel">
+                        @if (signedIn)
+                        {
+                            <p class="home-panel-eyebrow">Your study space</p>
+                            <h2>Welcome back.</h2>
+                            <p class="home-panel-lead">Good to see you, @User.Identity?.Name. Pick up where you left off.</p>
+                            <div class="d-grid gap-3 mt-4">
+                                <a class="btn btn-primary btn-lg" asp-controller="Bookings" asp-action="Index">My bookings</a>
+                                <a class="btn btn-outline-dark btn-lg" asp-controller="Bookings" asp-action="JoinedRooms">Joined
+                                    rooms</a>
+                                </div>
+                                <p class="home-panel-note mb-0">Your reservations and joined sessions are ready when you are.</p>
+                            }
+                    else
+                            {
+                                <p class="home-panel-eyebrow">Your study space</p>
+                                <h2>Welcome in.</h2>
+                                <p class="home-panel-lead">Sign in to book rooms and join your classmates.</p>
 
-    <section class="py-3">
-        <div class="row align-items-end mb-3">
-            <div class="col-lg-8">
-                <p class="text-uppercase fw-bold mb-2" style="color: #2f6855; letter-spacing: 0.08em;">
-                    Study smarter
-                </p>
-                <h2 class="display-6 fw-bold mb-0">
-                    From finding a room to joining your next session
-                </h2>
+                                <form asp-controller="Account" asp-action="Login" method="post" class="home-login-form">
+                                    <div class="mb-4">
+                                        <label for="homeUserId" class="form-label">User ID</label>
+                                        <input id="homeUserId" name="userId" class="form-control" autocomplete="username"
+                                               required />
+                                    </div>
+                                    <div class="mb-4">
+                                        <label for="homePassword" class="form-label">Password</label>
+                                        <input id="homePassword" name="password" type="password" class="form-control"
+                                               autocomplete="current-password" required />
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-lg w-100">Log in</button>
+                                </form>
+
+                                <p class="home-panel-register mb-0">
+                                    New here? <a asp-controller="Account" asp-action="Register">Create an account</a>
+                                </p>
+                            }
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-
-        <div class="row">
-            <div class="col-md-4 py-3">
-                <span class="d-block fw-bold mb-2" style="color: #2f6855;">01</span>
-                <h3 class="h5 fw-bold">Find the right room</h3>
-                <p class="text-secondary mb-0">
-                    Filter by building, capacity, date, time, and amenities.
-                </p>
-            </div>
-            <div class="col-md-4 py-3 border-start border-secondary-subtle px-md-4">
-                <span class="d-block fw-bold mb-2" style="color: #2f6855;">02</span>
-                <h3 class="h5 fw-bold">Meet your classmates</h3>
-                <p class="text-secondary mb-0">
-                    Join an existing study session or invite others to yours.
-                </p>
-            </div>
-            <div class="col-md-4 py-3 border-start border-secondary-subtle px-md-4">
-                <span class="d-block fw-bold mb-2" style="color: #2f6855;">03</span>
-                <h3 class="h5 fw-bold">Stay on track</h3>
-                <p class="text-secondary mb-0">
-                    Keep upcoming reservations and joined rooms in one place.
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <section
-        class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4 rounded-1 shadow p-4 p-md-5 mt-3"
-        style="background-color: #2f6855; color: #f0f0e8;">
-        <div>
-            <h2 class="fw-bold mb-3">Ready for your next study session?</h2>
-            <p class="mb-0" style="color: #f0f0e8;">Find an available room and plan your study session.</p>
-        </div>
-        <a class="btn btn-lg fw-semibold text-nowrap"
-            style="background-color: #f0f0e8; color: #2f6855;" asp-controller="Rooms"
-            asp-action="Index">
-            Reserve a room
-        </a>
-    </section>
-</div>
