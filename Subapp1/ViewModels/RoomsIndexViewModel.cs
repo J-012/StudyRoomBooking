@@ -1,4 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using StudyRoomBooking.Models;
+using StudyRoomBooking.Services;
 
 namespace StudyRoomBooking.ViewModels;
 
@@ -8,12 +10,8 @@ public class RoomsIndexViewModel
     {
         var now = DateTime.Now;
         var currentMinute = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0);
-        var minutesToNextQuarter = (15 - currentMinute.Minute % 15) % 15;
-
-        if (now.Second > 0 && minutesToNextQuarter == 0)
-        {
-            minutesToNextQuarter = 15;
-        }
+        // Always use the next slot so the start does not expire during the initial search.
+        var minutesToNextQuarter = BookingRules.SlotMinutes - currentMinute.Minute % BookingRules.SlotMinutes;
 
         var start = currentMinute.AddMinutes(minutesToNextQuarter);
         var end = start.AddHours(1);
@@ -31,6 +29,7 @@ public class RoomsIndexViewModel
 
     public string? SearchTerm { get; set; }
     public string? Building { get; set; }
+    [Range(1, 100, ErrorMessage = "Enter a whole number between 1 and 100 seats, or leave the field empty.")]
     public int? MinCapacity { get; set; }
 
     public DateTime Date { get; set; }

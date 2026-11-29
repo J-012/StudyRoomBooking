@@ -6,8 +6,9 @@ import { getRooms } from '../api/roomsApi'
 import { getBuildings } from '../api/buildingsApi'
 import { useAuth } from '../context/useAuth'
 import type { Room } from '../types/Room'
-import { getDefaultBookingWindow, latestBookingDate, validateBookingTimes } from '../utils/bookingTime'
+import { getDefaultBookingWindow, latestBookingDate } from '../utils/bookingTime'
 import { formatDay, formatLocalDate } from '../utils/dateFormatting'
+import { validateSeatFilter } from '../utils/filterValidation'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useAvailableRooms } from '../hooks/useAvailableRooms'
 import RoomCard from '../components/rooms/RoomCard'
@@ -24,7 +25,7 @@ async function loadRoomOverview() {
 }
 
 function createDefaultFilters(): RoomFilters {
-    return { search: '', buildingId: 0, minCapacity: 0, ...getDefaultBookingWindow(), status: 'all' }
+    return { search: '', buildingId: 0, minCapacity: '', ...getDefaultBookingWindow(), status: 'all' }
 }
 
 /** Displays rooms using Subapp1's filters, building groups, and progressive loading. */
@@ -46,8 +47,9 @@ export default function RoomOverviewPage() {
         : { filterKey, visibleBuildingCount: 3, visibleRoomCounts: {} }
     const { data, loading, error: loadError, refresh } = useAsyncData(loadRoomOverview, 'Could not load rooms and buildings.')
     const availability = useAvailableRooms(date, start, end)
-    const { valid: availabilityTimesValid, loading: checking, rooms: freeRooms, ready } = availability
-    const timesValid = availabilityTimesValid && !validateBookingTimes(date, start, end)
+    const { valid: timesValid, loading: checking, rooms: freeRooms, ready, validationError: timeError } = availability
+    const capacityError = validateSeatFilter(minCapacity)
+    const filterError = timeError || capacityError
     const availableIds = useMemo(
         () => ready ? new Set(freeRooms.map(room => room.id)) : null,
         [ready, freeRooms],
@@ -62,14 +64,14 @@ export default function RoomOverviewPage() {
 
     const waitingForAvailability = status !== 'all' && availableIds === null && !availability.error && timesValid
     const filteredRooms = useMemo(() => {
-        if (waitingForAvailability) return []
+        if (waitingForAvailability || filterError) return []
         const query = search.trim().toLowerCase()
         return (data?.rooms ?? [])
             .filter(room => {
                 if (query && !room.roomNumber.toLowerCase().includes(query) &&
                     !room.building.toLowerCase().includes(query)) return false
                 if (buildingId > 0 && room.buildingId !== buildingId) return false
-                if (room.capacity < minCapacity) return false
+                if (room.capacity < Number(minCapacity)) return false
                 if (status !== 'all' && (availability.error || availableIds === null)) return false
                 if (status === 'available' && !availableIds?.has(room.id)) return false
                 if (status === 'booked' && availableIds?.has(room.id)) return false
@@ -77,7 +79,7 @@ export default function RoomOverviewPage() {
             })
             .sort((a, b) => a.building.localeCompare(b.building, 'en') ||
                 a.roomNumber.localeCompare(b.roomNumber, 'en', { numeric: true }))
-    }, [data, search, buildingId, minCapacity, status, availableIds, waitingForAvailability, availability.error])
+    }, [data, search, buildingId, minCapacity, status, availableIds, waitingForAvailability, availability.error, filterError])
 
     const buildingGroups = useMemo(() => {
         const groups = new Map<string, Room[]>()
@@ -120,11 +122,11 @@ export default function RoomOverviewPage() {
             <div className="rooms-page-layout">
                 <aside className="rooms-sidebar">
                     <RoomFilterPanel filters={filters} buildings={data?.buildings ?? []}
-                        minDate={minDate} maxDate={maxDate} updateFilter={updateFilter} resetFilters={resetFilters} />
+                        minDate={minDate} maxDate={maxDate} timeError={timeError} capacityError={capacityError} updateFilter={updateFilter} resetFilters={resetFilters} />
                 </aside>
 
                 <section className="rooms-results">
-                    {availability.error && (
+                    {!filterError && availability.error && (
                         <div className="error-message mb-4" role="alert">
                             {availability.error}{' '}
                             <button type="button" className="btn btn-sm btn-light" onClick={availability.refresh}>Try again</button>
@@ -135,7 +137,7 @@ export default function RoomOverviewPage() {
                             <span className="rooms-results-eyebrow">Available spaces</span>
                             <h1>Rooms</h1>
                         </div>
-                        <span className="rooms-result-count">{filteredRooms.length} {filteredRooms.length === 1 ? 'room' : 'rooms'}</span>
+                        {!filterError && !loadError && !loading && !waitingForAvailability && !(status !== 'all' && availability.error) && <span className="rooms-result-count">{filteredRooms.length} {filteredRooms.length === 1 ? 'room' : 'rooms'}</span>}
                     </div>
 
                     {loading ? (
@@ -148,12 +150,17 @@ export default function RoomOverviewPage() {
                             {loadError}{' '}
                             <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Try again</button>
                         </div>
+                    ) : filterError ? (
+                        <div className="error-message" role="alert">
+                            <strong>Check your filters before booking a room.</strong>
+                            {timeError && <p className="mb-0">{timeError}</p>}
+                            {capacityError && <p className="mb-0">{capacityError}</p>}
+                            <button type="button" className="btn btn-sm btn-light mt-2" onClick={resetFilters}>Reset filters</button>
+                        </div>
                     ) : waitingForAvailability ? (
                         <p className="text-secondary" role="status">Checking room availability…</p>
                     ) : status !== 'all' && availability.error ? (
                         <p className="text-secondary" role="status">Availability could not be verified. Please retry.</p>
-                    ) : status !== 'all' && !timesValid ? (
-                        <p className="text-secondary" role="status">Choose a valid future date and time to filter by availability.</p>
                     ) : buildingGroups.length === 0 ? (
                         <div className="rooms-empty">
                             <div className="rooms-empty-icon" aria-hidden="true">⌂</div>
@@ -231,7 +238,7 @@ export default function RoomOverviewPage() {
                         </>
                     )}
 
-                    {!loading && !loadError && timesValid && freeCount !== null && (
+                    {!loading && !loadError && !filterError && freeCount !== null && (
                         <p className="rooms-availability-summary">
                             {freeCount} of {allRooms.length} rooms available on {formatDay(date)}, {start}–{end}
                         </p>

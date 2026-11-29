@@ -10,6 +10,8 @@ import type { Course } from '../types/Course'
 import SessionCard from '../components/SessionCard'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { formatBookingCourses } from '../utils/bookingCourses'
+import { validateSeatFilter } from '../utils/filterValidation'
+import ValidationMessage from '../components/ValidationMessage'
 import { errorText } from '../utils/errorHandling'
 import { useAuth } from '../context/useAuth'
 import './SessionsPage.css'
@@ -44,7 +46,9 @@ export default function SessionsPage() {
     const [minSeats, setMinSeats] = useState('')
     const [busyId, setBusyId] = useState<number | null>(null)
 
+    const seatsError = validateSeatFilter(minSeats)
     const filteredSessions = useMemo(() => {
+        if (seatsError) return []
         const query = search.trim().toLowerCase()
         return (data?.sessions ?? []).filter(session => {
             const freeSeats = session.capacity - session.attendeeCount
@@ -64,7 +68,7 @@ export default function SessionsPage() {
             if (minSeats && freeSeats < Number(minSeats)) return false
             return true
         })
-    }, [data, search, buildingId, courseCode, date, minSeats])
+    }, [data, search, buildingId, courseCode, date, minSeats, seatsError])
 
     async function changeParticipation(
         session: Booking,
@@ -141,12 +145,13 @@ export default function SessionsPage() {
                         <div className="col-6 col-md-4 col-xl-1">
                             <label className="form-label" htmlFor="session-seats">Free seats</label>
                             <input id="session-seats" type="number" min={1} max={100} className="form-control"
-                                value={minSeats} onChange={event => setMinSeats(event.target.value)} />
+                                value={minSeats} aria-invalid={!!seatsError} aria-describedby="session-seats-error" onChange={event => setMinSeats(event.target.value)} />
                         </div>
                         <div className="col-12 col-md-4 col-xl-2 d-flex gap-2">
                             <button type="button" className="btn btn-outline-secondary flex-fill" onClick={clearFilters}>Clear</button>
                         </div>
                     </div>
+                    <ValidationMessage id="session-seats-error" message={seatsError} className="form-hint text-danger mt-2" />
                 </div>
             </section>
 
@@ -157,6 +162,8 @@ export default function SessionsPage() {
                     {loadError}{' '}
                     <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Try again</button>
                 </div>
+            ) : seatsError ? (
+                <p role="status">Correct the free seats filter to see matching sessions.</p>
             ) : filteredSessions.length === 0 ? (
                 <div className="card">
                     <div className="card-body text-center py-5">

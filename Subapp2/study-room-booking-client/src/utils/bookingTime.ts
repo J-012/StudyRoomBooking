@@ -21,13 +21,6 @@ function formatInputTime(date: Date): string {
     return `${hours}:${minutes}`
 }
 
-/** True when a booking at this date and start time would start before now. */
-export function startsInPast(date: string, start: string): boolean {
-    if (!date || !start) return false
-    const startTime = new Date(`${date}T${start}`).getTime()
-    return !Number.isNaN(startTime) && startTime <= Date.now()
-}
-
 /** Returns the next quarter-hour and a one-hour default booking window. */
 export function getDefaultBookingWindow() {
     const start = new Date()
@@ -51,13 +44,14 @@ export function getDefaultBookingWindow() {
 
 /** Checks that all time fields are present and the end follows the start. */
 export function hasOrderedBookingTimes(date: string, start: string, end: string): boolean {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)
-        || !isOnTimeSlot(start)
-        || !isOnTimeSlot(end)) return false
+    return isValidBookingDate(date) && isOnTimeSlot(start) && isOnTimeSlot(end) && end > start
+}
 
-    // Reject normalized dates such as February 30 rather than silently accepting them.
+/** Rejects missing or normalized dates such as February 30. */
+function isValidBookingDate(date: string): boolean {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
     const day = new Date(`${date}T00:00`)
-    return !Number.isNaN(day.getTime()) && formatLocalDate(day) === date && end > start
+    return !Number.isNaN(day.getTime()) && formatLocalDate(day) === date
 }
 
 /** True when a time is on a 15-minute boundary. */
@@ -71,17 +65,21 @@ export function toMinutes(time: string): number {
     return hours * 60 + minutes
 }
 
-/** Mirrors basic server time rules for immediate form feedback. The server remains authoritative. */
-export function validateBookingTimes(date: string, start: string, end: string): string {
-    if (!hasOrderedBookingTimes(date, start, end)) {
-        return 'Choose a valid date and times in 15-minute increments, with the end time after the start time.'
+/** Mirrors server time rules for immediate feedback. The server remains authoritative. */
+export function validateBookingTimes(date: string, start: string, end: string, now: Date = new Date()): string {
+    if (!date) return 'Choose a booking date.'
+    if (!isValidBookingDate(date)) {
+        return 'Choose a valid booking date.'
     }
+    if (!start || !end) return 'Choose both a start and an end time.'
+    if (!isOnTimeSlot(start) || !isOnTimeSlot(end)) return 'Choose times in 15-minute increments (00, 15, 30 or 45).'
+    if (end <= start) return 'The end time must be after the start time.'
 
     const startDate = new Date(`${date}T${start}`)
-    const endDate = new Date(`${date}T${end}`)
-    const duration = (endDate.getTime() - startDate.getTime()) / 60_000
-    if (duration < MIN_BOOKING_MINUTES || duration > MAX_BOOKING_MINUTES) return 'A booking must last between 15 minutes and 3 hours.'
-    if (date > latestBookingDate()) return `You can book up to ${MAX_ADVANCE_DAYS} days in advance.`
-    if (startDate.getTime() < Date.now()) return 'The start time cannot be in the past.'
+    const duration = toMinutes(end) - toMinutes(start)
+    if (duration < MIN_BOOKING_MINUTES) return `A booking must last at least ${MIN_BOOKING_MINUTES} minutes.`
+    if (duration > MAX_BOOKING_MINUTES) return `A booking cannot last longer than ${MAX_BOOKING_MINUTES / 60} hours. Choose an earlier end time or a later start time.`
+    if (date > latestBookingDate(now)) return `You can book up to ${MAX_ADVANCE_DAYS} days in advance.`
+    if (startDate.getTime() < now.getTime()) return 'The start time cannot be in the past. Choose a future date or time.'
     return ''
 }

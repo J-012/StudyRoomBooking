@@ -87,11 +87,17 @@
     <section aria-labelledby="room-list-heading" class="mb-5">
         <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
             <h2 id="room-list-heading" class="h5 fw-bold mb-0">Rooms</h2>
-            <span class="text-secondary small">@Model.TotalCount @(Model.TotalCount == 1 ? "room" : "rooms")
-                found</span>
+            @if (ViewData.ModelState.IsValid)
+            {
+                <span class="text-secondary small">@Model.TotalCount @(Model.TotalCount == 1 ? "room" : "rooms") found</span>
+            }
             </div>
 
-            @if (Model.TotalCount == 0)
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <p class="text-danger" role="status">Correct the filters above to see matching rooms.</p>
+            }
+            else if (Model.TotalCount == 0)
             {
                 <div class="card">
                     <div class="card-body text-center py-5">

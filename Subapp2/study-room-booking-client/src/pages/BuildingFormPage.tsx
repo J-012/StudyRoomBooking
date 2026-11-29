@@ -53,9 +53,11 @@ function BuildingFormEditor({ building }: { building: Building | null }) {
         event.preventDefault()
         if (saving) return
         const request: BuildingRequest = { name: form.name.trim(), address: form.address.trim() }
-        if (!request.name || request.name.length > 100 || request.address.length > 200) {
-            setError('Enter a building name (max 100 characters) and address (max 200 characters).')
-            return
+        if (!request.name || request.name.length > 100) {
+            setError('Enter a building name of 1–100 characters.'); return
+        }
+        if (request.address.length > 200) {
+            setError('The address cannot exceed 200 characters.'); return
         }
 
         setSaving(true)
@@ -75,7 +77,7 @@ function BuildingFormEditor({ building }: { building: Building | null }) {
     }
 
     return (
-        <form className="card card-body p-4" onSubmit={handleSubmit}>
+        <form className="card card-body p-4" onSubmit={handleSubmit} noValidate>
             {error && <div className="error-message mb-3" role="alert">{error}</div>}
             <fieldset disabled={saving}>
                 <label className="form-label" htmlFor="building-name">Name</label>

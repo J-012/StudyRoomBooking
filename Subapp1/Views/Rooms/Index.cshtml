@@ -1,5 +1,4 @@
 @model StudyRoomBooking.ViewModels.RoomsIndexViewModel
-@using System.Globalization
 @using StudyRoomBooking.Services
 
 @{
@@ -13,35 +12,6 @@
         .ToList();
     var visibleBuildings = Model.Buildings.Take(5).ToList();
     var additionalBuildings = Model.Buildings.Skip(5).ToList();
-    var selectedStart = Model.Date.Date + Model.StartTime;
-    var selectedEnd = Model.Date.Date + Model.EndTime;
-    string? selectedIntervalError = null;
-
-    if (selectedEnd <= selectedStart)
-    {
-        selectedIntervalError = "Choose an end time after the start time.";
-    }
-    else if ((selectedEnd - selectedStart).TotalMinutes < 15)
-    {
-        selectedIntervalError = "Choose a booking duration of at least 15 minutes.";
-    }
-    else if ((selectedEnd - selectedStart).TotalMinutes > 180)
-    {
-        selectedIntervalError = "Bookings can last up to three hours.";
-    }
-    else if (selectedStart < DateTime.Now)
-    {
-        selectedIntervalError = "Choose a future start time.";
-    }
-
-    if (selectedEnd.Date > DateTime.Today.AddDays(BookingRules.MaxAdvanceDays))
-    {
-        selectedIntervalError = $"You can book up to {BookingRules.MaxAdvanceDays} days in advance.";
-    }
-
-    var formattedDate = Model.Date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
-    var formattedStart = DateTime.Today.Add(Model.StartTime).ToString("h:mm tt");
-    var formattedEnd = DateTime.Today.Add(Model.EndTime).ToString("h:mm tt");
 }
 
 <div class="rooms-page">
@@ -49,12 +19,12 @@
     <div class="rooms-page-layout">
         <aside class="rooms-sidebar">
             <button type="button" class="btn rooms-mobile-filter d-lg-none" data-bs-toggle="collapse"
-                    data-bs-target="#roomFilters" aria-controls="roomFilters" aria-expanded="false">
+                    data-bs-target="#roomFilters" aria-controls="roomFilters" aria-expanded="@(!ViewData.ModelState.IsValid ? "true" : "false")">
                 Filter rooms
             </button>
 
             <form id="roomFilters" asp-controller="Rooms" asp-action="Index" method="get"
-                  class="room-filters collapse d-lg-block">
+                  class="room-filters collapse d-lg-block @(!ViewData.ModelState.IsValid ? "show" : "")" novalidate>
                 <div class="room-filters-header">
                     <div>
                         <span class="rooms-filter-eyebrow">Refine</span>
@@ -146,12 +116,12 @@
 
                 <div class="room-filter-group">
                     <label asp-for="MinCapacity" class="form-label">Minimum capacity</label>
-                    <input asp-for="MinCapacity" type="number" min="1" class="form-control"
+                    <input asp-for="MinCapacity" type="number" min="1" max="100" step="1" class="form-control"
                            placeholder="Number of seats" id="minCapacityFilter" />
                 </div>
 
                 <p class="rooms-auto-update">Results update automatically</p>
-                <div asp-validation-summary="All" class="text-danger small"></div>
+                <div asp-validation-summary="All" class="text-danger small" role="alert"></div>
             </form>
         </aside>
 
@@ -170,10 +140,21 @@
                     <span class="rooms-results-eyebrow">Available spaces</span>
                     <h2>Rooms</h2>
                 </div>
-                <span class="rooms-result-count">@Model.Rooms.Count @(Model.Rooms.Count == 1 ? "room" : "rooms")</span>
+                @if (ViewData.ModelState.IsValid)
+                {
+                    <span class="rooms-result-count">@Model.Rooms.Count @(Model.Rooms.Count == 1 ? "room" : "rooms")</span>
+                }
             </div>
 
-            @if (Model.Rooms.Any())
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger" role="alert">
+                    <strong>Check your filters before booking a room.</strong>
+                    <div asp-validation-summary="All"></div>
+                    <a asp-controller="Rooms" asp-action="Index" class="btn btn-sm btn-light">Reset filters</a>
+                </div>
+            }
+            else if (Model.Rooms.Any())
             {
                 var buildingGroups = Model.Rooms
                     .GroupBy(room => room.Building?.Name ?? "Other rooms")
@@ -197,7 +178,7 @@
                                 @foreach (var room in buildingGroup)
                                 {
                                     var isBooked = room.Bookings.Any();
-                                    var canBookRoom = !isBooked && selectedIntervalError is null;
+                                    var canBookRoom = !isBooked;
 
                                     <article class="room-card" data-load-more-item>
                                         <div class="room-card-top">
@@ -252,8 +233,8 @@
                                             else
                                             {
                                                 <button type="button" class="btn room-unavailable" disabled
-                                                        title="@(selectedIntervalError ?? "This room is unavailable for the selected time.")">
-                                                    @(selectedIntervalError is not null ? "Check time" : "Unavailable")
+                                                        title="This room is unavailable for the selected time.">
+                                                    Booked at this time
                                                 </button>
                                             }
                                         </div>
@@ -310,6 +291,69 @@
         const capacityFilter = document.getElementById('minCapacityFilter');
         let dateUpdateTimer;
         let capacityUpdateTimer;
+        const scrollStorageKey = 'studyRoomBooking.roomFilters.scroll';
+        const mobileFilterButton = document.querySelector('.rooms-mobile-filter');
+        const moreBuildings = document.getElementById('moreBuildings');
+        const showMoreBuildings = document.getElementById('showMoreBuildings');
+
+        // Compare the submitted GET URL with the next page to avoid restoring stale positions.
+        function filterUrl(value) {
+            const url = new URL(value, window.location.href);
+            url.hash = '';
+            url.searchParams.sort();
+            return url.href;
+        }
+
+        // Store the current position only when this filter form is submitted.
+        roomFilters.addEventListener('submit', () => {
+            clearTimeout(dateUpdateTimer);
+            clearTimeout(capacityUpdateTimer);
+
+            try {
+                const target = new URL(roomFilters.action, window.location.href);
+                target.search = new URLSearchParams(new FormData(roomFilters)).toString();
+                sessionStorage.setItem(scrollStorageKey, JSON.stringify({
+                    url: filterUrl(target),
+                    top: window.scrollY,
+                    filtersOpen: roomFilters.classList.contains('show'),
+                    buildingsOpen: moreBuildings !== null && !moreBuildings.classList.contains('d-none')
+                }));
+            } catch {
+                // Filtering still works when browser storage is unavailable.
+            }
+        });
+
+        // Restore once, after the new page has rendered its filtered results.
+        function restoreFilterPosition() {
+            let saved;
+            try {
+                const value = sessionStorage.getItem(scrollStorageKey);
+                sessionStorage.removeItem(scrollStorageKey);
+                saved = value ? JSON.parse(value) : null;
+            } catch {
+                return;
+            }
+
+            if (!saved || saved.url !== filterUrl(window.location.href) ||
+                !Number.isFinite(saved.top) || saved.top < 0) return;
+
+            if (saved.filtersOpen) {
+                roomFilters.classList.add('show');
+                mobileFilterButton?.setAttribute('aria-expanded', 'true');
+            }
+            if (saved.buildingsOpen && moreBuildings && showMoreBuildings) {
+                moreBuildings.classList.remove('d-none');
+                showMoreBuildings.textContent = 'Show fewer';
+            }
+
+            window.requestAnimationFrame(() => window.scrollTo({ top: saved.top, behavior: 'instant' }));
+        }
+
+        if (document.readyState === 'complete') {
+            restoreFilterPosition();
+        } else {
+            window.addEventListener('load', restoreFilterPosition, { once: true });
+        }
 
         roomFilters.addEventListener('change', event => {
             if (event.target !== dateFilter &&
@@ -348,8 +392,6 @@
             });
         });
 
-        const moreBuildings = document.getElementById('moreBuildings');
-        const showMoreBuildings = document.getElementById('showMoreBuildings');
         if (moreBuildings && showMoreBuildings) {
             showMoreBuildings.addEventListener('click', () => {
                 const isHidden = moreBuildings.classList.contains('d-none');

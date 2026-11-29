@@ -31,6 +31,7 @@ document.querySelectorAll('[data-course-picker]').forEach(picker => {
             ? (hasSelection ? 'No matches; selected courses shown' : 'No matching courses')
             : `${matches} ${matches === 1 ? 'course' : 'courses'} found`;
         count.textContent += ` · ${selectedTotal}/${maxCourses} selected`;
+        if (selectedTotal >= maxCourses) count.textContent += ' · Remove a course to choose another.';
         if (empty) empty.hidden = matches > 0 || hasSelection;
         if (loadMore) {
             loadMore.hidden = term.length > 0 || visibleCount >= cards.length;

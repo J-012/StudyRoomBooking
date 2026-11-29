@@ -32,9 +32,11 @@ export default function CourseFormPage() {
             setError('Course code must contain 1–20 letters, numbers, hyphens, or underscores.')
             return
         }
-        if (!name || name.length > 100 || description.length > 500) {
-            setError('Enter a course name (max 100 characters) and description (max 500 characters).')
-            return
+        if (!name || name.length > 100) {
+            setError('Enter a course name of 1–100 characters.'); return
+        }
+        if (description.length > 500) {
+            setError('The description cannot exceed 500 characters.'); return
         }
 
         setSaving(true)
@@ -76,7 +78,7 @@ export default function CourseFormPage() {
                     <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Try again</button>
                 </div>
             ) : (
-                <form className="card card-body p-4" onSubmit={handleSubmit}>
+                <form className="card card-body p-4" onSubmit={handleSubmit} noValidate>
                     {error && <div className="error-message mb-3" role="alert">{error}</div>}
                     <fieldset disabled={saving}>
                         <label htmlFor="course-code" className="form-label">Course code</label>

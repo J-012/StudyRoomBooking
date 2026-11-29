@@ -70,7 +70,7 @@ public class AuthController : ControllerBase
             : loginDto.UserId;
         if (string.IsNullOrWhiteSpace(identity))
         {
-            return BadRequest("Enter a user ID or email address.");
+            return BadRequest("Enter a username or email address.");
         }
 
         ApplicationUser? user = await _userManager.FindByNameAsync(identity.Trim())
@@ -79,7 +79,7 @@ public class AuthController : ControllerBase
         if (user == null || !await _userManager.CheckPasswordAsync(user, loginDto.Password))
         {
             _logger.LogWarning("Login failed for {Identity}", identity);
-            return Unauthorized("Invalid user ID or password.");
+            return Unauthorized("Invalid username or password.");
         }
 
         _logger.LogInformation("User logged in: {UserId}", user.UserName);

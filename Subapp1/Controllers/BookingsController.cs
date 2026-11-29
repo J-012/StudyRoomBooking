@@ -53,7 +53,7 @@ public class BookingsController : Controller
         // Get the current user's ID from the claims.
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        // If the user ID is not found in the claims, return Unauthorized.
+        // If the user identifier is not found in the claims, return Unauthorized.
         if (string.IsNullOrWhiteSpace(userId))
         {
             return Unauthorized();
@@ -591,7 +591,7 @@ public class BookingsController : Controller
 
     /// <summary>
     /// Adds one or more existing users to a private session owned by the current user.
-    /// User IDs may be supplied as comma-, semicolon-, or newline-separated values.
+    /// usernames may be supplied as comma-, semicolon-, or newline-separated values.
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -610,7 +610,7 @@ public class BookingsController : Controller
 
         if (userIds is not null && userIds.Length > 2000)
         {
-            TempData["Error"] = "Enter no more than 2,000 characters of User IDs.";
+            TempData["Error"] = "Enter no more than 2,000 characters of usernames.";
             return RedirectToAction(nameof(Edit), new { id });
         }
 
@@ -628,7 +628,7 @@ public class BookingsController : Controller
             var user = await _userRepository.GetByUserIdAsync(requestedUserId);
             if (user is null)
             {
-                TempData["Error"] = $"User ID '{requestedUserId}' was not found.";
+                TempData["Error"] = $"Username '{requestedUserId}' was not found.";
                 return RedirectToAction(nameof(Edit), new { id });
             }
 

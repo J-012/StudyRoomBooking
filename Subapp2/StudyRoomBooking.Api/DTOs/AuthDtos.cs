@@ -4,6 +4,7 @@ namespace StudyRoomBooking.Api.DTOs;
 
 public class RegisterDto
 {
+    [Display(Name = "Username")]
     [StringLength(50, MinimumLength = 3)]
     public string? UserId { get; set; }
 
@@ -26,6 +27,7 @@ public class RegisterDto
 
 public class LoginDto
 {
+    [Display(Name = "Username")]
     [StringLength(50)]
     public string? UserId { get; set; }
 

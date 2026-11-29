@@ -92,6 +92,9 @@ namespace StudyRoomBooking.Mvc.Controllers
             if (!result.Succeeded)
             {
                 ViewBag.Error = result.ErrorMessage;
+                ViewBag.Username = userId;
+                ViewBag.Name = name;
+                ViewBag.Email = email;
                 return View();
             }
 

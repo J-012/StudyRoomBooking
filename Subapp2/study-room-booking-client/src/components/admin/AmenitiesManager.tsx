@@ -39,9 +39,11 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
         if (saving) return
 
         const request = { name: form.name.trim(), description: form.description.trim() }
-        if (!request.name || request.name.length > 50 || request.description.length > 200) {
-            setError('Enter a facility name (max 50 characters) and description (max 200 characters).')
-            return
+        if (!request.name || request.name.length > 50) {
+            setError('Enter a facility name of 1–50 characters.'); return
+        }
+        if (request.description.length > 200) {
+            setError('The description cannot exceed 200 characters.'); return
         }
 
         setSaving(true)
@@ -99,7 +101,7 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
             {success && <div className="alert alert-success mb-3" role="status">{success}</div>}
 
             {formOpen && (
-                <form className="card card-body p-4 mb-4" onSubmit={handleSubmit}>
+                <form className="card card-body p-4 mb-4" onSubmit={handleSubmit} noValidate>
                     <h3 className="h5 mb-3">{editingId === null ? 'New facility' : 'Edit facility'}</h3>
                     <fieldset disabled={saving}>
                         <div className="row g-3">

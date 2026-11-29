@@ -11,7 +11,9 @@
     <div class="card-body p-4">
         <h2 class="h5 fw-bold mb-4">Session details</h2>
 
-        <div class="row g-3">
+        <div class="row g-3" data-booking-time-fields
+             data-min-duration="@BookingRules.MinDurationMinutes" data-max-duration="@BookingRules.MaxDurationMinutes"
+             data-max-advance="@BookingRules.MaxAdvanceDays" data-slot-minutes="@BookingRules.SlotMinutes">
 
             <div class="col-12">
                 <partial name="_CoursePicker" model="Model" />
@@ -46,7 +48,7 @@
                 <label asp-for="StartDate" class="form-label">
                     Date
                 </label>
-                <input asp-for="StartDate" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.AddDays(BookingRules.MaxAdvanceDays).ToString("yyyy-MM-dd")" />
+                <input asp-for="StartDate" aria-describedby="booking-time-feedback" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.AddDays(BookingRules.MaxAdvanceDays).ToString("yyyy-MM-dd")" />
                 <span asp-validation-for="StartDate" class="text-danger"></span>
             </div>
 
@@ -54,7 +56,7 @@
                 <label asp-for="StartClock" class="form-label">
                     Start time
                 </label>
-                <select id="StartClock" name="StartClock" class="form-select">
+                <select id="StartClock" name="StartClock" aria-describedby="booking-time-feedback" class="form-select">
                     @foreach (var time in quarterHourTimes)
                     {
                         var timeValue = time.ToString("HH:mm");
@@ -68,7 +70,7 @@
                 <label asp-for="EndClock" class="form-label">
                     End time
                 </label>
-                <select id="EndClock" name="EndClock" class="form-select">
+                <select id="EndClock" name="EndClock" aria-describedby="booking-time-feedback" class="form-select">
                     @foreach (var time in quarterHourTimes)
                     {
                         var timeValue = time.ToString("HH:mm");
@@ -77,6 +79,8 @@
                 </select>
                 <span asp-validation-for="EndClock" class="text-danger"></span>
             </div>
+
+            <div class="col-12" id="booking-time-feedback" data-booking-time-error aria-live="polite"></div>
 
             <div class="col-12">
                 <fieldset>

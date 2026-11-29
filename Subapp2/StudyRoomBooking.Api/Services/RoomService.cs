@@ -35,10 +35,7 @@ public class RoomService : IRoomService
         DateTime endTime,
         int? excludedSessionId)
     {
-        if (endTime <= startTime)
-        {
-            throw new ArgumentException("The end time must be after the start time.");
-        }
+        BookingTimeRules.Validate(startTime, endTime, DateTime.Now);
 
         // One query for the booked rooms
         HashSet<int> bookedRoomIds =

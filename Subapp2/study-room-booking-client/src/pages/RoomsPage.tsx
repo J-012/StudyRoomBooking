@@ -5,6 +5,8 @@ import { getAmenities } from "../api/amenitiesApi";
 import { getBuildings } from "../api/buildingsApi";
 import type { Room } from "../types/Room";
 import { useAsyncData } from "../hooks/useAsyncData";
+import { validateSeatFilter } from "../utils/filterValidation";
+import ValidationMessage from "../components/ValidationMessage";
 import { errorText } from "../utils/errorHandling";
 import AmenityBadges from "../components/AmenityBadges";
 import AmenitiesManager from "../components/admin/AmenitiesManager";
@@ -29,7 +31,7 @@ export default function RoomsPage() {
   const [actionError, setActionError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [buildingId, setBuildingId] = useState(0);
-  const [minCapacity, setMinCapacity] = useState(0);
+  const [minCapacity, setMinCapacity] = useState("");
   const [amenityId, setAmenityId] = useState(0);
   const [visibleRoomCount, setVisibleRoomCount] = useState(9);
   const {
@@ -48,7 +50,9 @@ export default function RoomsPage() {
     }
   }, [location.hash, loading, loadError]);
 
+  const capacityError = validateSeatFilter(minCapacity);
   const filteredRooms = useMemo(() => {
+    if (capacityError) return [];
     const query = searchTerm.trim().toLowerCase();
     return rooms.filter((room) => {
       if (
@@ -58,7 +62,7 @@ export default function RoomsPage() {
       )
         return false;
       if (buildingId > 0 && room.buildingId !== buildingId) return false;
-      if (room.capacity < minCapacity) return false;
+      if (room.capacity < Number(minCapacity)) return false;
       if (
         amenityId > 0 &&
         !room.amenities.some((amenity) => amenity.id === amenityId)
@@ -66,7 +70,7 @@ export default function RoomsPage() {
         return false;
       return true;
     });
-  }, [rooms, searchTerm, buildingId, minCapacity, amenityId]);
+  }, [rooms, searchTerm, buildingId, minCapacity, amenityId, capacityError]);
   const visibleRooms = filteredRooms.slice(0, visibleRoomCount);
   const hasFilters = Boolean(
     searchTerm.trim() || buildingId || minCapacity || amenityId,
@@ -75,7 +79,7 @@ export default function RoomsPage() {
   function clearFilters() {
     setSearchTerm("");
     setBuildingId(0);
-    setMinCapacity(0);
+    setMinCapacity("");
     setAmenityId(0);
     setVisibleRoomCount(9);
   }
@@ -206,10 +210,12 @@ export default function RoomsPage() {
                     min={1}
                     max={100}
                     className="form-control"
-                    value={minCapacity || ""}
+                    value={minCapacity}
+                    aria-invalid={!!capacityError}
+                    aria-describedby="admin-capacity-error"
                     placeholder="Any"
                     onChange={(event) => {
-                      setMinCapacity(Number(event.target.value) || 0);
+                      setMinCapacity(event.target.value);
                       setVisibleRoomCount(9);
                     }}
                   />
@@ -247,16 +253,19 @@ export default function RoomsPage() {
                   )}
                 </div>
               </div>
+              <ValidationMessage id="admin-capacity-error" message={capacityError} className="form-hint text-danger mt-2" />
             </div>
           </section>
           <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
             <h2 className="h5 fw-bold mb-0">Rooms</h2>
-            <span className="text-secondary small">
+            {!capacityError && <span className="text-secondary small">
               {filteredRooms.length}{" "}
               {filteredRooms.length === 1 ? "room" : "rooms"} found
-            </span>
+            </span>}
           </div>
-          {rooms.length === 0 ? (
+          {capacityError ? (
+            <p role="status">Correct the minimum seats filter to see matching rooms.</p>
+          ) : rooms.length === 0 ? (
             <div className="card">
               <div className="card-body text-center py-5">
                 <h2 className="h5 fw-bold">No study rooms available</h2>

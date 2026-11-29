@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import type { Building } from '../../types/Building'
 import TimeSelect from '../TimeSelect'
+import ValidationMessage from '../ValidationMessage'
 
 export type RoomAvailabilityFilter = 'all' | 'available' | 'booked'
 
 export interface RoomFilters {
     search: string
     buildingId: number
-    minCapacity: number
+    minCapacity: string
     date: string
     start: string
     end: string
@@ -19,12 +20,14 @@ interface RoomFilterPanelProps {
     buildings: Building[]
     minDate: string
     maxDate: string
+    timeError: string
+    capacityError: string
     updateFilter: <K extends keyof RoomFilters>(key: K, value: RoomFilters[K]) => void
     resetFilters: () => void
 }
 
 /** Presents search, availability, date, time, building, and capacity filters. */
-export default function RoomFilterPanel({ filters, buildings, minDate, maxDate, updateFilter, resetFilters }: RoomFilterPanelProps) {
+export default function RoomFilterPanel({ filters, buildings, minDate, maxDate, timeError, capacityError, updateFilter, resetFilters }: RoomFilterPanelProps) {
     const [showAllBuildings, setShowAllBuildings] = useState(false)
     const { search, buildingId, minCapacity, date, start, end, status } = filters
     const extraBuildings = buildings.slice(5)
@@ -69,6 +72,7 @@ export default function RoomFilterPanel({ filters, buildings, minDate, maxDate, 
                 <div className="room-filter-group">
                     <label className="form-label" htmlFor="room-date">Date</label>
                     <input id="room-date" type="date" min={minDate} max={maxDate} className="form-control" value={date}
+                        aria-invalid={!!timeError} aria-describedby="room-time-error"
                         onChange={event => updateFilter('date', event.target.value)} />
                 </div>
 
@@ -77,15 +81,17 @@ export default function RoomFilterPanel({ filters, buildings, minDate, maxDate, 
                         <div className="col-6">
                             <label className="form-label" htmlFor="room-start">Start</label>
                             <TimeSelect id="room-start" value={start}
-                                onChange={value => updateFilter('start', value)} />
+                                onChange={value => updateFilter('start', value)} invalid={!!timeError} describedBy="room-time-error" />
                         </div>
                         <div className="col-6">
                             <label className="form-label" htmlFor="room-end">End</label>
                             <TimeSelect id="room-end" value={end}
-                                onChange={value => updateFilter('end', value)} />
+                                onChange={value => updateFilter('end', value)} invalid={!!timeError} describedBy="room-time-error" />
                         </div>
                     </div>
                 </div>
+
+                <ValidationMessage id="room-time-error" message={timeError} className="form-hint text-danger mb-3" />
 
                 <div className="room-filter-group">
                     <span className="form-label d-block">Building</span>
@@ -121,9 +127,11 @@ export default function RoomFilterPanel({ filters, buildings, minDate, maxDate, 
 
                 <div className="room-filter-group">
                     <label className="form-label" htmlFor="room-capacity">Minimum capacity</label>
-                    <input id="room-capacity" type="number" min={1} className="form-control"
-                        placeholder="Number of seats" value={minCapacity || ''}
-                        onChange={event => updateFilter('minCapacity', Number(event.target.value) || 0)} />
+                    <input id="room-capacity" type="number" min={1} max={100} step={1} className="form-control"
+                        placeholder="Number of seats" value={minCapacity}
+                        aria-invalid={!!capacityError} aria-describedby="room-capacity-error"
+                        onChange={event => updateFilter('minCapacity', event.target.value)} />
+                    <ValidationMessage id="room-capacity-error" message={capacityError} />
                 </div>
                 <p className="rooms-auto-update mb-0">Results update automatically</p>
             </div>

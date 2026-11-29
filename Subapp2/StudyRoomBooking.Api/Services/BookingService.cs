@@ -9,9 +9,6 @@ public class BookingService : IBookingService
     // Booking rules.
     private const int MaxActiveBookingsPerUser = 3;
     private const int MaxCoursesPerBooking = 3;
-    private const int MinDurationMinutes = 15;
-    private const int MaxDurationMinutes = 180;
-    private const int MaxAdvanceDays = 14;
 
     private readonly IBookingRepository _bookingRepository;
     private readonly IRoomRepository _roomRepository;
@@ -246,44 +243,7 @@ public class BookingService : IBookingService
             throw new ArgumentException("You must select a valid room.");
         }
 
-        if (bookingDto.EndTime <= bookingDto.StartTime)
-        {
-            throw new ArgumentException("The end time must be after the start time.");
-        }
-
-        if (bookingDto.StartTime.Date != bookingDto.EndTime.Date)
-        {
-            throw new ArgumentException("The start and end times must be on the same date.");
-        }
-
-        TimeSpan quarterHour = TimeSpan.FromMinutes(15);
-        if (bookingDto.StartTime.TimeOfDay.Ticks % quarterHour.Ticks != 0 ||
-            bookingDto.EndTime.TimeOfDay.Ticks % quarterHour.Ticks != 0)
-        {
-            throw new ArgumentException("Times must be in 15-minute steps.");
-        }
-
-        if (bookingDto.EndTime.Date > DateTime.Today.AddDays(MaxAdvanceDays))
-        {
-            throw new ArgumentException($"You can book up to {MaxAdvanceDays} days in advance.");
-        }
-
-        double duration = (bookingDto.EndTime - bookingDto.StartTime).TotalMinutes;
-
-        if (duration < MinDurationMinutes)
-        {
-            throw new ArgumentException($"A booking must last at least {MinDurationMinutes} minutes.");
-        }
-
-        if (duration > MaxDurationMinutes)
-        {
-            throw new ArgumentException("A booking cannot last longer than three hours.");
-        }
-
-        if (bookingDto.StartTime < DateTime.Now)
-        {
-            throw new ArgumentException("The start time cannot be in the past.");
-        }
+        BookingTimeRules.Validate(bookingDto.StartTime, bookingDto.EndTime, DateTime.Now);
 
         bool hasConflict = await _bookingRepository.HasConflictAsync(
             bookingDto.RoomId,

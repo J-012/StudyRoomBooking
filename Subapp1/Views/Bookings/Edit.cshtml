@@ -20,7 +20,7 @@
 
         <form asp-action="Edit" asp-route-id="@Model.BookingId" method="post">
 
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="All" role="alert" class="text-danger"></div>
 
             <partial name="_BookingForm" model="Model" />
 
@@ -42,10 +42,10 @@
                   method="post"
                   class="card mt-4">
                 <div class="card-body">
-                    <label for="userIds" class="form-label">Add users by User ID</label>
+                    <label for="userIds" class="form-label">Add users by username</label>
                     <textarea id="userIds" name="userIds" class="form-control" rows="3"
                               maxlength="2000"
-                              placeholder="Separate IDs with commas or new lines"></textarea>
+                              placeholder="Separate usernames with commas or new lines"></textarea>
                     <div class="form-text">Users will be added to the session immediately.</div>
                     <button type="submit" class="btn btn-primary mt-3">Add users</button>
                 </div>
@@ -56,4 +56,5 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/booking-validation.js" asp-append-version="true"></script>
 }

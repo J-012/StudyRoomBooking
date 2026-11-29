@@ -20,21 +20,29 @@ public class RoomsController(
 
         if (filters.Date == default) filters.Date = DateTime.Today;
 
-        var quarterHourTicks = TimeSpan.FromMinutes(15).Ticks;
-        if (filters.StartTime < TimeSpan.Zero || filters.StartTime >= TimeSpan.FromDays(1) ||
-            filters.StartTime.Ticks % quarterHourTicks != 0)
-        {
-            ModelState.AddModelError(nameof(filters.StartTime), "Choose a start time in 15-minute increments.");
-        }
+        // Validate the raw time-of-day values before combining them with the selected date.
+        if (filters.StartTime < TimeSpan.Zero || filters.StartTime >= TimeSpan.FromDays(1))
+            ModelState.AddModelError(nameof(filters.StartTime), "Choose a valid start time.");
+        if (filters.EndTime < TimeSpan.Zero || filters.EndTime >= TimeSpan.FromDays(1))
+            ModelState.AddModelError(nameof(filters.EndTime), "Choose a valid end time.");
+        if (Request.Query.TryGetValue(nameof(filters.Date), out var dateInput) && string.IsNullOrWhiteSpace(dateInput.ToString()))
+            ModelState.AddModelError(nameof(filters.Date), "Choose a booking date.");
 
-        if (filters.EndTime < TimeSpan.Zero || filters.EndTime >= TimeSpan.FromDays(1) ||
-            filters.EndTime.Ticks % quarterHourTicks != 0)
+        if (ModelState.IsValid)
         {
-            ModelState.AddModelError(nameof(filters.EndTime), "Choose an end time in 15-minute increments.");
+            var validation = BookingRules.ValidateTimeWindow(filters.Date.Date + filters.StartTime,
+                filters.Date.Date + filters.EndTime, DateTime.Now);
+            foreach (var error in validation.Errors)
+            {
+                var field = error.Key switch
+                {
+                    "StartClock" => nameof(filters.StartTime),
+                    "EndClock" => nameof(filters.EndTime),
+                    _ => nameof(filters.Date)
+                };
+                ModelState.AddModelError(field, error.Message);
+            }
         }
-
-        if (filters.StartTime >= filters.EndTime)
-            ModelState.AddModelError(nameof(filters.EndTime), "End time must be later than start time.");
 
         if (filters.Status is not ("all" or "available" or "booked"))
             ModelState.AddModelError(nameof(filters.Status), "Invalid room status.");

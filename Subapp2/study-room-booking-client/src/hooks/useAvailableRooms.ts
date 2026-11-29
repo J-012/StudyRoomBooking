@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getAvailableRooms } from '../api/roomsApi'
 import type { Room } from '../types/Room'
-import { hasOrderedBookingTimes, isOnTimeSlot, toMinutes, MIN_BOOKING_MINUTES, MAX_BOOKING_MINUTES } from '../utils/bookingTime'
+import { validateBookingTimes } from '../utils/bookingTime'
+import { useCurrentTime } from './useCurrentTime'
 import { errorText } from '../utils/errorHandling'
 
 interface AvailabilityQuery {
@@ -24,9 +25,9 @@ const noRooms: Room[] = []
 export function useAvailableRooms(date: string, start: string, end: string, excludeId?: number) {
     const [result, setResult] = useState<AvailabilityResult | null>(null)
     const [revision, setRevision] = useState(0)
-    const duration = toMinutes(end) - toMinutes(start)
-    const valid = hasOrderedBookingTimes(date, start, end) && isOnTimeSlot(start) && isOnTimeSlot(end)
-        && duration >= MIN_BOOKING_MINUTES && duration <= MAX_BOOKING_MINUTES
+    const now = useCurrentTime()
+    const validationError = validateBookingTimes(date, start, end, new Date(now))
+    const valid = validationError === ''
 
     // A new query identity invalidates previous results, even if the user returns to an earlier time.
     const query = useMemo(() => ({ date, start, end, excludeId, revision }), [date, start, end, excludeId, revision])
@@ -64,6 +65,7 @@ export function useAvailableRooms(date: string, start: string, end: string, excl
         error: current?.error ?? '',
         ready: current !== null && !current.error,
         valid,
+        validationError,
         refresh,
     }
 }

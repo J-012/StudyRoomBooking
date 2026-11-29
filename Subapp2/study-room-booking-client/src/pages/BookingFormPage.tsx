@@ -96,18 +96,21 @@ function BookingEditor({ booking, params, locked }: BookingEditorProps) {
         if (saving) return
         const timeError = validateBookingTimes(form.date, form.start, form.end)
         if (timeError) { setFormError(timeError); return }
+        if (availability.loading) { setFormError('Wait until room availability has been checked.'); return }
+        if (availability.error) { setFormError(availability.error); return }
         if (!availability.ready || selectedRoomId <= 0) {
-            setFormError(booking
-                ? 'The selected room is unavailable at this time. Change the time or create a new booking to choose a different room.'
+            setFormError(form.roomId > 0
+                ? 'The selected room is unavailable at this time. Change the room or time.'
                 : 'Select an available room.')
             return
         }
-        if (courses.loading || courses.error || !hasValidCourseSelection(form.courseCodes, courses.data ?? [])) {
+        if (courses.loading) { setFormError('Wait until courses have loaded.'); return }
+        if (courses.error) { setFormError(courses.error); return }
+        if (!hasValidCourseSelection(form.courseCodes, courses.data ?? [])) {
             setFormError('Select between one and three distinct, valid courses.'); return
         }
-        if (!form.topic.trim() || form.topic.trim().length > 200) {
-            setFormError('Enter a topic of no more than 200 characters.'); return
-        }
+        if (!form.topic.trim()) { setFormError('Enter a topic for your study session.'); return }
+        if (form.topic.trim().length > 200) { setFormError('The topic cannot exceed 200 characters.'); return }
 
         const request: BookingRequest = {
             courseCodes: form.courseCodes,
@@ -141,7 +144,7 @@ function BookingEditor({ booking, params, locked }: BookingEditorProps) {
                 roomLabel={booking ? `${booking.roomNumber} · ${booking.building}` : null}
                 changeHref={roomOverviewHref(form)}
                 roomsLoading={availability.loading}
-                timesValid={availability.valid}
+                timeError={availability.validationError}
                 selectedRoomId={selectedRoomId}
                 availabilityReady={availability.ready}
                 availabilityError={availability.error}

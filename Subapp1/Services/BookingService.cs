@@ -31,39 +31,9 @@ public class BookingService : IBookingService
             result.AddError(nameof(booking.RoomId), "You must select a valid room.");
         }
 
-        var quarterHourTicks = TimeSpan.FromMinutes(BookingRules.SlotMinutes).Ticks;
-        if (booking.StartTime.TimeOfDay.Ticks % quarterHourTicks != 0)
-        {
-            result.AddError("StartClock", "Choose a start time in 15-minute increments.");
-        }
-
-        if (booking.EndTime.TimeOfDay.Ticks % quarterHourTicks != 0)
-        {
-            result.AddError("EndClock", "Choose an end time in 15-minute increments.");
-        }
-
-        if (booking.EndTime <= booking.StartTime)
-        {
-            result.AddError("EndClock", "The end time must be after the start time.");
-        }
-        else if ((booking.EndTime - booking.StartTime).TotalMinutes < BookingRules.MinDurationMinutes)
-        {
-            result.AddError("EndClock", "A booking must last at least 15 minutes.");
-        }
-        else if ((booking.EndTime - booking.StartTime).TotalMinutes > BookingRules.MaxDurationMinutes)
-        {
-            result.AddError("EndClock", "A booking cannot last longer than three hours.");
-        }
-
-        if (booking.StartTime < DateTime.Now)
-        {
-            result.AddError("StartClock", "The start time cannot be in the past.");
-        }
-
-        if (booking.EndTime.Date > DateTime.Today.AddDays(BookingRules.MaxAdvanceDays))
-        {
-            result.AddError("StartDate", $"You can book up to {BookingRules.MaxAdvanceDays} days in advance.");
-        }
+        var timeValidation = BookingRules.ValidateTimeWindow(booking.StartTime, booking.EndTime, DateTime.Now);
+        foreach (var error in timeValidation.Errors)
+            result.AddError(error.Key, error.Message);
 
         if (!string.IsNullOrWhiteSpace(booking.UserId))
         {
@@ -218,7 +188,7 @@ public class BookingService : IBookingService
         if (requestedUsers.Count == 0)
         {
             return JoinBookingResult.Failure(
-                "Enter at least one User ID.");
+                "Enter at least one Username.");
         }
 
         if (requestedUsers.Any(user => user.UserId == booking.UserId))

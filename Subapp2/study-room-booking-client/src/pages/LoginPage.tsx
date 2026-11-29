@@ -28,8 +28,12 @@ export default function LoginPage() {
         event.preventDefault()
         if (saving) return
 
-        if (!userId.trim() || !password) {
-            setErrors([!userId.trim() ? 'User ID is required.' : 'Password is required.'])
+        const problems: string[] = []
+        if (!userId.trim()) problems.push('Username is required.')
+        else if (userId.trim().length > 50) problems.push('Username must contain at most 50 characters.')
+        if (!password) problems.push('Password is required.')
+        if (problems.length > 0) {
+            setErrors(problems)
             return
         }
 
@@ -40,7 +44,7 @@ export default function LoginPage() {
             setAuth(auth)
             navigate(returnPath ?? '/room-overview', { replace: true })
         } catch (error) {
-            setErrors([errorText(error, 'Invalid user ID or password.')])
+            setErrors([errorText(error, 'Invalid username or password.')])
         } finally {
             setSaving(false)
         }
@@ -63,7 +67,7 @@ export default function LoginPage() {
 
             <form onSubmit={handleSubmit} className="auth-home-form" noValidate>
                 <div className="mb-4">
-                    <label className="form-label" htmlFor="user-id">User ID</label>
+                    <label className="form-label" htmlFor="user-id">Username</label>
                     <input
                         id="user-id"
                         autoComplete="username"

@@ -3,6 +3,12 @@ import { clearStoredAuth, readStoredAuth } from '../utils/authStorage'
 /** Extracts both custom errors and ASP.NET validation problem details. */
 async function getErrorMessage(response: Response, fallback: string): Promise<string> {
     try {
+        const contentType = response.headers.get('Content-Type') ?? ''
+        if (contentType.includes('text/plain')) {
+            const message = (await response.text()).trim()
+            // Only display explicit client error messages, not infrastructure error pages.
+            return response.status < 500 && message ? message : fallback
+        }
         const body: unknown = await response.json()
         if (typeof body === 'string' && body.trim()) return body
         if (typeof body !== 'object' || body === null) return fallback

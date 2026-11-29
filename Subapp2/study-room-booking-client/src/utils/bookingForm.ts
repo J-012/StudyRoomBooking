@@ -31,14 +31,14 @@ export function createEmptyForm(): BookingForm {
         end: defaultWindow.end,
     }
 }
-/** Reads a complete, valid time window from the room overview URL. */
+/** Preserves an explicit time selection, including invalid values, for visible validation. */
 export function readTimeWindow(params: URLSearchParams): TimeWindow | null {
     const date = params.get('date')
     const start = params.get('start')
     const end = params.get('end')
 
-    if (date && start && end && hasOrderedBookingTimes(date, start, end)) {
-        return { date, start, end }
+    if (date !== null || start !== null || end !== null) {
+        return { date: date ?? '', start: start ?? '', end: end ?? '' }
     }
 
     return null
@@ -62,7 +62,9 @@ export function createFormFromParams(params: URLSearchParams): BookingForm {
 
 /** True when both a valid room and time window were selected in the room overview. */
 export function hasLockedSelection(params: URLSearchParams): boolean {
-    return readRoomId(params) > 0 && readTimeWindow(params) !== null
+    const timeWindow = readTimeWindow(params)
+    return readRoomId(params) > 0 && timeWindow !== null
+        && hasOrderedBookingTimes(timeWindow.date, timeWindow.start, timeWindow.end)
 }
 
 /** Returns to the room overview while preserving the chosen time window. */

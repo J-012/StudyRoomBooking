@@ -5,7 +5,7 @@ import { authPath, getReturnPath } from '../utils/returnPath'
 
 import { register } from '../api/authApi'
 import { useAuth } from '../context/useAuth'
-import { isValidEmail, validateRegistrationPassword } from '../utils/authValidation'
+import { isValidEmail, validateRegistrationPassword, validateUsername } from '../utils/authValidation'
 import { errorText } from '../utils/errorHandling'
 import AuthPageLayout from '../components/layout/AuthPageLayout'
 
@@ -29,13 +29,13 @@ export default function RegisterPage() {
     function validate(): string[] {
         const problems: string[] = []
 
-        if (userId.trim().length < 3 || userId.trim().length > 50) {
-            problems.push('User ID must be between 3 and 50 characters.')
-        }
+        const usernameError = validateUsername(userId)
+        if (usernameError) problems.push(usernameError)
         if (fullName.trim().length < 3 || fullName.trim().length > 50) {
             problems.push('Name must be between 3 and 50 characters.')
         }
         if (!isValidEmail(email)) problems.push('Enter a valid email address.')
+        else if (email.trim().length > 50) problems.push('Email must contain at most 50 characters.')
         problems.push(...validateRegistrationPassword(password))
         if (password !== confirmPassword) problems.push('Passwords do not match.')
 
@@ -91,7 +91,7 @@ export default function RegisterPage() {
 
             <form onSubmit={handleSubmit} className="auth-home-form" noValidate>
                 <div className="mb-3">
-                    <label className="form-label" htmlFor="user-id">User ID</label>
+                    <label className="form-label" htmlFor="user-id">Username</label>
                     <input id="user-id" autoComplete="username" className="form-control" maxLength={50} required
                         value={userId} onChange={event => setUserId(event.target.value)} />
                 </div>
@@ -109,7 +109,7 @@ export default function RegisterPage() {
                     <label className="form-label" htmlFor="password">Password</label>
                     <input id="password" autoComplete="new-password" type="password" className="form-control" required
                         minLength={8} value={password} onChange={event => setPassword(event.target.value)} />
-                    <div className="form-text">At least 8 characters.</div>
+                    <div className="form-text">At least 8 characters, including a lowercase letter and a number.</div>
                 </div>
                 <div className="mb-4">
                     <label className="form-label" htmlFor="confirm-password">Confirm password</label>

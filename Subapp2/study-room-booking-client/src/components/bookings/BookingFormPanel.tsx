@@ -7,7 +7,8 @@ import { Link } from 'react-router-dom'
 import CoursePicker from './CoursePicker'
 import TimeSelect from '../TimeSelect'
 import { hasValidCourseSelection } from '../../utils/bookingCourses'
-import { latestBookingDate, startsInPast } from '../../utils/bookingTime'
+import { latestBookingDate } from '../../utils/bookingTime'
+import ValidationMessage from '../ValidationMessage'
 
 interface BookingFormPanelProps {
     form: BookingForm
@@ -16,7 +17,7 @@ interface BookingFormPanelProps {
     roomLabel: string | null
     changeHref: string
     roomsLoading: boolean
-    timesValid: boolean
+    timeError: string
     selectedRoomId: number
     availabilityReady: boolean
     availabilityError: string
@@ -34,14 +35,21 @@ interface BookingFormPanelProps {
 }
 
 /** Presents the booking form; data loading and mutations remain in the page. */
-export default function BookingFormPanel({ form, isEditing, roomsLoading, timesValid,
+export default function BookingFormPanel({ form, isEditing, roomsLoading, timeError,
     locked, roomLabel, changeHref,
     selectedRoomId, availabilityReady, availabilityError, refreshAvailability, availableRooms, saving,
     courses, coursesLoading, coursesError, refreshCourses, formError, updateField, handleSubmit, cancelEditing }: BookingFormPanelProps) {
     const roomLocked = locked || isEditing
     const lockedRoom = roomLocked ? availableRooms.find(room => room.id === form.roomId) : undefined
-    const tooFarAhead = form.date > latestBookingDate()
-    const startIsPast = startsInPast(form.date, form.start)
+    // Explain every condition that prevents submission. Missing course/topic input can be corrected after submitting.
+    const blockingReason = timeError
+        || (roomsLoading ? 'Wait until room availability has been checked.' : '')
+        || (availabilityError ? 'Room availability could not be checked. Try again.' : '')
+        || (!availabilityReady ? 'Room availability has not been confirmed.' : '')
+        || (selectedRoomId <= 0 ? (form.roomId > 0 ? 'The selected room is unavailable. Change the room or time.' : 'Select an available room before booking.') : '')
+        || (coursesLoading ? 'Wait until courses have loaded.' : '')
+        || (coursesError ? 'Courses could not be loaded. Try again.' : '')
+        || (courses.length === 0 ? 'No courses are registered. Contact an administrator.' : '')
     const orderedRooms = [...availableRooms].sort((a, b) =>
         Number(b.id === selectedRoomId) - Number(a.id === selectedRoomId))
 
@@ -66,6 +74,7 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
 
                 <form
                     onSubmit={handleSubmit}
+                    noValidate
                     className="d-flex flex-column gap-3"
                 >
                     <fieldset disabled={saving} className="d-flex flex-column gap-3">
@@ -90,8 +99,7 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                                 ) : availabilityReady && !lockedRoom ? (
                                     <div className="form-hint text-danger mt-2" role="alert">The room is no longer available at this time.</div>
                                 ) : null}
-                                {tooFarAhead && <div className="form-hint text-danger mt-2">You can book up to 14 days in advance.</div>}
-                                {startIsPast && <div className="form-hint text-danger mt-2">The selected start time has already passed.</div>}
+                                <ValidationMessage id="booking-time-error" message={timeError} className="form-hint text-danger mt-2" />
                             </div>
                         ) : (
                             <>
@@ -105,6 +113,7 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                                         min={isEditing ? undefined : formatLocalDate()}
                                         max={latestBookingDate()}
                                         value={form.date}
+                                        aria-invalid={!!timeError} aria-describedby="booking-time-error"
                                         onChange={event => updateField('date', event.target.value)}
                                     />
                                 </div>
@@ -117,6 +126,7 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                                             value={form.start}
                                             required
                                             placeholder="Choose a time"
+                                            invalid={!!timeError} describedBy="booking-time-error"
                                             onChange={value => updateField('start', value)}
                                         />
                                     </div>
@@ -127,14 +137,13 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                                             value={form.end}
                                             required
                                             placeholder="Choose a time"
+                                            invalid={!!timeError} describedBy="booking-time-error"
                                             onChange={value => updateField('end', value)}
                                         />
                                     </div>
                                 </div>
 
-                                {form.start !== '' && form.end !== '' && form.end <= form.start && (
-                                    <div className="form-hint text-danger">The end time must be after the start time.</div>
-                                )}
+                                <ValidationMessage id="booking-time-error" message={timeError} />
                             </>
                         )}
 
@@ -161,8 +170,8 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                                                 <span className="text-secondary fw-normal">{' '}({availableRooms.length})</span>
                                             )}
                                         </span>
-                                        {!timesValid ? (
-                                    <div className="room-placeholder">Choose a date and time to see available rooms.</div>
+                                        {timeError ? (
+                                    <div className="room-placeholder">Correct the date or time above to see available rooms.</div>
                                 ) : roomsLoading ? (
                                     <div className="room-placeholder">Loading available rooms…</div>
                                 ) : availabilityError ? (
@@ -256,14 +265,17 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                             </p>
                         </div>
 
-                        {(formError || availabilityError) && (
-                            <div className="form-error" role="alert">{formError || availabilityError}</div>
+                        {formError && <div className="form-error" role="alert">{formError}</div>}
+                        <ValidationMessage id="booking-block-reason" message={blockingReason} />
+                        {!blockingReason && !hasValidCourseSelection(form.courseCodes, courses) && (
+                            <p className="form-hint text-secondary mb-0">Choose between one and three courses before saving.</p>
                         )}
 
                         <button
                             type="submit"
                             className="btn btn-primary w-100 py-2"
-                            disabled={saving || tooFarAhead || startIsPast || roomsLoading || !availabilityReady || selectedRoomId <= 0 || !timesValid || coursesLoading || !!coursesError || !hasValidCourseSelection(form.courseCodes, courses)}
+                            disabled={saving || !!blockingReason}
+                            aria-describedby="booking-block-reason"
                         >
                             {saving
                                 ? 'Saving…'

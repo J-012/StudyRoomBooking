@@ -48,12 +48,17 @@ export default function RoomFormPage() {
             return
         }
         const validAmenityIds = new Set(data.amenities.map(amenity => amenity.id))
-        if (!request.roomNumber || request.roomNumber.length > 20
-            || !data.buildings.some(building => building.id === request.buildingId)
-            || !Number.isInteger(request.capacity) || request.capacity < 1 || request.capacity > 100
-            || request.amenityIds.some(id => !validAmenityIds.has(id))) {
-            setError('Enter a valid room number, building, capacity, and facility selection.')
-            return
+        if (!request.roomNumber || request.roomNumber.length > 20) {
+            setError('Enter a room number of 1–20 characters.'); return
+        }
+        if (!data.buildings.some(building => building.id === request.buildingId)) {
+            setError('Select an existing building.'); return
+        }
+        if (!Number.isInteger(request.capacity) || request.capacity < 1 || request.capacity > 100) {
+            setError('Capacity must be a whole number between 1 and 100.'); return
+        }
+        if (request.amenityIds.some(id => !validAmenityIds.has(id))) {
+            setError('One or more selected facilities no longer exist. Reload and select them again.'); return
         }
 
         setSaving(true)
@@ -132,7 +137,7 @@ function RoomFormEditor({ room, buildings, amenities, saving, error, onSave, onC
     }
 
     return (
-        <form className="card card-body p-4" onSubmit={event => {
+        <form className="card card-body p-4" noValidate onSubmit={event => {
             event.preventDefault()
             void onSave({ ...form, roomNumber: form.roomNumber.trim() })
         }}>

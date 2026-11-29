@@ -44,12 +44,12 @@ public class UserService : IUserService
 
         if (string.IsNullOrWhiteSpace(userId))
         {
-            return UserRegistrationResult.Failure("User ID is required.");
+            return UserRegistrationResult.Failure("Username is required.");
         }
 
         if (userId.Length < 3 || userId.Length > 50)
         {
-            return UserRegistrationResult.Failure("User ID must be between 3 and 50 characters.");
+            return UserRegistrationResult.Failure("Username must be between 3 and 50 characters.");
         }
 
         if (string.IsNullOrWhiteSpace(name))
@@ -79,7 +79,7 @@ public class UserService : IUserService
 
         if (await _userRepository.ExistsAsync(userId))
         {
-            return UserRegistrationResult.Failure("This user ID is already registered.");
+            return UserRegistrationResult.Failure("This username is already registered.");
         }
 
         var user = new User { UserId = userId, Name = name, Role = UserRole.Student, Email = email };
