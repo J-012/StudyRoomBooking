@@ -27,13 +27,13 @@ export default function SessionCard({ session, isAuthenticated, busy, onJoin, on
                     <span
                         className={`badge rounded-pill session-seats ${isFull ? 'is-full' : ''}`}
                     >
-                        {session.attendeeCount} av {session.capacity} plasser
+                        {session.attendeeCount} of {session.capacity} seats
                     </span>
                 </div>
 
                 {session.isPrivate && (
                     <span className="badge rounded-pill text-bg-secondary align-self-start mb-2">
-                        Privat
+                        Private
                     </span>
                 )}
 
@@ -50,7 +50,7 @@ export default function SessionCard({ session, isAuthenticated, busy, onJoin, on
                     <li>
                         {session.roomNumber} · {session.building}
                     </li>
-                    <li>Arrangør: {session.organizerName}</li>
+                    <li>Organizer: {session.organizerName}</li>
                 </ul>
 
                 <div className="mt-auto pt-3">
@@ -59,7 +59,7 @@ export default function SessionCard({ session, isAuthenticated, busy, onJoin, on
                             to="/bookings"
                             className="btn btn-light btn-sm w-100"
                         >
-                            Din økt – administrer
+                            Manage your session
                         </Link>
                     ) : session.isParticipant ? (
                         <button
@@ -68,11 +68,11 @@ export default function SessionCard({ session, isAuthenticated, busy, onJoin, on
                             disabled={busy}
                             onClick={onLeave}
                         >
-                            {busy ? 'Vent…' : 'Du er med – forlat økten'}
+                            {busy ? 'Please wait…' : 'Joined – leave session'}
                         </button>
                     ) : session.isPrivate ? (
                         <button type="button" className="btn btn-light btn-sm w-100" disabled>
-                            Privat økt
+                            Private session
                         </button>
                     ) : isFull ? (
                         <button
@@ -80,7 +80,7 @@ export default function SessionCard({ session, isAuthenticated, busy, onJoin, on
                             className="btn btn-light btn-sm w-100"
                             disabled
                         >
-                            Fullt
+                            Full
                         </button>
                     ) : !isAuthenticated ? (
                         <Link to={authPath('/login', returnPath)} className="btn btn-primary btn-sm w-100">
@@ -93,7 +93,7 @@ export default function SessionCard({ session, isAuthenticated, busy, onJoin, on
                             disabled={busy}
                             onClick={onJoin}
                         >
-                            {busy ? 'Vent…' : 'Bli med'}
+                            {busy ? 'Please wait…' : 'Join session'}
                         </button>
                     )}
                 </div>

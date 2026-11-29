@@ -70,14 +70,14 @@ export function toMinutes(time: string): number {
 /** Mirrors basic server time rules for immediate form feedback. The server remains authoritative. */
 export function validateBookingTimes(date: string, start: string, end: string): string {
     if (!hasOrderedBookingTimes(date, start, end)) {
-        return 'Velg en gyldig dato og tider i 15-minutters intervaller med sluttid etter starttid.'
+        return 'Choose a valid date and times in 15-minute increments, with the end time after the start time.'
     }
 
     const startDate = new Date(`${date}T${start}`)
     const endDate = new Date(`${date}T${end}`)
     const duration = (endDate.getTime() - startDate.getTime()) / 60_000
-    if (duration < MIN_BOOKING_MINUTES || duration > MAX_BOOKING_MINUTES) return 'En booking må vare mellom 15 minutter og 3 timer.'
-    if (date > latestBookingDate()) return `Du kan booke maksimalt ${MAX_ADVANCE_DAYS} dager frem i tid.`
-    if (startDate.getTime() < Date.now()) return 'Starttid kan ikke være i fortiden.'
+    if (duration < MIN_BOOKING_MINUTES || duration > MAX_BOOKING_MINUTES) return 'A booking must last between 15 minutes and 3 hours.'
+    if (date > latestBookingDate()) return `You can book up to ${MAX_ADVANCE_DAYS} days in advance.`
+    if (startDate.getTime() < Date.now()) return 'The start time cannot be in the past.'
     return ''
 }

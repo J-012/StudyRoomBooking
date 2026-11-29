@@ -7,7 +7,7 @@ export function isValidEmail(email: string): boolean {
 export function validateRegistrationPassword(password: string): string[] {
     const errors: string[] = []
     if (password.length < 8) errors.push('Password must be at least 8 characters.')
-    if (!/[a-z]/.test(password)) errors.push('Passordet må inneholde minst én liten bokstav (a–z).')
-    if (!/[0-9]/.test(password)) errors.push('Passordet må inneholde minst ett tall (0–9).')
+    if (!/[a-z]/.test(password)) errors.push('Password must contain at least one lowercase letter (a–z).')
+    if (!/[0-9]/.test(password)) errors.push('Password must contain at least one digit (0–9).')
     return errors
 }
