@@ -2,11 +2,11 @@
    StudyRoomBooking - design tokens
    ------------------------------------------------------------------ */
 :root {
-  --srb-primary: #ffd500;
-  --srb-primary-dark: #ebc800;
+  --srb-primary: #2f6855;
+  --srb-primary-dark: #4e9980;
   --srb-ink: #212529;
   --srb-muted: #6c757d;
-  --srb-bg: #ffffff;
+  --srb-bg: #F0F0E8;
   --srb-border: #dee2e6;
   --srb-shadow-sm: 0 1px 2px rgba(33, 37, 41, 0.06);
   --srb-shadow: 0 18px 40px -24px rgba(33, 37, 41, 0.2);
@@ -52,6 +52,30 @@
 }
 .site-header-actions .btn { white-space: nowrap; }
 .site-header .dropdown-menu { min-width: 220px; }
+.site-header-actions .nav-booking-link {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  color: var(--srb-ink);
+  font-weight: 600;
+}
+.site-header-actions .nav-booking-link::after {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0;
+  left: 0.75rem;
+  height: 2px;
+  background-color: var(--srb-primary);
+  content: "";
+}
+.site-header-actions .nav-booking-link:hover,
+.site-header-actions .nav-booking-link:focus {
+  color: var(--srb-ink);
+}
+.site-header-actions .nav-booking-link:hover::after,
+.site-header-actions .nav-booking-link:focus::after {
+  background-color: var(--srb-primary-dark);
+}
 
 .admin-overview {
   max-width: 1160px;
@@ -203,13 +227,38 @@ html {
 }
 
 .room-card {
-  background-color: var(--srb-bg);
+  background-color: #fff;
   border: 1px solid var(--srb-border);
   border-radius: var(--srb-radius);
   box-shadow: var(--srb-shadow-sm);
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+.room-filters {
+  background-color: #fff;
+  box-shadow: var(--srb-shadow-sm);
+}
+
+.rooms-page-layout {
+  width: 70vw;
+  margin-inline: calc((100% - 70vw) / 2);
+}
+
+.room-building-heading {
+  margin-bottom: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--srb-border);
+}
+
+.room-building-heading h2 {
+  color: var(--srb-primary);
+}
+
+.room-building-count {
+  color: var(--srb-muted);
+  font-size: 0.875rem;
 }
 
 .room-card:hover {
@@ -299,7 +348,7 @@ h6 {
    ------------------------------------------------------------------ */
 .btn-primary {
   --bs-btn-bg: var(--srb-primary);
-  --bs-btn-color: black;
+  --bs-btn-color: #F0F0E8;
   --bs-btn-border-color: var(--srb-primary);
   --bs-btn-hover-bg: var(--srb-primary-dark);
   --bs-btn-hover-border-color: var(--srb-primary-dark);

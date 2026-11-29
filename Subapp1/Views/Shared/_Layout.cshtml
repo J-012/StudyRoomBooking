@@ -33,6 +33,12 @@
                         class="site-header-actions d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-3 mt-lg-0 ms-lg-auto">
                         @if (signedIn)
                         {
+                            <a class="btn nav-booking-link" asp-controller="Bookings" asp-action="Index">
+                                My bookings
+                            </a>
+                            <a class="btn nav-booking-link" asp-controller="Bookings" asp-action="JoinedRooms">
+                                Joined rooms
+                            </a>
                             <div class="dropdown">
                                 <button class="btn btn-light border dropdown-toggle w-100" type="button"
                                         data-bs-toggle="dropdown" aria-expanded="false">
@@ -46,11 +52,6 @@
                                     {
                                         <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Admin</a></li>
                                     }
-                                    <li>
-                                        <a class="dropdown-item" asp-controller="Bookings" asp-action="Index">My
-                                            Bookings</a>
-                                        </li>
-                                        <li><a class="dropdown-item" asp-controller="Bookings" asp-action="JoinedRooms">Joined rooms</a></li>
                                         <li>
                                             <hr class="dropdown-divider" />
                                         </li>

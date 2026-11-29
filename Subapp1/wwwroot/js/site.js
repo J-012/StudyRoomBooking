@@ -64,7 +64,9 @@ document.querySelectorAll('[data-course-picker]').forEach(picker => {
 });
 
 document.querySelectorAll('[data-load-more]').forEach(list => {
-    const items = Array.from(list.querySelectorAll('[data-load-more-item]'));
+    const groups = Array.from(list.querySelectorAll('[data-load-more-group]'));
+    const paginatesGroups = list.hasAttribute('data-load-more-groups');
+    const items = paginatesGroups ? groups : Array.from(list.querySelectorAll('[data-load-more-item]'));
     const pageSize = Number.parseInt(list.dataset.loadMoreSize, 10);
     const controls = list.parentElement.querySelector('[data-load-more-controls]');
     const button = controls?.querySelector('[data-load-more-button]');
@@ -75,7 +77,15 @@ document.querySelectorAll('[data-load-more]').forEach(list => {
     if (!button || !Number.isInteger(pageSize) || pageSize < 1) return;
 
     const render = () => {
-        items.forEach((item, index) => item.classList.toggle('d-none', index >= visibleCount));
+        if (paginatesGroups) {
+            items.forEach((group, index) => group.classList.toggle('d-none', index >= visibleCount));
+        } else {
+            items.forEach((item, index) => item.classList.toggle('d-none', index >= visibleCount));
+            groups.forEach(group => {
+                const groupItems = Array.from(group.querySelectorAll('[data-load-more-item]'));
+                group.classList.toggle('d-none', groupItems.every(item => item.classList.contains('d-none')));
+            });
+        }
         if (count) count.textContent = `Showing ${Math.min(visibleCount, items.length)} of ${items.length} ${label}`;
         if (controls) controls.hidden = visibleCount >= items.length;
     };
