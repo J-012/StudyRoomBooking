@@ -17,10 +17,9 @@ public class BookingRepository : IBookingRepository
     // Get all bookings for a specific user by their user ID
     public Task<List<Booking>> GetByUserIdAsync(string userId)
     {
-        return _context.Bookings
-            .AsNoTracking()
-            .Include(booking => booking.BookingCourses)
+        return DetailsQuery()
             .Where(booking => booking.UserId == userId)
+            .OrderBy(booking => booking.StartTime)
             .ToListAsync();
     }
 
@@ -55,6 +54,8 @@ public class BookingRepository : IBookingRepository
 
     public Task<Booking?> GetByIdAsync(int bookingId) => _context.Bookings
         .Include(booking => booking.BookingCourses)
+        .Include(booking => booking.Participants)
+        .AsSplitQuery()
         .FirstOrDefaultAsync(booking => booking.BookingId == bookingId);
 
     // Split the two collection includes to avoid multiplying course and participant rows.
@@ -104,19 +105,28 @@ public class BookingRepository : IBookingRepository
     {
         return _context.Bookings
             .Include(booking => booking.BookingCourses)
+            .Include(booking => booking.Participants)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(booking =>
                 booking.BookingId == bookingId && booking.UserId == userId);
     }
 
-    // Check whether a booking conflicts with existing bookings.
-    // excludedBookingId excludes a specific booking from the conflict check, for example during an update.
-    public Task<bool> HasConflictAsync(Booking booking, int? excludedBookingId)
+    // Half-open intervals allow consecutive reservations without treating them as overlaps.
+    private IQueryable<Booking> Overlapping(Booking booking, int? excludedBookingId) =>
+        _context.Bookings.Where(existing =>
+            (excludedBookingId == null || existing.BookingId != excludedBookingId) &&
+            booking.StartTime < existing.EndTime && booking.EndTime > existing.StartTime);
+
+    public Task<bool> HasConflictAsync(Booking booking, int? excludedBookingId) =>
+        Overlapping(booking, excludedBookingId).AnyAsync(existing => existing.RoomId == booking.RoomId);
+
+    public Task<bool> HasOrganizerConflictAsync(Booking booking, int? excludedBookingId) =>
+        Overlapping(booking, excludedBookingId).AnyAsync(existing => existing.UserId == booking.UserId);
+
+    public Task<int> CountActiveBookingsAsync(string userId)
     {
-        return _context.Bookings.AnyAsync(existingBooking =>
-            existingBooking.RoomId == booking.RoomId &&
-            existingBooking.BookingId != excludedBookingId &&
-            booking.StartTime < existingBooking.EndTime &&
-            booking.EndTime > existingBooking.StartTime);
+        var now = DateTime.Now;
+        return _context.Bookings.CountAsync(booking => booking.UserId == userId && booking.EndTime >= now);
     }
 
     // Add a new booking.

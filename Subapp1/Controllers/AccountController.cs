@@ -17,27 +17,29 @@ namespace StudyRoomBooking.Mvc.Controllers
 
         // LOGIN
         [HttpGet]
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl = null)
         {
+            returnUrl = GetLocalReturnUrl(returnUrl);
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                return RedirectToAction("Index", "Rooms");
+                return returnUrl is null ? RedirectToAction("Index", "Rooms") : LocalRedirect(returnUrl);
             }
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Home", new { returnUrl });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(string userId, string password)
+        public async Task<IActionResult> Login(string userId, string password, string? returnUrl = null)
         {
-            // Authenticates the user
+            returnUrl = GetLocalReturnUrl(returnUrl);
+            // Authenticate the user.
             var user = await _userService.AuthenticateAsync(userId, password);
 
             if (user is null)
             {
                 TempData["LoginError"] = "Invalid username or password.";
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Index", "Home", new { returnUrl });
             }
 
             // Creates user claims
@@ -59,14 +61,15 @@ namespace StudyRoomBooking.Mvc.Controllers
                 new ClaimsPrincipal(identity)
             );
 
-            return RedirectToAction("Index", "Rooms");
+            return returnUrl is null ? RedirectToAction("Index", "Rooms") : LocalRedirect(returnUrl);
         }
 
         // REGISTER
 
         [HttpGet]
-        public IActionResult Register()
+        public IActionResult Register(string? returnUrl = null)
         {
+            ViewBag.ReturnUrl = GetLocalReturnUrl(returnUrl);
             return View();
         }
 
@@ -77,10 +80,13 @@ namespace StudyRoomBooking.Mvc.Controllers
             string name,
             string email,
             string password,
-            string confirmPassword
+            string confirmPassword,
+            string? returnUrl = null
         )
-        {  
-            // Validates the users registration information
+        {
+            returnUrl = GetLocalReturnUrl(returnUrl);
+            ViewBag.ReturnUrl = returnUrl;
+            // Validate the user’s registration information.
             var result = await _userService.RegisterAsync(userId, name, password, email, confirmPassword);
 
             if (!result.Succeeded)
@@ -90,7 +96,7 @@ namespace StudyRoomBooking.Mvc.Controllers
             }
 
             TempData["LoginSuccess"] = "Account created successfully. You can now log in.";
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Home", new { returnUrl });
         }
 
         // LOGOUT
@@ -103,6 +109,9 @@ namespace StudyRoomBooking.Mvc.Controllers
 
             return RedirectToAction("Index", "Home");
         }
+
+        private string? GetLocalReturnUrl(string? returnUrl) =>
+            !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : null;
 
         // ACCESS DENIED
 

@@ -7,15 +7,20 @@ document.querySelectorAll('[data-course-picker]').forEach(picker => {
     const loadMore = picker.querySelector('[data-course-load-more]');
     const selectionError = picker.querySelector('[data-course-error]');
     const pageSize = 4;
+    const maxCourses = Number(picker.dataset.maxCourses);
+    const selectedCount = () => cards.filter(card => card.querySelector('input').checked).length;
     let visibleCount = pageSize;
 
     const render = () => {
         const term = search.value.trim().toLocaleLowerCase();
         let matches = 0;
+        const selectedTotal = selectedCount();
 
         cards.forEach((card, index) => {
             const matchesSearch = card.dataset.courseSearchText.toLocaleLowerCase().includes(term);
-            const selected = card.querySelector('input').checked;
+            const input = card.querySelector('input');
+            const selected = input.checked;
+            input.disabled = !selected && selectedTotal >= maxCourses;
             const inCurrentPage = index < visibleCount;
             card.classList.toggle('d-none', !selected && (term ? !matchesSearch : !inCurrentPage));
             if (matchesSearch) matches++;
@@ -25,6 +30,7 @@ document.querySelectorAll('[data-course-picker]').forEach(picker => {
         count.textContent = matches === 0
             ? (hasSelection ? 'No matches; selected courses shown' : 'No matching courses')
             : `${matches} ${matches === 1 ? 'course' : 'courses'} found`;
+        count.textContent += ` · ${selectedTotal}/${maxCourses} selected`;
         if (empty) empty.hidden = matches > 0 || hasSelection;
         if (loadMore) {
             loadMore.hidden = term.length > 0 || visibleCount >= cards.length;
@@ -54,58 +60,11 @@ document.querySelectorAll('[data-course-picker]').forEach(picker => {
         render();
     }));
     picker.closest('form')?.addEventListener('submit', event => {
-        if (cards.length > 0 && !cards.some(card => card.querySelector('input').checked)) {
+        if (selectedCount() < 1 || selectedCount() > maxCourses) {
             event.preventDefault();
             if (selectionError) selectionError.hidden = false;
-            cards[0].querySelector('input').focus();
+            cards[0]?.querySelector('input').focus();
         }
     });
-    render();
-});
-
-document.querySelectorAll('[data-load-more]').forEach(list => {
-    const groups = Array.from(list.querySelectorAll('[data-load-more-group]'));
-    const paginatesGroups = list.hasAttribute('data-load-more-groups');
-    const items = paginatesGroups ? groups : Array.from(list.querySelectorAll('[data-load-more-item]'));
-    const pageSize = Number.parseInt(list.dataset.loadMoreSize, 10);
-    const controls = Array.from(list.parentElement.children)
-        .find(child => child.matches('[data-load-more-controls]'));
-    const button = controls?.querySelector('[data-load-more-button]');
-    const showLessButton = controls?.querySelector('[data-load-less-button]');
-    const count = controls?.querySelector('[data-load-more-count]');
-    const label = list.dataset.loadMoreLabel || 'items';
-    let visibleCount = pageSize;
-
-    if (!button || !Number.isInteger(pageSize) || pageSize < 1) return;
-
-    const render = () => {
-        if (paginatesGroups) {
-            items.forEach((group, index) => group.classList.toggle('d-none', index >= visibleCount));
-        } else {
-            items.forEach((item, index) => item.classList.toggle('d-none', index >= visibleCount));
-            groups.forEach(group => {
-                const groupItems = Array.from(group.querySelectorAll('[data-load-more-item]'));
-                group.classList.toggle('d-none', groupItems.every(item => item.classList.contains('d-none')));
-            });
-        }
-        if (count) count.textContent = `Showing ${Math.min(visibleCount, items.length)} of ${items.length} ${label}`;
-        if (controls && showLessButton) {
-            button.hidden = visibleCount >= items.length;
-            showLessButton.hidden = visibleCount <= pageSize;
-            controls.hidden = button.hidden && showLessButton.hidden;
-        } else if (controls) {
-            controls.hidden = visibleCount >= items.length;
-        }
-    };
-
-    button.addEventListener('click', () => {
-        visibleCount = Math.min(visibleCount + pageSize, items.length);
-        render();
-    });
-    showLessButton?.addEventListener('click', () => {
-        visibleCount = pageSize;
-        render();
-    });
-
     render();
 });

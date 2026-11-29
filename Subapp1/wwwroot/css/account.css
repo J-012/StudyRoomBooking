@@ -1,0 +1,33 @@
+/* 10. Account and content pages */
+.auth-page {
+  display: grid;
+  place-items: center;
+  min-height: min(680px, calc(100dvh - 145px));
+  padding-block: 2.5rem;
+}
+.auth-card {
+  width: min(100%, 460px);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--srb-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--srb-shadow);
+}
+.auth-card h1 {
+  font-size: clamp(1.8rem, 3vw, 2.2rem);
+}
+.auth-card .btn {
+  min-height: 46px;
+}
+.auth-card .form-text {
+  color: var(--srb-muted);
+}
+.content-page {
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Shared interactive components */
+  .card-hover, .room-card, .admin-overview-link { transition: none; }
+}

@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { errorText } from '../utils/errorHandling'
 
 interface LoadResult<T> {
-    revision: number
+    request: object
     data: T | null
     error: string
 }
@@ -12,20 +12,22 @@ export function useAsyncData<T>(load: () => Promise<T>, fallback: string) {
     const [revision, setRevision] = useState(0)
     const [result, setResult] = useState<LoadResult<T> | null>(null)
 
+    const request = useMemo(() => ({ load, fallback, revision }), [load, fallback, revision])
+
     useEffect(() => {
         let cancelled = false
-        load().then(data => {
-            if (!cancelled) setResult({ revision, data, error: '' })
+        request.load().then(data => {
+            if (!cancelled) setResult({ request, data, error: '' })
         }).catch(error => {
             if (!cancelled) {
-                setResult({ revision, data: null, error: errorText(error, fallback) })
+                setResult({ request, data: null, error: errorText(error, request.fallback) })
             }
         })
         return () => { cancelled = true }
-    }, [load, fallback, revision])
+    }, [request])
 
     // Previous data must not appear as a current result during a refresh.
-    const current = result?.revision === revision ? result : null
+    const current = result?.request === request ? result : null
 
     /** Requests a new load without treating a refresh failure as a mutation failure. */
     function refresh() {

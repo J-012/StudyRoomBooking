@@ -40,7 +40,7 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
 
         const request = { name: form.name.trim(), description: form.description.trim() }
         if (!request.name || request.name.length > 50 || request.description.length > 200) {
-            setError('Enter an amenity name (max 50 characters) and description (max 200 characters).')
+            setError('Enter a facility name (max 50 characters) and description (max 200 characters).')
             return
         }
 
@@ -51,10 +51,10 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
             if (editingId === null) await createAmenity(request)
             else await updateAmenity(editingId, request)
             resetForm()
-            setSuccess(editingId === null ? 'Amenity created.' : 'Amenity updated.')
+            setSuccess(editingId === null ? 'Facility created.' : 'Facility updated.')
             refresh()
         } catch (cause) {
-            setError(errorText(cause, 'Could not save amenity.'))
+            setError(errorText(cause, 'Could not save facility.'))
         } finally {
             setSaving(false)
         }
@@ -68,10 +68,10 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
         try {
             await deleteAmenity(amenity.id)
             if (editingId === amenity.id) resetForm()
-            setSuccess('Amenity deleted.')
+            setSuccess('Facility deleted.')
             refresh()
         } catch (cause) {
-            setError(errorText(cause, 'Could not delete amenity.'))
+            setError(errorText(cause, 'Could not delete facility.'))
         } finally {
             setSaving(false)
         }
@@ -81,8 +81,8 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
         <section id="amenities" className="mt-5" aria-labelledby="amenities-heading">
             <header className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
                 <div>
-                    <h2 id="amenities-heading" className="h4 fw-bold mb-1">Manage amenities</h2>
-                    <p className="text-secondary mb-0">Create and edit amenities available for rooms.</p>
+                    <h2 id="amenities-heading" className="h4 fw-bold mb-1">Manage facilities</h2>
+                    <p className="text-secondary mb-0">Create and edit facilities available for rooms.</p>
                 </div>
                 <button type="button" className="btn btn-primary" onClick={() => {
                     setForm(emptyForm)
@@ -91,7 +91,7 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
                     setError('')
                     setSuccess('')
                 }}>
-                    Add amenity
+                    Add facility
                 </button>
             </header>
 
@@ -100,7 +100,7 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
 
             {formOpen && (
                 <form className="card card-body p-4 mb-4" onSubmit={handleSubmit}>
-                    <h3 className="h5 mb-3">{editingId === null ? 'New amenity' : 'Edit amenity'}</h3>
+                    <h3 className="h5 mb-3">{editingId === null ? 'New facility' : 'Edit facility'}</h3>
                     <fieldset disabled={saving}>
                         <div className="row g-3">
                             <div className="col-12 col-md-5">
@@ -119,7 +119,7 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
                         <div className="d-flex justify-content-end gap-2 mt-3">
                             <button type="button" className="btn btn-light" onClick={resetForm}>Cancel</button>
                             <button type="submit" className="btn btn-primary">
-                                {saving ? 'Saving…' : editingId === null ? 'Create amenity' : 'Save changes'}
+                                {saving ? 'Saving…' : editingId === null ? 'Create facility' : 'Save changes'}
                             </button>
                         </div>
                     </fieldset>
@@ -127,7 +127,7 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
             )}
 
             {amenities.length === 0 ? (
-                <p className="text-secondary">No amenities registered yet.</p>
+                <p className="text-secondary">No facilities registered yet.</p>
             ) : (
                 <div className="row g-3">
                     {amenities.map(amenity => (

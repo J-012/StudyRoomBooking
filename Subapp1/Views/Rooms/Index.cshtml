@@ -1,5 +1,6 @@
 @model StudyRoomBooking.ViewModels.RoomsIndexViewModel
 @using System.Globalization
+@using StudyRoomBooking.Services
 
 @{
     ViewData["Title"] = "Study Rooms";
@@ -31,6 +32,11 @@
     else if (selectedStart < DateTime.Now)
     {
         selectedIntervalError = "Choose a future start time.";
+    }
+
+    if (selectedEnd.Date > DateTime.Today.AddDays(BookingRules.MaxAdvanceDays))
+    {
+        selectedIntervalError = $"You can book up to {BookingRules.MaxAdvanceDays} days in advance.";
     }
 
     var formattedDate = Model.Date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
@@ -80,7 +86,7 @@
 
                 <div class="room-filter-group">
                     <label asp-for="Date" class="form-label">Date</label>
-                    <input asp-for="Date" type="date" value="@dateValue" class="form-control" id="roomDateFilter" />
+                    <input asp-for="Date" type="date" value="@dateValue" class="form-control" id="roomDateFilter" min="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.AddDays(BookingRules.MaxAdvanceDays).ToString("yyyy-MM-dd")" />
                 </div>
 
                 <div class="room-filter-group">

@@ -1,0 +1,159 @@
+/* Footer */
+
+.footer {
+  flex-shrink: 0;
+
+  background-color: #fff;
+  border-top: 1px solid var(--srb-border);
+
+  color: var(--srb-muted);
+
+  padding: 1.25rem 0;
+
+  font-size: 0.9rem;
+}
+
+.footer a {
+  color: var(--srb-muted);
+  font-weight: 600;
+}
+
+.footer a:hover {
+  color: var(--srb-primary-dark);
+}
+
+/* Shared site header */
+.site-header {
+  background: rgba(255, 255, 255, 0.96);
+  border-bottom: 1px solid var(--srb-border);
+  backdrop-filter: blur(12px);
+}
+
+.site-header .navbar {
+  min-height: 72px;
+}
+
+.site-brand {
+  color: var(--srb-ink);
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.site-brand:hover {
+  color: var(--srb-ink);
+}
+
+.site-header .navbar-brand {
+  margin-right: 1.5rem;
+}
+
+.site-header .navbar-toggler {
+  border-color: var(--srb-border);
+}
+
+.site-header .site-main-links .nav-link {
+  position: relative;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem !important;
+  color: #52635a;
+  font-weight: 600;
+  background: transparent;
+}
+
+.site-header .site-main-links .nav-link::after {
+  position: absolute;
+  bottom: 0.3rem;
+  left: 0.8rem;
+  width: 0;
+  height: 1px;
+  background-color: currentColor;
+  content: "";
+  transition: width 0.18s ease;
+}
+
+.site-header .site-main-links .nav-link:hover,
+.site-header .site-main-links .nav-link:focus-visible,
+.site-header .site-main-links .nav-link.active {
+  color: #52635a;
+  background: transparent;
+}
+
+.site-header .site-main-links .nav-link:hover::after,
+.site-header .site-main-links .nav-link:focus-visible::after {
+  width: calc(100% - 1.6rem);
+}
+
+.site-header-actions .btn {
+  white-space: nowrap;
+}
+
+.header-account-button {
+  max-width: 250px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-login-button {
+  --bs-btn-color: #315744;
+  --bs-btn-bg: #edf3ee;
+  --bs-btn-border-color: #d9e5db;
+  --bs-btn-hover-color: #244735;
+  --bs-btn-hover-bg: #e3ece5;
+  --bs-btn-hover-border-color: #cbdacb;
+}
+
+.header-signup-button {
+  --bs-btn-bg: #25513e;
+  --bs-btn-border-color: #25513e;
+  --bs-btn-hover-bg: #1d4433;
+  --bs-btn-hover-border-color: #1d4433;
+}
+
+.site-header .dropdown-menu {
+  min-width: 220px;
+  padding: 0.4rem;
+  border-color: var(--srb-border);
+  border-radius: 10px;
+  box-shadow: var(--srb-shadow);
+}
+
+.site-header .dropdown-item {
+  border-radius: 6px;
+}
+
+.site-header .dropdown-item:hover,
+.site-header .dropdown-item:focus,
+.site-header .dropdown-item.active {
+  color: var(--srb-primary-dark);
+  background: var(--srb-hero-bg);
+}
+
+.site-header .dropdown-item.active {
+  font-weight: 650;
+}
+
+.table {
+  --bs-table-color: var(--srb-ink);
+  --bs-table-bg: transparent;
+  --bs-table-border-color: var(--srb-border);
+}
+
+.table thead th {
+  color: var(--srb-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table > :not(caption) > * > * {
+  padding: 0.85rem 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header .site-main-links .nav-link::after {
+    transition: none;
+  }
+}

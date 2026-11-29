@@ -1,8 +1,13 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using StudyRoomBooking.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using StudyRoomBooking.Repositories;
 using StudyRoomBooking.Services;
+
+// Use English for server-rendered dates and validation messages on every machine.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("en-GB");
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("en-GB");
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -9,6 +9,12 @@ export async function getCourses(): Promise<Course[]> {
     return response.json()
 }
 
+/** Retrieves one course for the administration form. */
+export async function getCourse(code: string): Promise<Course> {
+    const response = await apiRequest(`${url}/${encodeURIComponent(code)}`, 'Could not load course.')
+    return response.json()
+}
+
 export async function createCourse(course: CreateCourseRequest): Promise<Course> {
     const response = await apiRequest(url, 'Could not create the course.', {
         method: 'POST', body: JSON.stringify(course),

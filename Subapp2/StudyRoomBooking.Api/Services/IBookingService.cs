@@ -6,7 +6,7 @@ namespace StudyRoomBooking.Api.Services;
 
 public interface IBookingService
 {
-    // The user's own sessions and the ones they have joine
+    // The user’s own sessions and sessions they have joined.
     Task<List<BookingDto>> GetAllAsync(string currentUserId, bool isAdmin);
 
     // Every session that has not ended yet, so students can find one to join.

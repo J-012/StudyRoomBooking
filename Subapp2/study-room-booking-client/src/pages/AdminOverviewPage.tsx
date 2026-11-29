@@ -5,7 +5,7 @@ const sections = [
     {
         title: 'Rooms',
         path: '/rooms',
-        description: 'Edit rooms, capacity, and assigned amenities.',
+        description: 'Edit rooms, capacity, and assigned facilities.',
         icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 21V9h6v12M8 6h.01M16 6h.01" /></svg>,
     },
     {

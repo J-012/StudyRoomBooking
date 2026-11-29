@@ -139,6 +139,7 @@ public class BookingsController : Controller
         var candidate = new Booking
         {
             RoomId = roomId.Value,
+            UserId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty,
             StartTime = date.Value.ToDateTime(startTime.Value),
             EndTime = date.Value.ToDateTime(endTime.Value)
         };
@@ -318,6 +319,11 @@ public class BookingsController : Controller
         };
 
         AddValidationErrors(await _bookingService.ValidateAsync(candidate, id));
+        var selectedRoom = await _roomRepository.GetByIdAsync(candidate.RoomId);
+        if (selectedRoom != null && existingBooking.Participants.Count + 1 > selectedRoom.Capacity)
+        {
+            ModelState.AddModelError(nameof(viewModel.RoomId), "The room is too small for the existing participants.");
+        }
 
         if (!ModelState.IsValid)
         {
@@ -435,16 +441,17 @@ public class BookingsController : Controller
         var selectedCodes = (viewModel.CourseCodes ?? new List<string>())
             .Where(code => !string.IsNullOrWhiteSpace(code))
             .Select(code => code.Trim().ToUpperInvariant())
-            .Distinct(StringComparer.Ordinal)
             .ToList();
 
         var availableCodes = (await _courseService.GetAllAsync())
             .Select(course => course.CourseCode)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        if (selectedCodes.Count == 0 || selectedCodes.Any(code => !availableCodes.Contains(code)))
+        if (selectedCodes.Count < 1 || selectedCodes.Count > BookingRules.MaxCourses ||
+            selectedCodes.Distinct(StringComparer.Ordinal).Count() != selectedCodes.Count ||
+            selectedCodes.Any(code => !availableCodes.Contains(code)))
         {
-            ModelState.AddModelError(nameof(viewModel.CourseCodes), "Select one or more valid courses.");
+            ModelState.AddModelError(nameof(viewModel.CourseCodes), $"Select between one and {BookingRules.MaxCourses} distinct, valid courses.");
             return null;
         }
 

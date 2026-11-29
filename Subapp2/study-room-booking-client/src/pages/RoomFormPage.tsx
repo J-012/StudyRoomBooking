@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { createRoom, getRooms, updateRoom } from '../api/roomsApi'
+import { createRoom, getRoom, updateRoom } from '../api/roomsApi'
 import { getAmenities } from '../api/amenitiesApi'
 import { getBuildings } from '../api/buildingsApi'
 import { useAsyncData } from '../hooks/useAsyncData'
@@ -23,10 +23,12 @@ async function loadRoomFormData(roomId: number | null): Promise<RoomFormData> {
         throw new Error('Invalid room.')
     }
 
-    const [rooms, buildings, amenities] = await Promise.all([getRooms(), getBuildings(), getAmenities()])
-    const room = roomId === null ? null : rooms.find(item => item.id === roomId)
-    if (roomId !== null && !room) throw new Error('Room not found.')
-    return { room: room ?? null, buildings, amenities }
+    const [room, buildings, amenities] = await Promise.all([
+        roomId === null ? Promise.resolve(null) : getRoom(roomId),
+        getBuildings(),
+        getAmenities(),
+    ])
+    return { room, buildings, amenities }
 }
 
 /** Creates or edits a room on its own admin page. */
@@ -50,7 +52,7 @@ export default function RoomFormPage() {
             || !data.buildings.some(building => building.id === request.buildingId)
             || !Number.isInteger(request.capacity) || request.capacity < 1 || request.capacity > 100
             || request.amenityIds.some(id => !validAmenityIds.has(id))) {
-            setError('Enter a valid room number, building, capacity, and amenity selection.')
+            setError('Enter a valid room number, building, capacity, and facility selection.')
             return
         }
 
@@ -160,7 +162,7 @@ function RoomFormEditor({ room, buildings, amenities, saving, error, onSave, onC
                 </div>
                 {amenities.length > 0 && (
                     <fieldset className="mt-4">
-                        <legend className="form-label fw-semibold fs-6">Amenities</legend>
+                        <legend className="form-label fw-semibold fs-6">Facilities</legend>
                         <div className="d-flex flex-wrap gap-3">
                             {amenities.map(amenity => (
                                 <div className="form-check" key={amenity.id}>

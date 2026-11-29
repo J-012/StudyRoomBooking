@@ -1,0 +1,197 @@
+/* Text */
+
+.text-secondary-emphasis {
+  color: var(--srb-muted) !important;
+}
+
+.section-eyebrow {
+  color: var(--srb-primary);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+}
+
+/* Buttons */
+
+.btn-primary {
+  --bs-btn-bg: var(--srb-primary);
+  --bs-btn-color: #fff;
+  --bs-btn-border-color: var(--srb-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--srb-primary-dark);
+  --bs-btn-hover-border-color: var(--srb-primary-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--srb-primary-dark);
+  --bs-btn-active-border-color: var(--srb-primary-dark);
+  --bs-btn-disabled-bg: var(--srb-primary);
+  --bs-btn-disabled-border-color: var(--srb-primary);
+  --bs-btn-focus-shadow-rgb: 39, 100, 78;
+  border-radius: 8px;
+  font-weight: 650;
+}
+
+.btn,
+.btn-sm {
+  --bs-btn-padding-x: 1.25rem;
+  --bs-btn-padding-y: 0.65rem;
+  --bs-btn-border-radius: 8px;
+  --bs-btn-font-weight: 650;
+}
+
+.btn-outline-dark,
+.btn-outline-secondary,
+.btn-outline-primary,
+.btn-light {
+  --bs-btn-color: #26342e;
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #cbd8ce;
+  --bs-btn-hover-color: #26342e;
+  --bs-btn-hover-bg: #edf2ed;
+  --bs-btn-hover-border-color: #b7cabb;
+  --bs-btn-active-color: #26342e;
+  --bs-btn-active-bg: #d8dfda;
+  --bs-btn-active-border-color: #b7c2ba;
+  --bs-btn-focus-shadow-rgb: 39, 100, 78;
+  border-radius: 8px;
+  font-weight: 650;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: #a12c36;
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #d9a9ae;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #a12c36;
+  --bs-btn-hover-border-color: #a12c36;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #84232b;
+  --bs-btn-active-border-color: #84232b;
+  --bs-btn-focus-shadow-rgb: 161, 44, 54;
+}
+
+.btn-sm {
+  --bs-btn-padding-x: 0.8rem;
+  --bs-btn-padding-y: 0.4rem;
+  --bs-btn-border-radius: 7px;
+}
+
+/* Cards */
+
+.card {
+  border: 1px solid var(--srb-border);
+  border-radius: var(--srb-radius);
+  box-shadow: var(--srb-shadow-sm);
+}
+
+.card-hover {
+  transition:
+      transform 0.18s ease,
+      box-shadow 0.18s ease,
+      border-color 0.18s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  border-color: #a9cbb4;
+  box-shadow: var(--srb-shadow);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-hover {
+    transition: none;
+  }
+}
+
+/* Badge */
+
+.badge-soft-primary {
+  color: var(--srb-primary-dark);
+  background: var(--srb-hero-bg);
+}
+
+/* Forms */
+
+.form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--srb-ink);
+}
+
+.form-control,
+.form-select {
+  min-height: 44px;
+  border-radius: 8px;
+  border-color: var(--srb-border);
+  padding: 0.6rem 0.85rem;
+  background-color: #fff;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--srb-primary);
+  box-shadow: 0 0 0 0.2rem rgba(39, 100, 78, 0.13);
+}
+
+.form-check-input:checked {
+  border-color: var(--srb-primary);
+  background-color: var(--srb-primary);
+}
+
+.form-check-input:focus {
+  border-color: var(--srb-primary);
+  box-shadow: 0 0 0 0.2rem rgba(39, 100, 78, 0.13);
+}
+
+/* Error */
+
+.error-message {
+  background-color: #fdecec;
+  border: 1px solid #f3c3c3;
+  color: #8a1c1c;
+  border-radius: var(--srb-radius);
+  padding: 1rem 1.15rem;
+}
+
+/* Authentication */
+.auth-page {
+  display: grid;
+  place-items: center;
+  min-height: min(680px, calc(100dvh - 145px));
+  padding-block: 2.5rem;
+}
+
+.auth-card {
+  width: min(100%, 460px);
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+  border: 1px solid var(--srb-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--srb-shadow);
+}
+
+.auth-card h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.8rem, 3vw, 2.2rem);
+  font-weight: 400;
+}
+
+.auth-card .btn {
+  min-height: 46px;
+}
+
+.auth-card .form-text,
+.auth-card-footer {
+  color: var(--srb-muted);
+}
+
+.auth-card-footer {
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
+.auth-card-footer a {
+  color: var(--srb-primary);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}

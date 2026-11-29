@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import './AuthPage.css'
 
 const steps = [
-    ['01', 'Find the right room', 'Filter by building, capacity, date, time, and amenities.'],
+    ['01', 'Find the right room', 'Filter by building, capacity, date, time, and facilities.'],
     ['02', 'Meet your classmates', 'Join an existing study session or invite others to yours.'],
     ['03', 'Stay on track', 'Keep upcoming reservations and joined rooms in one place.'],
 ]

@@ -34,14 +34,18 @@ export function getDefaultBookingWindow() {
     start.setSeconds(0, 0)
     start.setMinutes(Math.floor(start.getMinutes() / 15) * 15 + 15)
 
-    const end = new Date(start.getTime() + 60 * 60 * 1000)
+    let end = new Date(start.getTime() + 60 * 60 * 1000)
+    if (formatLocalDate(end) !== formatLocalDate(start)) {
+        start.setDate(start.getDate() + 1)
+        start.setHours(0, 0, 0, 0)
+        end = new Date(start.getTime() + 60 * 60 * 1000)
+    }
     const date = formatLocalDate(start)
 
     return {
         date,
         start: formatInputTime(start),
-        // The form supports a single date, so do not prefill a cross-midnight end time.
-        end: formatLocalDate(end) === date ? formatInputTime(end) : '',
+        end: formatInputTime(end),
     }
 }
 

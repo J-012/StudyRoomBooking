@@ -1,3 +1,4 @@
+@using StudyRoomBooking.Services
 @model StudyRoomBooking.Models.BookingFormViewModel
 
 @{
@@ -45,7 +46,8 @@
                 <label asp-for="StartDate" class="form-label">
                     Date
                 </label>
-                <input asp-for="StartDate" type="date" class="form-control" />
+                <input asp-for="StartDate" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.AddDays(BookingRules.MaxAdvanceDays).ToString("yyyy-MM-dd")" />
+                <span asp-validation-for="StartDate" class="text-danger"></span>
             </div>
 
             <div class="col-12 col-md-4">

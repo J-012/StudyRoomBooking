@@ -8,6 +8,7 @@ import type { Building } from '../types/Building'
 import type { Course } from '../types/Course'
 import BookingCourseBadges from '../components/BookingCourseBadges'
 import { useAsyncData } from '../hooks/useAsyncData'
+import { useCurrentTime } from '../hooks/useCurrentTime'
 import { formatBookingCourses } from '../utils/bookingCourses'
 import { formatDay, formatTime } from '../utils/dateFormatting'
 import { errorText } from '../utils/errorHandling'
@@ -43,7 +44,7 @@ export default function JoinedRoomsPage() {
     const [statusFilter, setStatusFilter] = useState('all')
     const [busyId, setBusyId] = useState<number | null>(null)
     const [actionError, setActionError] = useState('')
-    const [now] = useState(() => Date.now())
+    const now = useCurrentTime()
 
     const joined = useMemo(() => (data?.bookings ?? []).filter(booking => booking.isParticipant), [data])
     const filtered = useMemo(() => {

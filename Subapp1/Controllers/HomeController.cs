@@ -6,13 +6,15 @@ namespace StudyRoomBooking.Mvc.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    public IActionResult Index(string? returnUrl = null)
     {
+        returnUrl = !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : null;
         if (User.Identity?.IsAuthenticated == true)
         {
-            return RedirectToAction("Index", "Rooms");
+            return returnUrl is null ? RedirectToAction("Index", "Rooms") : LocalRedirect(returnUrl);
         }
 
+        ViewBag.ReturnUrl = returnUrl;
         ViewBag.Error = TempData["LoginError"];
         ViewBag.Success = TempData["LoginSuccess"];
 

@@ -31,13 +31,25 @@ builder.Services.AddDbContext<StudyRoomBookingDbContext>(options =>
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
+        options.Password.RequiredLength = 8;
         options.Password.RequireNonAlphanumeric = false;
         options.Password.RequireUppercase = false;
     })
     .AddEntityFrameworkStores<StudyRoomBookingDbContext>()
     .AddDefaultTokenProviders();
 
-string jwtKey = builder.Configuration["Jwt:Key"]!;
+// The local demonstration uses an ephemeral signing key unless a key is explicitly configured.
+// Deployments must supply Jwt__Key through environment variables or a secret store.
+string? configuredKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(configuredKey))
+{
+    if (!builder.Environment.IsDevelopment())
+        throw new InvalidOperationException("Configure Jwt:Key before starting outside Development.");
+
+    configuredKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+    builder.Configuration["Jwt:Key"] = configuredKey;
+}
+string jwtKey = configuredKey;
 string jwtIssuer = builder.Configuration["Jwt:Issuer"]!;
 string jwtAudience = builder.Configuration["Jwt:Audience"]!;
 
@@ -88,48 +100,7 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-using (IServiceScope scope = app.Services.CreateScope())
-{
-    StudyRoomBookingDbContext context =
-        scope.ServiceProvider.GetRequiredService<StudyRoomBookingDbContext>();
-
-    await context.Database.MigrateAsync();
-
-    RoleManager<IdentityRole> roleManager =
-        scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-
-    foreach (string role in new[] { "Admin", "Student" })
-    {
-        if (!await roleManager.RoleExistsAsync(role))
-        {
-            await roleManager.CreateAsync(new IdentityRole(role));
-        }
-    }
-
-    UserManager<ApplicationUser> userManager =
-        scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-
-    string adminEmail = "admin@studyroombooking.no";
-
-    if (await userManager.FindByEmailAsync(adminEmail) == null)
-    {
-        ApplicationUser adminUser = new ApplicationUser
-        {
-            UserName = adminEmail,
-            Email = adminEmail,
-            FullName = "Admin",
-            StudentNumber = "ADMIN"
-        };
-
-        IdentityResult result =
-            await userManager.CreateAsync(adminUser, "Admin123");
-
-        if (result.Succeeded)
-        {
-            await userManager.AddToRoleAsync(adminUser, "Admin");
-        }
-    }
-}
+await DatabaseInitializer.InitializeAsync(app.Services, app.Environment);
 
 app.UseAuthentication();
 app.UseAuthorization();

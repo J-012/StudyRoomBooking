@@ -1,0 +1,256 @@
+/* 4. Admin overview */
+.admin-overview {
+  max-width: 1160px;
+  margin-inline: auto;
+}
+
+.admin-overview-hero {
+  padding: clamp(1.75rem, 4vw, 3rem);
+  border-radius: 18px;
+  background: linear-gradient(120deg, #183c2f, #27644e);
+  color: #fff;
+}
+
+.admin-overview-hero h1 {
+  letter-spacing: -0.035em;
+}
+.admin-overview-hero p {
+  color: #d5e6da;
+}
+.admin-overview-hero .btn {
+  font-weight: 650;
+}
+.admin-overview-eyebrow {
+  color: #bee0c8;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--srb-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--srb-shadow-sm);
+}
+
+.admin-overview-metric strong {
+  display: block;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.admin-overview-metric span {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--srb-muted);
+  font-size: 0.85rem;
+}
+
+.admin-overview-link {
+  display: block;
+  height: 100%;
+  padding: 1.5rem;
+  border: 1px solid var(--srb-border);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--srb-ink);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+.admin-overview-link:hover,
+.admin-overview-link:focus-visible {
+  border-color: #9fc7af;
+  box-shadow: var(--srb-shadow);
+  color: var(--srb-ink);
+  transform: translateY(-2px);
+}
+.admin-overview-link-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1.15rem;
+}
+.admin-overview-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--srb-hero-bg);
+  color: var(--srb-primary-dark);
+}
+.admin-overview-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.admin-overview-arrow {
+  color: #67717c;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.admin-overview-link strong {
+  display: block;
+  font-size: 1.05rem;
+}
+.admin-overview-link-description {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--srb-muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 575px) {
+  /* Admin overview */
+  .admin-overview-link {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr);
+    column-gap: 0.875rem;
+    row-gap: 0.1rem;
+    align-items: center;
+    padding: 1rem;
+  }
+  .admin-overview-link-top {
+    display: contents;
+  }
+  .admin-overview-icon {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .admin-overview-arrow {
+    display: none;
+  }
+  .admin-overview-link > strong {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .admin-overview-link-description {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  /* Admin overview */
+  .admin-overview-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  /* Admin overview */
+  .admin-overview-metrics {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Admin room-management anchor */
+#amenities {
+  scroll-margin-top: 100px;
+}
+
+.admin-room-card {
+  overflow: hidden;
+  border: 1px solid var(--srb-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--srb-shadow-sm);
+}
+.admin-room-card .card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+.admin-room-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #f5f8f5;
+}
+.admin-room-card-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--srb-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.admin-room-number {
+  margin: 0;
+  color: var(--srb-ink);
+  font-size: 1.55rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.admin-room-capacity {
+  display: flex;
+  min-width: 70px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #dce8df;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--srb-primary-dark);
+}
+.admin-room-capacity strong {
+  font-size: 1.05rem;
+  line-height: 1.1;
+}
+.admin-room-capacity span {
+  font-size: 0.68rem;
+}
+.admin-room-card-section {
+  min-width: 0;
+}
+.admin-room-building {
+  display: block;
+  color: var(--srb-ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.admin-room-amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.admin-room-amenity {
+  max-width: 100%;
+  padding: 0.3rem 0.5rem;
+  overflow-wrap: anywhere;
+  border: 1px solid #e4ebe5;
+  border-radius: 999px;
+  background: #f8faf8;
+  color: #52635a;
+  font-size: 0.72rem;
+  font-weight: 650;
+}
+.admin-room-empty {
+  color: var(--srb-muted);
+  font-size: 0.85rem;
+}
+.admin-room-card .card-footer {
+  margin-top: auto;
+  border-top: 0;
+  background: #fff;
+}
+.admin-room-card-actions .btn {
+  min-height: 40px;
+}
+.admin-room-card-actions form {
+  display: flex;
+}

@@ -9,6 +9,12 @@ export async function getRooms(): Promise<Room[]> {
     return response.json()
 }
 
+/** Retrieves one room for the administration form. */
+export async function getRoom(id: number): Promise<Room> {
+    const response = await apiRequest(`${url}/${id}`, 'Could not load room.')
+    return response.json()
+}
+
 /** Retrieves free rooms; excludes the current booking when editing. */
 export async function getAvailableRooms(
     startTime: string,

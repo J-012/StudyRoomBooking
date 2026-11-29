@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { readTimeWindow } from '../utils/bookingForm'
 
 import { getRooms } from '../api/roomsApi'
 import { getBuildings } from '../api/buildingsApi'
@@ -28,7 +30,8 @@ function createDefaultFilters(): RoomFilters {
 /** Displays rooms using Subapp1's filters, building groups, and progressive loading. */
 export default function RoomOverviewPage() {
     const { isAuthenticated } = useAuth()
-    const [filters, setFilters] = useState(createDefaultFilters)
+    const [params] = useSearchParams()
+    const [filters, setFilters] = useState(() => ({ ...createDefaultFilters(), ...readTimeWindow(params) }))
     const [pagination, setPagination] = useState<{
         filterKey: string
         visibleBuildingCount: number
@@ -214,13 +217,15 @@ export default function RoomOverviewPage() {
                                     <p aria-live="polite">
                                         Showing {Math.min(currentPagination.visibleBuildingCount, buildingGroups.length)} of {buildingGroups.length} building sections
                                     </p>
-                                    <button type="button" className="btn rooms-load-button"
-                                        onClick={() => updatePagination(current => ({
-                                            ...current,
-                                            visibleBuildingCount: Math.min(current.visibleBuildingCount + 3, buildingGroups.length),
-                                        }))}>
-                                        Load more buildings
-                                    </button>
+                                    {currentPagination.visibleBuildingCount < buildingGroups.length && (
+                                        <button type="button" className="btn rooms-load-button"
+                                            onClick={() => updatePagination(current => ({
+                                                ...current,
+                                                visibleBuildingCount: Math.min(current.visibleBuildingCount + 3, buildingGroups.length),
+                                            }))}>
+                                            Load more buildings
+                                        </button>
+                                    )}
                                 </div>
                             )}
                         </>

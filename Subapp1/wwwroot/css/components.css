@@ -1,0 +1,188 @@
+/* ------------------------------------------------------------------
+   6. Bootstrap and shared components
+   ------------------------------------------------------------------ */
+.btn {
+  --bs-btn-padding-x: 1.25rem;
+  --bs-btn-padding-y: 0.65rem;
+  --bs-btn-border-radius: 8px;
+  --bs-btn-font-weight: 650;
+}
+
+.btn-sm {
+  --bs-btn-padding-x: 0.8rem;
+  --bs-btn-padding-y: 0.4rem;
+  --bs-btn-border-radius: 7px;
+}
+
+.btn-primary,
+.btn-room {
+  --bs-btn-bg: var(--srb-primary);
+  --bs-btn-color: #fff;
+  --bs-btn-border-color: var(--srb-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--srb-primary-dark);
+  --bs-btn-hover-border-color: var(--srb-primary-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--srb-primary-dark);
+  --bs-btn-active-border-color: var(--srb-primary-dark);
+  --bs-btn-disabled-bg: var(--srb-primary);
+  --bs-btn-disabled-border-color: var(--srb-primary);
+  --bs-btn-focus-shadow-rgb: 39, 100, 78;
+}
+
+.btn-outline-dark,
+.btn-outline-secondary,
+.btn-outline-primary,
+.btn-light,
+.btn-rooms-to-join {
+  --bs-btn-color: #26342e;
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #cbd8ce;
+  --bs-btn-hover-color: #26342e;
+  --bs-btn-hover-bg: #edf2ed;
+  --bs-btn-hover-border-color: #b7cabb;
+  --bs-btn-active-color: #26342e;
+  --bs-btn-active-bg: #d8dfda;
+  --bs-btn-active-border-color: #b7c2ba;
+  --bs-btn-focus-shadow-rgb: 39, 100, 78;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: #a12c36;
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: #d9a9ae;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #a12c36;
+  --bs-btn-hover-border-color: #a12c36;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #84232b;
+  --bs-btn-active-border-color: #84232b;
+  --bs-btn-focus-shadow-rgb: 161, 44, 54;
+}
+
+.bg-primary {
+  background-color: var(--srb-primary) !important;
+}
+
+.text-primary {
+  color: var(--srb-primary) !important;
+}
+
+.border-primary {
+  border-color: var(--srb-primary) !important;
+}
+
+.link-primary {
+  color: var(--srb-primary) !important;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--srb-primary);
+  box-shadow: 0 0 0 0.2rem rgba(39, 100, 78, 0.13);
+}
+
+/* Cards, icons, and badges */
+.card {
+  border: 1px solid var(--srb-border);
+  border-radius: var(--srb-radius);
+  background: #fff;
+  box-shadow: var(--srb-shadow-sm);
+}
+
+.card-hover {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  border-color: #a9cbb4;
+  box-shadow: var(--srb-shadow);
+}
+
+.section-eyebrow {
+  color: var(--srb-primary);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+}
+
+.badge-soft-primary {
+  color: var(--srb-primary-dark);
+  background: var(--srb-hero-bg);
+}
+
+.badge-soft-success {
+  color: #15803d;
+  background: rgba(22, 163, 74, 0.15);
+}
+
+.badge-soft-secondary {
+  color: #475569;
+  background: rgba(100, 116, 139, 0.16);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+}
+
+.empty-state .icon-box {
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  margin: 0 auto 1rem;
+}
+
+/* Tables, alerts, and breadcrumbs */
+.table-srb {
+  margin-bottom: 0;
+}
+
+.table-srb thead th {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--srb-muted);
+  font-weight: 700;
+  background: #f6f9f6;
+  border-bottom-width: 1px;
+  white-space: nowrap;
+}
+
+.table-srb tbody td {
+  vertical-align: middle;
+}
+
+.table-srb tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+.table-srb tbody tr:hover {
+  background-color: #f6f9f6;
+}
+
+.table thead.table-light th {
+  background: #f6f9f6;
+  color: var(--srb-muted);
+}
+.table tbody td {
+  border-color: #ecf0ec;
+}
+.breadcrumb {
+  --bs-breadcrumb-divider-color: #99a79d;
+}
+.breadcrumb a {
+  color: var(--srb-primary);
+}
+.alert {
+  border-radius: 10px;
+}
+.badge {
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}

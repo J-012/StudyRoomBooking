@@ -1,0 +1,100 @@
+/* Responsive adjustments */
+@media (max-width: 991.98px) {
+  /* Rooms page */
+  .rooms-hero {
+    align-items: flex-end;
+  }
+  .rooms-hero-actions {
+    align-items: stretch;
+  }
+  .rooms-session-summary {
+    min-width: 165px;
+  }
+  .rooms-page-layout {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+  .rooms-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* Rooms page */
+  .rooms-page {
+    padding-top: 1rem;
+  }
+  .rooms-hero {
+    min-height: 0;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 2rem 1.25rem;
+  }
+  .rooms-hero h1 {
+    font-size: clamp(2.25rem, 12vw, 3.25rem);
+  }
+  .rooms-hero-actions {
+    width: 100%;
+  }
+  .rooms-session-summary {
+    flex: 1;
+  }
+  .rooms-page-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rooms-sidebar {
+    position: static;
+  }
+  .rooms-mobile-filter {
+    width: 100%;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--srb-border);
+    background: #fff;
+    color: var(--srb-primary-dark);
+  }
+  .room-filters {
+    margin-bottom: 0.75rem;
+  }
+  .rooms-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575px) {
+  /* Home and rooms pages */
+  .home-page {
+    min-height: 0;
+  }
+  .home-title {
+    font-size: clamp(2.5rem, 10vw, 3rem);
+  }
+  .home-actions .btn {
+    flex: 1 1 100%;
+  }
+  .home-step {
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+  }
+  .rooms-hero-actions {
+    flex-direction: column;
+  }
+  .rooms-session-summary,
+  .rooms-join-button {
+    width: 100%;
+  }
+  .rooms-results-header {
+    align-items: center;
+  }
+  .rooms-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .room-card {
+    min-height: 280px;
+  }
+}
+
+/* Header brand wrapping (previously scoped to the layout). */
+/* Site navigation */
+.site-header a.navbar-brand {
+  white-space: normal;
+  text-align: center;
+  word-break: break-all;
+}

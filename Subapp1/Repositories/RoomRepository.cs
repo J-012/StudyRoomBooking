@@ -12,20 +12,16 @@ public class RoomRepository : IRoomRepository
         _context = context;
     }
 
-    // Get all rooms.
-    public Task<List<Room>> GetAllAsync()
-    {
-        return _context.Rooms.Include(r => r.Building)
-            .Include(r => r.RoomAmenities).ThenInclude(ra => ra.Amenity).ToListAsync();
-    }
+    // Use the same detail query for listing and editing rooms.
+    private IQueryable<Room> RoomsWithDetails => _context.Rooms
+        .Include(room => room.Building)
+        .Include(room => room.RoomAmenities).ThenInclude(link => link.Amenity);
 
-    // Get a specific room by ID.
-    public Task<Room?> GetByIdAsync(int id)
-    {
-        return _context.Rooms.Include(r => r.Building)
-            .Include(r => r.RoomAmenities).ThenInclude(ra => ra.Amenity)
-            .FirstOrDefaultAsync(room => room.Id == id);
-    }
+    public Task<List<Room>> GetAllAsync() => RoomsWithDetails.AsNoTracking()
+        .OrderBy(room => room.Building!.Name).ThenBy(room => room.RoomNumber).ToListAsync();
+
+    public Task<Room?> GetByIdAsync(int id) => RoomsWithDetails
+        .FirstOrDefaultAsync(room => room.Id == id);
 
     // Check whether a room exists by ID.
     public Task<bool> ExistsAsync(int id)

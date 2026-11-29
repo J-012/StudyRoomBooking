@@ -21,6 +21,8 @@ public interface IBookingRepository
     // Check whether a booking conflicts with existing bookings.
     // excludedBookingId excludes a specific booking from the conflict check, for example during an update.
     Task<bool> HasConflictAsync(Booking booking, int? excludedBookingId);
+    Task<bool> HasOrganizerConflictAsync(Booking booking, int? excludedBookingId);
+    Task<int> CountActiveBookingsAsync(string userId);
 
     // Add a new booking.
     Task AddAsync(Booking booking);

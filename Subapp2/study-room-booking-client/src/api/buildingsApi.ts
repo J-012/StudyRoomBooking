@@ -9,6 +9,12 @@ export async function getBuildings(): Promise<Building[]> {
     return response.json()
 }
 
+/** Retrieves one building for the administration form. */
+export async function getBuilding(id: number): Promise<Building> {
+    const response = await apiRequest(`${url}/${id}`, 'Could not load building.')
+    return response.json()
+}
+
 /** Creates a building. */
 export async function createBuilding(request: BuildingRequest): Promise<Building> {
     const response = await apiRequest(url, 'Could not create building.', {

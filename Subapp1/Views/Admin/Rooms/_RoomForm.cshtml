@@ -27,16 +27,16 @@
     <span asp-validation-for="Capacity" class="text-danger"></span>
 </div>
 <fieldset class="border rounded-3 p-3">
-    <legend class="float-none w-auto px-2 fs-6 fw-semibold">Amenities</legend>
+    <legend class="float-none w-auto px-2 fs-6 fw-semibold">Facilities</legend>
     @if (Model.Amenities.Count == 0)
     {
         @if (Model.Id > 0)
         {
-            <p class="text-secondary small mb-0">No amenities yet. Create one in the catalog below, then select it here and save the room.</p>
+            <p class="text-secondary small mb-0">No facilities yet. Create one in the catalog below, then select it here and save the room.</p>
         }
         else
         {
-            <p class="text-secondary small mb-0">No amenities yet. <a href="@Url.Action("AdminIndex", "Rooms")#amenities">Add one on the admin Rooms page</a>.</p>
+            <p class="text-secondary small mb-0">No facilities yet. <a href="@Url.Action("AdminIndex", "Rooms")#amenities">Add one on the admin Rooms page</a>.</p>
         }
     }
     @foreach (var amenity in Model.Amenities)

@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Home";
 }
 
@@ -26,7 +26,7 @@
                                 <span class="home-step-number" aria-hidden="true">01</span>
                                 <div>
                                     <h3>Find the right room</h3>
-                                    <p>Filter by building, capacity, date, time, and amenities.</p>
+                                    <p>Filter by building, capacity, date, time, and facilities.</p>
                                 </div>
                             </div>
                             <div class="home-step">
@@ -54,6 +54,7 @@
                         <p class="home-panel-lead">Sign in to book rooms and join your classmates.</p>
                         <form asp-controller="Account" asp-action="Login" method="post" class="home-login-form">
                             @Html.AntiForgeryToken()
+                            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
                             @if (ViewBag.Success != null)
                             {
                                 <div class="alert alert-success" role="status">@ViewBag.Success</div>
@@ -74,7 +75,7 @@
                             <button type="submit" class="btn btn-primary btn-lg w-100">Log in</button>
                         </form>
                         <p class="home-panel-register mb-0">
-                            New here? <a asp-controller="Account" asp-action="Register">Create an account</a>
+                            New here? <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@ViewBag.ReturnUrl">Create an account</a>
                         </p>
                     </div>
                 </div>

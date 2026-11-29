@@ -21,7 +21,7 @@ public class AmenitiesController(IAmenityService service, ILogger<AmenitiesContr
 
         var error = await service.CreateAsync(input);
         TempData[error is null ? "Success" : "Error"] = error ??
-            (returnRoomId is > 0 ? "Amenity added. Select it above and save the room to assign it." : "Amenity added.");
+            (returnRoomId is > 0 ? "Facility added. Select it above and save the room to assign it." : "Facility added.");
         if (error is null) logger.LogInformation("Amenity {AmenityId} created.", input.Id);
         return BackToRooms(returnRoomId);
     }
@@ -36,7 +36,7 @@ public class AmenitiesController(IAmenityService service, ILogger<AmenitiesContr
         }
 
         var error = await service.UpdateAsync(id, input);
-        TempData[error is null ? "Success" : "Error"] = error ?? "Amenity updated.";
+        TempData[error is null ? "Success" : "Error"] = error ?? "Facility updated.";
         if (error is null) logger.LogInformation("Amenity {AmenityId} updated.", id);
         return BackToRooms(returnRoomId);
     }
@@ -45,7 +45,7 @@ public class AmenitiesController(IAmenityService service, ILogger<AmenitiesContr
     public async Task<IActionResult> Delete(int id, [FromForm] int? returnRoomId)
     {
         var error = await service.DeleteAsync(id);
-        TempData[error is null ? "Success" : "Error"] = error ?? "Amenity deleted.";
+        TempData[error is null ? "Success" : "Error"] = error ?? "Facility deleted.";
         if (error is null) logger.LogInformation("Amenity {AmenityId} deleted.", id);
         else logger.LogWarning("Amenity {AmenityId} deletion rejected: {Reason}", id, error);
         return BackToRooms(returnRoomId);

@@ -31,7 +31,7 @@ public class RoomService : IRoomService
         var selectedIds = amenityIds.Distinct().ToList();
         var validIds = await _roomRepository.GetValidAmenityIdsAsync(selectedIds);
         if (validIds.Count != selectedIds.Count)
-            return "One or more selected amenities no longer exist.";
+            return "One or more selected facilities no longer exist.";
 
         await _roomRepository.SaveWithAmenitiesAsync(room, selectedIds);
         return null;

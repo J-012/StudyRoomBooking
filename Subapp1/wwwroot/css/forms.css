@@ -1,0 +1,137 @@
+/* 7. Forms and validation */
+.form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--srb-ink);
+}
+
+.form-control,
+.form-select {
+  min-height: 44px;
+  border-radius: 8px;
+  border-color: var(--srb-border);
+  padding: 0.6rem 0.85rem;
+  background-color: #fff;
+}
+.form-control::placeholder {
+  color: #96a49a;
+}
+
+.course-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.course-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 88px;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--srb-border);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+.course-option:hover {
+  border-color: #9fc7af;
+}
+.course-option-text {
+  min-width: 0;
+}
+.course-option-code {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--srb-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.course-option strong {
+  display: block;
+  line-height: 1.3;
+}
+.course-option-check {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border: 1px solid #adb5bd;
+  border-radius: 50%;
+  color: transparent;
+  font-size: 0.85rem;
+}
+.course-picker input[type="checkbox"]:checked + .course-option {
+  border-color: var(--srb-primary);
+  background: #f0f7f1;
+  box-shadow: 0 0 0 1px var(--srb-primary);
+}
+.course-picker
+  input[type="checkbox"]:checked
+  + .course-option
+  .course-option-check {
+  border-color: var(--srb-primary);
+  background: var(--srb-primary);
+  color: #fff;
+}
+.course-picker input[type="checkbox"]:focus-visible + .course-option {
+  outline: 3px solid var(--srb-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 575px) {
+  /* Course picker */
+  .course-picker-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.field-validation-error {
+  display: block;
+  margin-top: 0.3rem;
+  color: #dc3545;
+  font-size: 0.85rem;
+}
+
+.input-validation-error {
+  border-color: #dc3545;
+}
+
+.validation-summary-errors {
+  background-color: #fdecec;
+  border: 1px solid #f3c3c3;
+  color: #8a1c1c;
+  border-radius: var(--srb-radius);
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.5rem;
+}
+
+.validation-summary-errors ul {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+/* 8. Footer */
+.footer {
+  flex-shrink: 0;
+  background-color: #fff;
+  border-top: 1px solid var(--srb-border);
+  color: var(--srb-muted);
+  padding: 1.25rem 0;
+  font-size: 0.9rem;
+}
+
+.footer a {
+  color: var(--srb-muted);
+  font-weight: 600;
+}
+
+.footer a:hover {
+  color: var(--srb-primary);
+}

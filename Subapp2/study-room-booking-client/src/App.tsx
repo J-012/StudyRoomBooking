@@ -18,14 +18,17 @@ import ProtectedRoute from './components/ProtectedRoute'
 import RoomOverviewPage from './pages/RoomOverviewPage'
 import SiteHeader from './components/layout/SiteHeader'
 import SiteFooter from './components/layout/SiteFooter'
+import { useAuth } from './context/useAuth'
 
 /** Defines public routes and protected student/admin routes in the shared layout. */
 function App() {
+    const { token } = useAuth()
     return (
         <div className="app-shell">
             <SiteHeader />
 
-            <Routes>
+            {/* Account-specific data must never be reused after a login or logout. */}
+            <Routes key={token ?? 'anonymous'}>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/admin" element={<ProtectedRoute adminOnly><AdminOverviewPage /></ProtectedRoute>} />
                 <Route path="/courses" element={<ProtectedRoute adminOnly><CoursesPage /></ProtectedRoute>} />

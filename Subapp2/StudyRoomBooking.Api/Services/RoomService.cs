@@ -41,8 +41,8 @@ public class RoomService : IRoomService
         }
 
         // One query for the booked rooms
-        List<int> bookedRoomIds =
-            await _bookingRepository.GetBookedRoomIdsAsync(startTime, endTime, excludedSessionId);
+        HashSet<int> bookedRoomIds =
+            (await _bookingRepository.GetBookedRoomIdsAsync(startTime, endTime, excludedSessionId)).ToHashSet();
 
         List<Room> rooms = await _roomRepository.GetAllAsync();
 
@@ -95,10 +95,10 @@ public class RoomService : IRoomService
             return false;
         }
 
-        // Deleting a room cascades to its bookings.
-        if (await _bookingRepository.HasUpcomingBookingsForRoomAsync(id))
+        // Preserve historical reservations instead of cascading their deletion.
+        if (await _bookingRepository.HasBookingsForRoomAsync(id))
         {
-            throw new ArgumentException("This room has upcoming bookings. Delete or move the bookings first.");
+            throw new ArgumentException("This room has bookings. Remove those bookings before deleting the room.");
         }
 
         await _roomRepository.DeleteAsync(room);
@@ -126,7 +126,7 @@ public class RoomService : IRoomService
             }
         }
 
-        room.RoomNumber = roomDto.RoomNumber;
+        room.RoomNumber = roomDto.RoomNumber.Trim();
         room.BuildingId = roomDto.BuildingId;
         room.Capacity = roomDto.Capacity;
 

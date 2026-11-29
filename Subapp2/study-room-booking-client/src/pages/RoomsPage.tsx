@@ -114,7 +114,7 @@ export default function RoomsPage() {
         <div>
           <h1 className="h2 fw-bold mb-1">Manage rooms</h1>
           <p className="text-secondary mb-0">
-            Find a room, update its details, or manage amenities.
+            Find a room, update its details, or manage facilities.
           </p>
         </div>
         <div className="d-flex flex-wrap gap-2">
@@ -216,7 +216,7 @@ export default function RoomsPage() {
                 </div>
                 <div className="col-6 col-md-6 col-xl-2">
                   <label className="form-label" htmlFor="admin-room-amenity">
-                    Amenity
+                    Facility
                   </label>
                   <select
                     id="admin-room-amenity"
@@ -227,7 +227,7 @@ export default function RoomsPage() {
                       setVisibleRoomCount(9);
                     }}
                   >
-                    <option value={0}>All amenities</option>
+                    <option value={0}>All facilities</option>
                     {amenities.map((amenity) => (
                       <option key={amenity.id} value={amenity.id}>
                         {amenity.name}
@@ -314,11 +314,11 @@ export default function RoomsPage() {
                         </div>
                         <div className="admin-room-card-section">
                           <span className="admin-room-card-label">
-                            Amenities
+                            Facilities
                           </span>
                           {room.amenities.length === 0 ? (
                             <span className="admin-room-empty">
-                              No amenities assigned
+                              No facilities assigned
                             </span>
                           ) : (
                             <AmenityBadges

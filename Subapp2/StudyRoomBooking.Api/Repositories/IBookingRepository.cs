@@ -25,8 +25,8 @@ public interface IBookingRepository
     // Bookings the user organizes that have not ended yet.
     Task<int> CountActiveBookingsForUserAsync(string organizerUserId);
 
-    // True if the room has at least one booking that has not ended yet.
-    Task<bool> HasUpcomingBookingsForRoomAsync(int roomId);
+    // True if the room has any bookings, including historical bookings.
+    Task<bool> HasBookingsForRoomAsync(int roomId);
 
     // True if the room is booked at any point between startTime and endTime.
     Task<bool> HasConflictAsync(int roomId, DateTime startTime, DateTime endTime, int? excludedSessionId);

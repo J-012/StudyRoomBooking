@@ -3,8 +3,8 @@
 <section id="amenities" aria-labelledby="amenities-heading">
     <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
         <div>
-            <h2 id="amenities-heading" class="h5 fw-bold mb-1">Amenity catalog</h2>
-            <p class="small text-secondary mb-0">Changes here affect every room using the amenity.</p>
+            <h2 id="amenities-heading" class="h5 fw-bold mb-1">Facility catalog</h2>
+            <p class="small text-secondary mb-0">Changes here affect every room using the facility.</p>
         </div>
         <span class="badge text-bg-light border">@Model.Amenities.Count total</span>
     </div>
@@ -13,19 +13,19 @@
         <form asp-controller="Amenities" asp-action="Create" method="post" class="row g-2 align-items-end mb-4">
             @if (Model.ReturnRoomId is int roomId) { <input type="hidden" name="returnRoomId" value="@roomId" /> }
             <div class="col-12 col-md-4">
-                <label for="new-amenity-name" class="form-label">New amenity</label>
+                <label for="new-amenity-name" class="form-label">New facility</label>
                 <input id="new-amenity-name" name="Name" class="form-control" maxlength="50" required placeholder="e.g. Whiteboard" />
             </div>
             <div class="col-12 col-md-5">
                 <label for="new-amenity-description" class="form-label">Description <span class="fw-normal text-secondary">(optional)</span></label>
                 <input id="new-amenity-description" name="Description" class="form-control" maxlength="200" />
             </div>
-            <div class="col-12 col-md-3"><button type="submit" class="btn btn-primary w-100">Add amenity</button></div>
+            <div class="col-12 col-md-3"><button type="submit" class="btn btn-primary w-100">Add facility</button></div>
         </form>
 
         @if (Model.Amenities.Count == 0)
         {
-            <p class="small text-secondary border-top pt-3 mb-0">No amenities yet.</p>
+            <p class="small text-secondary border-top pt-3 mb-0">No facilities yet.</p>
         }
         else
         {

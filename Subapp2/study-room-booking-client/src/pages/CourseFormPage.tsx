@@ -1,17 +1,14 @@
 import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { createCourse, getCourses, updateCourse } from '../api/coursesApi'
+import { createCourse, getCourse, updateCourse } from '../api/coursesApi'
 import { useAsyncData } from '../hooks/useAsyncData'
 import type { Course, CourseDetails, CreateCourseRequest } from '../types/Course'
 import { errorText } from '../utils/errorHandling'
 
 async function loadCourseForm(code: string | null): Promise<Course | null> {
     if (code === null) return null
-    const courses = await getCourses()
-    const course = courses.find(item => item.courseCode.toUpperCase() === code.toUpperCase())
-    if (!course) throw new Error('Course not found.')
-    return course
+    return getCourse(code)
 }
 
 /** Creates or edits a course on a dedicated page. */

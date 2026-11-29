@@ -79,7 +79,7 @@ public class BookingService : IBookingService
         {
             Courses = courses,
             Subject = courses[0].Name, // Retain the legacy required field; the links are authoritative.
-            Topic = bookingDto.Topic,
+            Topic = bookingDto.Topic.Trim(),
             IsPrivate = bookingDto.IsPrivate,
             RoomId = bookingDto.RoomId,
             StartTime = bookingDto.StartTime,
@@ -112,8 +112,7 @@ public class BookingService : IBookingService
 
         Room room = await ValidateAsync(bookingDto, id, session.OrganizerUserId);
 
-        // The session may be moved to another room, but not to one that is
-        // too small for the people who have already joined.
+        // The selected room must still have enough seats for existing attendees.
         if (CountAttendees(session) > room.Capacity)
         {
             throw new ArgumentException(
@@ -124,7 +123,7 @@ public class BookingService : IBookingService
         // EF tracks the loaded course collection and updates the join table.
         session.Courses = courses;
         session.Subject = courses[0].Name;
-        session.Topic = bookingDto.Topic;
+        session.Topic = bookingDto.Topic.Trim();
         session.IsPrivate = bookingDto.IsPrivate;
         session.RoomId = bookingDto.RoomId;
         session.StartTime = bookingDto.StartTime;
@@ -252,6 +251,11 @@ public class BookingService : IBookingService
             throw new ArgumentException("The end time must be after the start time.");
         }
 
+        if (bookingDto.StartTime.Date != bookingDto.EndTime.Date)
+        {
+            throw new ArgumentException("The start and end times must be on the same date.");
+        }
+
         TimeSpan quarterHour = TimeSpan.FromMinutes(15);
         if (bookingDto.StartTime.TimeOfDay.Ticks % quarterHour.Ticks != 0 ||
             bookingDto.EndTime.TimeOfDay.Ticks % quarterHour.Ticks != 0)
@@ -364,7 +368,7 @@ public class BookingService : IBookingService
         Capacity = session.Room?.Capacity ?? 0,
         AttendeeCount = CountAttendees(session),
         CanManage = CanManage(session, currentUserId, isAdmin),
-        IsOrganizer = session.OrganizerUserId == currentUserId,
+        IsOrganizer = currentUserId != null && session.OrganizerUserId == currentUserId,
         IsParticipant = IsParticipant(session, currentUserId)
     };
 }

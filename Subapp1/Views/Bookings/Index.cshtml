@@ -44,7 +44,7 @@
             </div>
         </div>
     }
-    else if (bookings.Count > 0)
+    else
     {
         <div class="d-none d-md-block card shadow-sm overflow-hidden">
             <div class="table-responsive">
@@ -75,7 +75,7 @@
                                     <div class="fw-semibold">@booking.StartTime.ToString("ddd, dd MMM")</div>
                                     <small class="text-secondary">@booking.StartTime.ToString("HH:mm") – @booking.EndTime.ToString("HH:mm")</small>
                                 </td>
-                                <td>Room @booking.RoomId</td>
+                                <td>@(booking.Room?.RoomNumber ?? $"Room {booking.RoomId}")</td>
                                 <td><span class="badge rounded-pill @statusClass">@statusText</span></td>
                                 <td class="text-end pe-4">
                                     @if (booking.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier))
@@ -112,7 +112,7 @@
                         </div>
                         <div class="row g-2 small border-top pt-3">
                             <div class="col-7"><span class="d-block text-secondary">When</span><strong>@booking.StartTime.ToString("ddd, dd MMM")</strong><br />@booking.StartTime.ToString("HH:mm") – @booking.EndTime.ToString("HH:mm")</div>
-                            <div class="col-5"><span class="d-block text-secondary">Room</span><strong>Room @booking.RoomId</strong></div>
+                            <div class="col-5"><span class="d-block text-secondary">Room</span><strong>@(booking.Room?.RoomNumber ?? $"Room {booking.RoomId}")</strong></div>
                         </div>
                         @if (booking.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier))
                         {

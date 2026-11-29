@@ -26,7 +26,7 @@ public class RoomsController : ControllerBase
     public async Task<ActionResult<List<RoomDto>>> GetAll() =>
         Ok(await _roomService.GetAllAsync());
 
-    // GET all availabke rooms for a given time range
+    // GET all available rooms for a given time range
     [HttpGet("available")]
     [AllowAnonymous]
     public async Task<ActionResult<List<RoomDto>>> GetAvailable(

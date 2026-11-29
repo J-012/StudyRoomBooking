@@ -1,6 +1,6 @@
 namespace StudyRoomBooking.Api.Models;
 
-// The two roles in the app. Constants so they can be used in
+// Role names used by authorization attributes and Identity.
 public static class Roles
 {
     public const string Admin = "Admin";

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { deleteBooking, getBookings } from '../api/bookingsApi'
 import { useAuth } from '../context/useAuth'
 import { useAsyncData } from '../hooks/useAsyncData'
+import { useCurrentTime } from '../hooks/useCurrentTime'
 import BookingRow from '../components/bookings/BookingRow'
 import { errorText } from '../utils/errorHandling'
 import './BookingsPage.css'
@@ -24,13 +25,7 @@ function BookingList() {
     const [saving, setSaving] = useState(false)
     const [actionError, setActionError] = useState('')
     const [showPast, setShowPast] = useState(false)
-    const [now, setNow] = useState(Date.now)
-
-    // Keep upcoming and past bookings accurate while the page is open.
-    useEffect(() => {
-        const timer = window.setInterval(() => setNow(Date.now()), 30_000)
-        return () => window.clearInterval(timer)
-    }, [])
+    const now = useCurrentTime()
 
     const { upcoming, past } = useMemo(() => {
         const sorted = (data ?? [])

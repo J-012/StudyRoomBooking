@@ -1,17 +1,14 @@
 import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { createBuilding, getBuildings, updateBuilding } from '../api/buildingsApi'
+import { createBuilding, getBuilding, updateBuilding } from '../api/buildingsApi'
 import { useAsyncData } from '../hooks/useAsyncData'
 import type { Building, BuildingRequest } from '../types/Building'
 import { errorText } from '../utils/errorHandling'
 
 async function loadBuildingForm(id: number | null): Promise<Building | null> {
     if (id !== null && (!Number.isSafeInteger(id) || id <= 0)) throw new Error('Invalid building.')
-    const buildings = await getBuildings()
-    const building = id === null ? null : buildings.find(item => item.id === id)
-    if (id !== null && !building) throw new Error('Building not found.')
-    return building ?? null
+    return id === null ? null : getBuilding(id)
 }
 
 /** Creates or edits a building on a dedicated page. */

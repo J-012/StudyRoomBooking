@@ -11,8 +11,8 @@ public class AmenityService(IAmenityRepository repository) : IAmenityService
     {
         amenity.Name = amenity.Name.Trim();
         amenity.Description = amenity.Description?.Trim();
-        if (string.IsNullOrWhiteSpace(amenity.Name)) return "Enter an amenity name.";
-        if (await repository.NameExistsAsync(amenity.Name)) return "An amenity with this name already exists.";
+        if (string.IsNullOrWhiteSpace(amenity.Name)) return "Enter a facility name.";
+        if (await repository.NameExistsAsync(amenity.Name)) return "A facility with this name already exists.";
         await repository.AddAsync(amenity);
         return null;
     }
@@ -20,10 +20,10 @@ public class AmenityService(IAmenityRepository repository) : IAmenityService
     public async Task<string?> UpdateAsync(int id, Amenity input)
     {
         var amenity = await repository.GetByIdAsync(id);
-        if (amenity is null) return "Amenity not found.";
+        if (amenity is null) return "Facility not found.";
         var name = input.Name.Trim();
-        if (string.IsNullOrWhiteSpace(name)) return "Enter an amenity name.";
-        if (await repository.NameExistsAsync(name, id)) return "An amenity with this name already exists.";
+        if (string.IsNullOrWhiteSpace(name)) return "Enter a facility name.";
+        if (await repository.NameExistsAsync(name, id)) return "A facility with this name already exists.";
         amenity.Name = name;
         amenity.Description = input.Description?.Trim();
         await repository.SaveChangesAsync();
@@ -33,7 +33,7 @@ public class AmenityService(IAmenityRepository repository) : IAmenityService
     public async Task<string?> DeleteAsync(int id)
     {
         var amenity = await repository.GetByIdAsync(id);
-        if (amenity is null) return "Amenity not found.";
+        if (amenity is null) return "Facility not found.";
         await repository.DeleteAsync(amenity);
         return null;
     }

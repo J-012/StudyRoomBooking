@@ -95,14 +95,8 @@ public class BookingRepository : IBookingRepository
             && session.EndTime >= now);
     }
 
-    public Task<bool> HasUpcomingBookingsForRoomAsync(int roomId)
-    {
-        DateTime now = DateTime.Now;
-
-        return _context.StudySessions.AnyAsync(session =>
-            session.RoomId == roomId
-            && session.EndTime >= now);
-    }
+    public Task<bool> HasBookingsForRoomAsync(int roomId) =>
+        _context.StudySessions.AnyAsync(session => session.RoomId == roomId);
 
     public Task<bool> HasConflictAsync(
         int roomId,
