@@ -20,6 +20,19 @@ public class RoomsController(
 
         if (filters.Date == default) filters.Date = DateTime.Today;
 
+        var quarterHourTicks = TimeSpan.FromMinutes(15).Ticks;
+        if (filters.StartTime < TimeSpan.Zero || filters.StartTime >= TimeSpan.FromDays(1) ||
+            filters.StartTime.Ticks % quarterHourTicks != 0)
+        {
+            ModelState.AddModelError(nameof(filters.StartTime), "Choose a start time in 15-minute increments.");
+        }
+
+        if (filters.EndTime < TimeSpan.Zero || filters.EndTime >= TimeSpan.FromDays(1) ||
+            filters.EndTime.Ticks % quarterHourTicks != 0)
+        {
+            ModelState.AddModelError(nameof(filters.EndTime), "Choose an end time in 15-minute increments.");
+        }
+
         if (filters.StartTime >= filters.EndTime)
             ModelState.AddModelError(nameof(filters.EndTime), "End time must be later than start time.");
 
@@ -52,9 +65,7 @@ public class RoomsController(
             var matchingRooms = await roomService.SearchAndFilterAsync(
                 filters.SearchTerm, filters.Building, filters.MinCapacity, filters.AmenityId);
             filters.TotalCount = matchingRooms.Count;
-            // Keep the first results page at nine rooms, even if the query asks for fewer.
-            filters.Show = Math.Max(9, filters.Show);
-            filters.Rooms = matchingRooms.Take(filters.Show).ToList();
+            filters.Rooms = matchingRooms;
         }
 
         return View("~/Views/Admin/Rooms/Index.cshtml", filters);

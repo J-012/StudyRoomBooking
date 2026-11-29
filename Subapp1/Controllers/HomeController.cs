@@ -8,6 +8,14 @@ public class HomeController : Controller
 {
     public IActionResult Index()
     {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Rooms");
+        }
+
+        ViewBag.Error = TempData["LoginError"];
+        ViewBag.Success = TempData["LoginSuccess"];
+
         return View();
     }
 

@@ -15,16 +15,15 @@
         </ol>
     </nav>
     @await Html.PartialAsync("~/Views/Admin/Rooms/_AmenityManager.cshtml", new
-    StudyRoomBooking.ViewModels.Admin.AmenityManagerViewModel
+     StudyRoomBooking.ViewModels.Admin.AmenityManagerViewModel
     {
         Amenities = Model.Amenities
     })
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-end gap-3 mb-4">
         <div>
-            <h1 class="h2 fw-bold mb-1">Manage rooms</h1>
+            <h1 class="h2 fw-bold mb-1 mt-5">Manage rooms</h1>
             <p class="text-secondary mb-0">Find a room, update its details, or manage amenities.</p>
         </div>
-
         <div class="d-flex flex-wrap gap-2">
             <a asp-area="" asp-controller="Rooms" asp-action="Index" class="btn btn-outline-secondary">Public view</a>
             <a asp-action="AdminCreate" class="btn btn-primary">Add room</a>
@@ -99,67 +98,75 @@
                         <h3 class="h5 fw-bold">@(hasFilters ? "No matching rooms" : "No rooms yet")</h3>
                         <p class="text-secondary mb-3">@(hasFilters ? "Try a different search or clear the filters." : "Add your first room to get started.")</p>
                         <a asp-action="@(hasFilters ? "AdminIndex" : "AdminCreate")" class="btn btn-primary">@(hasFilters ?
-                                        "Clear filters" : "Add room")</a>
+                                                                                                                                                                "Clear filters" : "Add room")</a>
                         </div>
                     </div>
                 }
         else
                 {
-                    <div class="row g-3">
-                        @foreach (var room in Model.Rooms)
+                    <div class="row g-3" data-load-more data-load-more-size="9" data-load-more-label="rooms">
+                        @for (var index = 0; index < Model.Rooms.Count; index++)
                         {
-                            <div class="col-12 col-md-6 col-xl-4">
-                                <div class="card room-card h-100">
+                            var room = Model.Rooms[index];
+                            <div class="col-12 col-md-6 col-xl-4 @(index >= 9 ? "d-none" : "")" data-load-more-item>
+                                <div class="card admin-room-card h-100">
                                     <div class="card-body p-3 p-md-4">
-                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
-                                            <div class="room-number">
-                                                <span class="small text-secondary d-block mb-1">STUDY ROOM</span>
-                                                <h3 class="h4 fw-bold mb-0">@room.RoomNumber</h3>
+                                        <div class="admin-room-card-heading">
+                                            <div>
+                                                <span class="admin-room-card-label">Study room</span>
+                                                <h3 class="admin-room-number">@room.RoomNumber</h3>
                                             </div>
-                                            <span class="room-capacity"><strong>@room.Capacity</strong><span
-                                                class="small">@(room.Capacity == 1 ? "seat" : "seats")</span></span>
-                                            </div>
-                                            <div class="border-top pt-3">
-                                                <span class="small text-secondary d-block mb-1">Building</span>
-                                                <span class="fw-semibold d-block mb-3">@room.Building?.Name</span>
-                                                @if (room.RoomAmenities.Count == 0)
-                                                {
-                                                    <span class="small text-secondary">No amenities</span>
-                                                }
-                                                else
-                                                {
-                                                    <div class="d-flex flex-wrap gap-1">
-                                                        @foreach (var link in room.RoomAmenities.OrderBy(link => link.Amenity?.Name))
-                                                        {
-                                                            <span class="badge text-bg-light border">@link.Amenity?.Name</span>
-                                                        }
-                                                    </div>
-                                                }
-                                            </div>
+                                            <span class="admin-room-capacity">
+                                                <strong>@room.Capacity</strong>
+                                                <span>@(room.Capacity == 1 ? "seat" : "seats")</span>
+                                            </span>
                                         </div>
-                                        <div class="card-footer d-flex gap-2 px-3 px-md-4 pb-3 pb-md-4 pt-0">
-                                            <a asp-action="AdminEdit" asp-route-id="@room.Id"
-                                               class="btn btn-outline-secondary flex-grow-1">Edit</a>
-                                            <form asp-action="AdminDelete" asp-route-id="@room.Id" method="post"
-                                                  onsubmit="return confirm('Delete this room? Rooms with bookings cannot be deleted.');">
-                                                <button type="submit" class="btn btn-outline-danger">Delete</button>
-                                            </form>
+                                        <div class="admin-room-card-section">
+                                            <span class="admin-room-card-label">Building</span>
+                                            <strong class="admin-room-building">@room.Building?.Name</strong>
+                                        </div>
+                                        <div class="admin-room-card-section">
+                                            <span class="admin-room-card-label">Amenities</span>
+                                            @if (room.RoomAmenities.Count == 0)
+                                            {
+                                                <span class="admin-room-empty">No amenities assigned</span>
+                                            }
+                                            else
+                                            {
+                                                <div class="admin-room-amenities">
+                                                    @foreach (var link in room.RoomAmenities.OrderBy(link => link.Amenity?.Name))
+                                                    {
+                                                        <span class="admin-room-amenity">@link.Amenity?.Name</span>
+                                                    }
+                                                </div>
+                                            }
                                         </div>
                                     </div>
+                                    <div class="card-footer admin-room-card-actions d-flex gap-2 px-3 px-md-4 pb-3 pb-md-4 pt-0">
+                                        <a asp-action="AdminEdit" asp-route-id="@room.Id"
+                                           class="btn btn-outline-secondary flex-grow-1">Edit</a>
+                                        <form asp-action="AdminDelete" asp-route-id="@room.Id" method="post"
+                                              onsubmit="return confirm('Delete this room? Rooms with bookings cannot be deleted.');">
+                                            <button type="submit" class="btn btn-outline-danger">Delete</button>
+                                        </form>
+                                    </div>
                                 </div>
-                            }
-                        </div>
-                        @if (Model.Rooms.Count < Model.TotalCount)
-                        {
-                            <div class="text-center mt-4">
-                                <p class="small text-secondary mb-2">Showing @Model.Rooms.Count of @Model.TotalCount rooms</p>
-                                <a class="btn btn-outline-secondary"
-                                   href="@Url.Action("AdminIndex", "Rooms", new { searchTerm = Model.SearchTerm, building = Model.Building, minCapacity = Model.MinCapacity, amenityId = Model.AmenityId, show = Model.Rooms.Count + 9 })#room-list-heading">Show
-                                    more rooms</a>
-                                </div>
-                            }
+                            </div>
                         }
-                    </section>
+                    </div>
+                    @if (Model.Rooms.Count > 9)
+                    {
+                        <div class="text-center mt-4" data-load-more-controls>
+                            <p class="small text-secondary mb-2" data-load-more-count aria-live="polite">
+                                Showing @Math.Min(9, Model.Rooms.Count) of @Model.Rooms.Count rooms
+                            </p>
+                            <button type="button" class="btn btn-outline-secondary" data-load-more-button>
+                                Load 9 more rooms
+                            </button>
+                        </div>
+                    }
+                }
+            </section>
 
 
-                </div>
+        </div>

@@ -30,6 +30,7 @@ export async function apiRequest(
     fallbackMessage: string,
     init: RequestInit = {},
     anonymous = false,
+    allowAnonymousAccess = false,
 ): Promise<Response> {
     const headers = new Headers(init.headers)
     if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
@@ -45,7 +46,7 @@ export async function apiRequest(
     }
 
     // Login failures must stay on the login form instead of reloading the page.
-    if (response.status === 401 && !anonymous) {
+    if (response.status === 401 && !anonymous && !allowAnonymousAccess) {
         const current = readStoredAuth()
         // A delayed response from an old session must not log out a newer session.
         if (!current || current.token === auth?.token) {

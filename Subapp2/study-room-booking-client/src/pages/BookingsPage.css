@@ -14,7 +14,7 @@
 
 .booking-panel.is-editing {
   border-color: var(--srb-primary);
-  box-shadow: 0 0 0 3px rgba(255, 213, 0, 0.25);
+  box-shadow: 0 0 0 3px rgba(39, 100, 78, 0.18);
 }
 
 /* Booking list */
@@ -40,7 +40,7 @@
 }
 
 .booking-row:hover {
-  border-color: #cfd4da;
+  border-color: #b6cdbd;
   box-shadow: var(--srb-shadow-sm);
 }
 
@@ -137,13 +137,13 @@
 }
 
 .room-option:hover {
-  border-color: #cfd4da;
+  border-color: #a9cbb4;
 }
 
 .room-option.is-selected {
   border-color: var(--srb-primary);
   background: var(--srb-hero-bg);
-  box-shadow: 0 0 0 2px rgba(255, 213, 0, 0.35);
+  box-shadow: 0 0 0 2px rgba(39, 100, 78, 0.18);
 }
 
 .room-option:focus-visible {

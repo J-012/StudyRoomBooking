@@ -11,7 +11,6 @@ public class BookingService : IBookingService
     private const int MaxCoursesPerBooking = 3;
     private const int MinDurationMinutes = 15;
     private const int MaxDurationMinutes = 180;
-    private const int SlotMinutes = 15;
     private const int MaxAdvanceDays = 14;
 
     private readonly IBookingRepository _bookingRepository;
@@ -37,15 +36,16 @@ public class BookingService : IBookingService
         return sessions.Select(session => ToDto(session, currentUserId, isAdmin)).ToList();
     }
 
-    public async Task<List<BookingDto>> GetOpenAsync(string currentUserId, bool isAdmin)
+    public async Task<List<BookingDto>> GetOpenAsync(string? currentUserId, bool isAdmin)
     {
         List<StudySession> sessions = await _bookingRepository.GetUpcomingAsync();
 
-// Private sessions are only listed for the organizer and people already in them.
         return sessions
             .Where(session => !session.IsPrivate
-                || session.OrganizerUserId == currentUserId
-                || IsParticipant(session, currentUserId)).Select(session => ToDto(session, currentUserId, isAdmin)).ToList();
+                || (currentUserId != null
+                    && (session.OrganizerUserId == currentUserId || IsParticipant(session, currentUserId))))
+            .Select(session => ToDto(session, currentUserId, isAdmin))
+            .ToList();
     }
 
     public async Task<BookingDto?> GetByIdAsync(int id, string currentUserId, bool isAdmin)
@@ -80,10 +80,10 @@ public class BookingService : IBookingService
             Courses = courses,
             Subject = courses[0].Name, // Retain the legacy required field; the links are authoritative.
             Topic = bookingDto.Topic,
+            IsPrivate = bookingDto.IsPrivate,
             RoomId = bookingDto.RoomId,
             StartTime = bookingDto.StartTime,
             EndTime = bookingDto.EndTime,
-            IsPrivate = bookingDto.IsPrivate,
             OrganizerUserId = currentUserId
         };
 
@@ -105,6 +105,11 @@ public class BookingService : IBookingService
             return false;
         }
 
+        if (bookingDto.RoomId != session.RoomId)
+        {
+            throw new ArgumentException("The room cannot be changed while editing a booking. Create a new booking to use another room.");
+        }
+
         Room room = await ValidateAsync(bookingDto, id, session.OrganizerUserId);
 
         // The session may be moved to another room, but not to one that is
@@ -120,10 +125,10 @@ public class BookingService : IBookingService
         session.Courses = courses;
         session.Subject = courses[0].Name;
         session.Topic = bookingDto.Topic;
+        session.IsPrivate = bookingDto.IsPrivate;
         session.RoomId = bookingDto.RoomId;
         session.StartTime = bookingDto.StartTime;
         session.EndTime = bookingDto.EndTime;
-        session.IsPrivate = bookingDto.IsPrivate;
 
         await _bookingRepository.SaveChangesAsync();
 
@@ -153,14 +158,14 @@ public class BookingService : IBookingService
             return false;
         }
 
-        if (session.IsPrivate)
-        {
-            throw new ArgumentException("This session is private and cannot be joined.");
-        }
-
         if (session.EndTime < DateTime.Now)
         {
             throw new ArgumentException("This session has already ended.");
+        }
+
+        if (session.IsPrivate)
+        {
+            throw new ArgumentException("This session is private and cannot be joined.");
         }
 
         if (session.OrganizerUserId == currentUserId)
@@ -230,7 +235,10 @@ public class BookingService : IBookingService
 
     // Shared by create and update. Throws ArgumentException if a rule is broken,
     // otherwise returns the room.
-    private async Task<Room> ValidateAsync(BookingRequestDto bookingDto, int? excludedSessionId, string? organizerUserId)
+    private async Task<Room> ValidateAsync(
+        BookingRequestDto bookingDto,
+        int? excludedSessionId,
+        string? organizerUserId)
     {
         Room? room = await _roomRepository.GetByIdAsync(bookingDto.RoomId);
 
@@ -244,14 +252,13 @@ public class BookingService : IBookingService
             throw new ArgumentException("The end time must be after the start time.");
         }
 
-        // Both boundaries must be on a quarter-hour, including seconds and fractions.
-        if (bookingDto.StartTime.TimeOfDay.Ticks % TimeSpan.FromMinutes(SlotMinutes).Ticks != 0 ||
-            bookingDto.EndTime.TimeOfDay.Ticks % TimeSpan.FromMinutes(SlotMinutes).Ticks != 0)
+        TimeSpan quarterHour = TimeSpan.FromMinutes(15);
+        if (bookingDto.StartTime.TimeOfDay.Ticks % quarterHour.Ticks != 0 ||
+            bookingDto.EndTime.TimeOfDay.Ticks % quarterHour.Ticks != 0)
         {
             throw new ArgumentException("Times must be in 15-minute steps.");
         }
 
-        // Match the form's inclusive calendar-day limit without changing existing time semantics.
         if (bookingDto.EndTime.Date > DateTime.Today.AddDays(MaxAdvanceDays))
         {
             throw new ArgumentException($"You can book up to {MaxAdvanceDays} days in advance.");
@@ -285,7 +292,6 @@ public class BookingService : IBookingService
             throw new ArgumentException("The room is already booked during this time.");
         }
 
-        // On edit, exclude the current booking and check the actual organizer, not the admin.
         if (organizerUserId != null && await _bookingRepository.HasOrganizerConflictAsync(
             organizerUserId, bookingDto.StartTime, bookingDto.EndTime, excludedSessionId))
         {
@@ -326,20 +332,20 @@ public class BookingService : IBookingService
     }
 
     // Organizer or admin may edit and delete.
-    private static bool CanManage(StudySession session, string currentUserId, bool isAdmin) =>
-        isAdmin || session.OrganizerUserId == currentUserId;
+    private static bool CanManage(StudySession session, string? currentUserId, bool isAdmin) =>
+        isAdmin || (currentUserId != null && session.OrganizerUserId == currentUserId);
 
-    private static bool IsParticipant(StudySession session, string currentUserId) =>
-        session.Participants.Any(participant => participant.UserId == currentUserId);
+    private static bool IsParticipant(StudySession session, string? currentUserId) =>
+        currentUserId != null && session.Participants.Any(participant => participant.UserId == currentUserId);
 
-    private static bool CanSee(StudySession session, string currentUserId, bool isAdmin) =>
+    private static bool CanSee(StudySession session, string? currentUserId, bool isAdmin) =>
         CanManage(session, currentUserId, isAdmin) || IsParticipant(session, currentUserId);
 
     // The organizer plus everyone who has joined.
     private static int CountAttendees(StudySession session) =>
         session.Participants.Count + (session.OrganizerUserId == null ? 0 : 1);
 
-    private static BookingDto ToDto(StudySession session, string currentUserId, bool isAdmin) => new()
+    private static BookingDto ToDto(StudySession session, string? currentUserId, bool isAdmin) => new()
     {
         Id = session.Id,
         Courses = session.Courses.OrderBy(course => course.CourseCode)
@@ -348,12 +354,12 @@ public class BookingService : IBookingService
             ? session.Subject
             : string.Join(", ", session.Courses.OrderBy(course => course.CourseCode).Select(course => course.Name)),
         Topic = session.Topic,
+        IsPrivate = session.IsPrivate,
         RoomId = session.RoomId,
         RoomNumber = session.Room?.RoomNumber ?? string.Empty,
         Building = session.Room?.Building?.Name ?? string.Empty,
         StartTime = session.StartTime,
         EndTime = session.EndTime,
-        IsPrivate = session.IsPrivate,
         OrganizerName = session.Organizer?.FullName ?? "Unknown",
         Capacity = session.Room?.Capacity ?? 0,
         AttendeeCount = CountAttendees(session),

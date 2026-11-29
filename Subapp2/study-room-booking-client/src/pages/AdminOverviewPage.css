@@ -1,0 +1,104 @@
+.admin-overview {
+    max-width: 1160px;
+    margin-inline: auto;
+}
+
+.admin-overview-link {
+    display: block;
+    height: 100%;
+    padding: 1.5rem;
+    border: 1px solid var(--srb-border);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--srb-ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.admin-overview-link:hover,
+.admin-overview-link:focus-visible {
+    border-color: #9fc7af;
+    box-shadow: var(--srb-shadow);
+    color: var(--srb-ink);
+    transform: translateY(-2px);
+}
+
+.admin-overview-link-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.15rem;
+}
+
+.admin-overview-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: var(--srb-hero-bg);
+    color: var(--srb-primary-dark);
+}
+
+.admin-overview-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.admin-overview-arrow {
+    color: #67717c;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.admin-overview-link strong {
+    display: block;
+    font-size: 1.05rem;
+}
+
+.admin-overview-link-description {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--srb-muted);
+    font-size: 0.9rem;
+}
+
+@media (max-width: 575px) {
+    .admin-overview-link {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        column-gap: 0.875rem;
+        row-gap: 0.1rem;
+        align-items: center;
+        padding: 1rem;
+    }
+
+    .admin-overview-link-top {
+        display: contents;
+    }
+
+    .admin-overview-icon {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+    }
+
+    .admin-overview-arrow {
+        display: none;
+    }
+
+    .admin-overview-link > strong {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .admin-overview-link-description {
+        grid-column: 2;
+        grid-row: 2;
+        margin-top: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-overview-link {
+        transition: none;
+    }
+}

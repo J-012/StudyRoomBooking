@@ -4,6 +4,7 @@ import type { AuthResponse } from '../types/Auth'
 interface AuthContextValue {
     token: string | null
     email: string | null
+    userId: string | null
     fullName: string | null
     role: string | null
     isAuthenticated: boolean

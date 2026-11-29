@@ -1,5 +1,11 @@
 @model StudyRoomBooking.Models.BookingFormViewModel
 
+@{
+    var quarterHourTimes = Enumerable.Range(0, 96)
+        .Select(index => TimeOnly.MinValue.AddMinutes(index * 15))
+        .ToList();
+}
+
 <div class="card mb-4">
     <div class="card-body p-4">
         <h2 class="h5 fw-bold mb-4">Session details</h2>
@@ -46,14 +52,28 @@
                 <label asp-for="StartClock" class="form-label">
                     Start time
                 </label>
-                <input asp-for="StartClock" type="time" step="900" class="form-control" />
+                <select id="StartClock" name="StartClock" class="form-select">
+                    @foreach (var time in quarterHourTimes)
+                    {
+                        var timeValue = time.ToString("HH:mm");
+                        <option value="@timeValue" selected="@(time == Model.StartClock)">@timeValue</option>
+                    }
+                </select>
+                <span asp-validation-for="StartClock" class="text-danger"></span>
             </div>
 
             <div class="col-12 col-md-4">
                 <label asp-for="EndClock" class="form-label">
                     End time
                 </label>
-                <input asp-for="EndClock" type="time" step="900" class="form-control" />
+                <select id="EndClock" name="EndClock" class="form-select">
+                    @foreach (var time in quarterHourTimes)
+                    {
+                        var timeValue = time.ToString("HH:mm");
+                        <option value="@timeValue" selected="@(time == Model.EndClock)">@timeValue</option>
+                    }
+                </select>
+                <span asp-validation-for="EndClock" class="text-danger"></span>
             </div>
 
             <div class="col-12">

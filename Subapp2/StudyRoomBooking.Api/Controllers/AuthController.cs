@@ -28,12 +28,18 @@ public class AuthController : ControllerBase
     [HttpPost("register")]
     public async Task<ActionResult<AuthResponseDto>> Register(RegisterDto registerDto)
     {
+        string userId = !string.IsNullOrWhiteSpace(registerDto.UserId)
+            ? registerDto.UserId.Trim()
+            : !string.IsNullOrWhiteSpace(registerDto.StudentNumber)
+                ? registerDto.StudentNumber.Trim()
+                : registerDto.Email.Trim();
+
         ApplicationUser user = new ApplicationUser
         {
-            UserName = registerDto.Email,
-            Email = registerDto.Email,
-            FullName = registerDto.FullName,
-            StudentNumber = registerDto.StudentNumber
+            UserName = userId,
+            Email = registerDto.Email.Trim(),
+            FullName = registerDto.FullName.Trim(),
+            StudentNumber = registerDto.StudentNumber?.Trim() ?? string.Empty
         };
 
         IdentityResult result = await _userManager.CreateAsync(user, registerDto.Password);
@@ -59,15 +65,24 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponseDto>> Login(LoginDto loginDto)
     {
-        ApplicationUser? user = await _userManager.FindByEmailAsync(loginDto.Email);
+        string? identity = string.IsNullOrWhiteSpace(loginDto.UserId)
+            ? loginDto.Email
+            : loginDto.UserId;
+        if (string.IsNullOrWhiteSpace(identity))
+        {
+            return BadRequest("Enter a user ID or email address.");
+        }
+
+        ApplicationUser? user = await _userManager.FindByNameAsync(identity.Trim())
+            ?? await _userManager.FindByEmailAsync(identity.Trim());
 
         if (user == null || !await _userManager.CheckPasswordAsync(user, loginDto.Password))
         {
-            _logger.LogWarning("Login failed for {Email}", loginDto.Email);
-            return Unauthorized("Invalid email or password.");
+            _logger.LogWarning("Login failed for {Identity}", identity);
+            return Unauthorized("Invalid user ID or password.");
         }
 
-        _logger.LogInformation("User logged in: {Email}", user.Email);
+        _logger.LogInformation("User logged in: {UserId}", user.UserName);
 
         return Ok(await CreateAuthResponseAsync(user));
     }
@@ -81,6 +96,7 @@ public class AuthController : ControllerBase
         {
             Token = _tokenService.CreateToken(user, roles),
             Email = user.Email!,
+            UserId = user.UserName ?? user.Email!,
             FullName = user.FullName,
             Role = roles.FirstOrDefault() ?? Roles.Student
         };

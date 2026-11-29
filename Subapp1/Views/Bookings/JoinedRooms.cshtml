@@ -36,7 +36,7 @@
     <p class="small text-secondary mb-3">@Model.Bookings.Count @(Model.Bookings.Count == 1 ? "joined session" : "joined sessions") found</p>
     @if (Model.Bookings.Count == 0)
     {
-        <div class="card"><div class="card-body text-center py-5"><h2 class="h5">@(hasFilters ? "No matching joined rooms" : "You have not joined a room yet")</h2><p class="text-secondary mb-3">@(hasFilters ? "Try different search or filter options." : "Find a public study session and join the group.")</p><a asp-action="@(hasFilters ? "JoinedRooms" : "ToJoin")" class="btn btn-outline-secondary">@(hasFilters ? "Clear filters" : "Rooms to join")</a></div></div>
+        <div class="card"><div class="card-body text-center py-5"><h2 class="h5">@(hasFilters ? "No matching joined rooms" : "You have not joined a room yet")</h2><p class="text-secondary mb-3">@(hasFilters ? "Try different search or filter options." : "Find a public study session and join the group.")</p><a asp-action="@(hasFilters ? "JoinedRooms" : "ToJoin")" class="btn @(hasFilters ? "btn-outline-secondary" : "btn-rooms-to-join")">@(hasFilters ? "Clear filters" : "Rooms to join")</a></div></div>
     }
     else
     {

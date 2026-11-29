@@ -1,0 +1,112 @@
+.admin-room-card {
+  overflow: hidden;
+  border: 1px solid var(--srb-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--srb-shadow-sm);
+}
+
+.admin-room-card .card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.admin-room-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: #f5f8f5;
+}
+
+.admin-room-card-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--srb-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-room-number {
+  margin: 0;
+  color: var(--srb-ink);
+  font-size: 1.55rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.admin-room-capacity {
+  display: flex;
+  min-width: 70px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #dce8df;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--srb-primary-dark);
+}
+
+.admin-room-capacity strong {
+  font-size: 1.05rem;
+  line-height: 1.1;
+}
+
+.admin-room-capacity span {
+  font-size: 0.68rem;
+}
+
+.admin-room-card-section {
+  min-width: 0;
+}
+
+.admin-room-building {
+  display: block;
+  color: var(--srb-ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.admin-room-amenities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.admin-room-amenities .badge {
+  max-width: 100%;
+  padding: 0.3rem 0.5rem;
+  overflow-wrap: anywhere;
+  border: 1px solid #e4ebe5;
+  border-radius: 999px;
+  background: #f8faf8 !important;
+  color: #52635a !important;
+  font-size: 0.72rem;
+  font-weight: 650;
+  white-space: normal;
+}
+
+.admin-room-empty {
+  color: var(--srb-muted);
+  font-size: 0.85rem;
+}
+
+.admin-room-card .card-footer {
+  margin-top: auto;
+  border-top: 0;
+  background: #fff;
+}
+
+.admin-room-card-actions .btn {
+  min-height: 40px;
+}
+
+.admin-rooms-filter .form-label {
+  font-weight: 650;
+}

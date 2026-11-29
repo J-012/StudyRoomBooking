@@ -14,13 +14,17 @@ public class BookingServiceTests
 
     private BookingService CreateService() => new(_bookings.Object, _rooms.Object, _participants.Object);
 
-    private static Booking FutureBooking(int durationMinutes = 60) => new()
+    private static Booking FutureBooking(int durationMinutes = 60)
     {
-          RoomId = 1,
-        UserId = "owner",
-        StartTime = DateTime.Now.AddDays(2),
-        EndTime = DateTime.Now.AddDays(2).AddMinutes(durationMinutes)
-    };
+        var startTime = DateTime.Today.AddDays(2).AddHours(12);
+        return new Booking
+        {
+            RoomId = 1,
+            UserId = "owner",
+            StartTime = startTime,
+            EndTime = startTime.AddMinutes(durationMinutes)
+        };
+    }
 
     private void ValidRoomAndNoConflict()
     {
