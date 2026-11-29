@@ -1,17 +1,19 @@
-import { Routes, Route, Link } from 'react-router-dom'
+import { Routes, Route, Link, Navigate } from 'react-router-dom'
 
 import HomePage from './pages/HomePage'
 import AdminOverviewPage from './pages/AdminOverviewPage'
 import CoursesPage from './pages/CoursesPage'
+import CourseFormPage from './pages/CourseFormPage'
 import BookingFormPage from './pages/BookingFormPage'
 import RoomsPage from './pages/RoomsPage'
+import RoomFormPage from './pages/RoomFormPage'
 import BookingsPage from './pages/BookingsPage'
 import SessionsPage from './pages/SessionsPage'
 import JoinedRoomsPage from './pages/JoinedRoomsPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
-import AmenitiesPage from './pages/AmenitiesPage'
 import BuildingsPage from './pages/BuildingsPage'
+import BuildingFormPage from './pages/BuildingFormPage'
 import ProtectedRoute from './components/ProtectedRoute'
 import RoomOverviewPage from './pages/RoomOverviewPage'
 import SiteHeader from './components/layout/SiteHeader'
@@ -27,9 +29,13 @@ function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/admin" element={<ProtectedRoute adminOnly><AdminOverviewPage /></ProtectedRoute>} />
                 <Route path="/courses" element={<ProtectedRoute adminOnly><CoursesPage /></ProtectedRoute>} />
+                <Route path="/courses/new" element={<ProtectedRoute adminOnly><CourseFormPage /></ProtectedRoute>} />
+                <Route path="/courses/:code/edit" element={<ProtectedRoute adminOnly><CourseFormPage /></ProtectedRoute>} />
                 <Route path="/bookings/new" element={<ProtectedRoute><BookingFormPage /></ProtectedRoute>} />
                 <Route path="/bookings/:id/edit" element={<ProtectedRoute><BookingFormPage /></ProtectedRoute>} />
 
+                <Route path="/rooms/new" element={<ProtectedRoute adminOnly><RoomFormPage /></ProtectedRoute>} />
+                <Route path="/rooms/:id/edit" element={<ProtectedRoute adminOnly><RoomFormPage /></ProtectedRoute>} />
                 <Route
                     path="/rooms"
                     element={
@@ -39,15 +45,10 @@ function App() {
                     }
                 />
 
-                <Route
-                    path="/amenities"
-                    element={
-                        <ProtectedRoute adminOnly>
-                            <AmenitiesPage />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/amenities" element={<ProtectedRoute adminOnly><Navigate to="/rooms#amenities" replace /></ProtectedRoute>} />
 
+                <Route path="/buildings/new" element={<ProtectedRoute adminOnly><BuildingFormPage /></ProtectedRoute>} />
+                <Route path="/buildings/:id/edit" element={<ProtectedRoute adminOnly><BuildingFormPage /></ProtectedRoute>} />
                 <Route
                     path="/buildings"
                     element={

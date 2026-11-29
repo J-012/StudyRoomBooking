@@ -2,14 +2,19 @@ import type { FormEvent } from 'react'
 import type { BookingForm } from '../../utils/bookingForm'
 import type { Room } from '../../types/Room'
 import type { Course } from '../../types/Course'
-import { formatLocalDate } from '../../utils/dateFormatting'
+import { formatDay, formatLocalDate } from '../../utils/dateFormatting'
+import { Link } from 'react-router-dom'
 import CoursePicker from './CoursePicker'
 import TimeSelect from '../TimeSelect'
 import { hasValidCourseSelection } from '../../utils/bookingCourses'
+import { latestBookingDate, startsInPast } from '../../utils/bookingTime'
 
 interface BookingFormPanelProps {
     form: BookingForm
     isEditing: boolean
+    locked: boolean
+    roomLabel: string | null
+    changeHref: string
     roomsLoading: boolean
     timesValid: boolean
     selectedRoomId: number
@@ -30,8 +35,16 @@ interface BookingFormPanelProps {
 
 /** Presents the booking form; data loading and mutations remain in the page. */
 export default function BookingFormPanel({ form, isEditing, roomsLoading, timesValid,
+    locked, roomLabel, changeHref,
     selectedRoomId, availabilityReady, availabilityError, refreshAvailability, availableRooms, saving,
     courses, coursesLoading, coursesError, refreshCourses, formError, updateField, handleSubmit, cancelEditing }: BookingFormPanelProps) {
+    const roomLocked = locked || isEditing
+    const lockedRoom = roomLocked ? availableRooms.find(room => room.id === form.roomId) : undefined
+    const tooFarAhead = form.date > latestBookingDate()
+    const startIsPast = startsInPast(form.date, form.start)
+    const orderedRooms = [...availableRooms].sort((a, b) =>
+        Number(b.id === selectedRoomId) - Number(a.id === selectedRoomId))
+
     return (
         <aside
             className={`card booking-panel sticky-panel ${isEditing ? 'is-editing' : ''}`}
@@ -56,121 +69,147 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                     className="d-flex flex-column gap-3"
                 >
                     <fieldset disabled={saving} className="d-flex flex-column gap-3">
-                        <div>
-                            <label className="form-label" htmlFor="date">
-                                Dato
-                            </label>
-                            <input
-                                id="date"
-                                type="date"
-                                className="form-control"
-                                required
-                                min={isEditing ? undefined : formatLocalDate()}
-                                value={form.date}
-                                onChange={(e) =>
-                                    updateField('date', e.target.value)
-                                }
-                            />
-                        </div>
-
-                        <div className="row g-2">
-                            <div className="col-6">
-                                <label className="form-label" htmlFor="start">
-                                    Fra
-                                </label>
-                                <TimeSelect
-                                    id="start"
-                                    value={form.start}
-                                    required
-                                    placeholder="Velg tid"
-                                    onChange={value => updateField('start', value)}
-                                />
-                            </div>
-                            <div className="col-6">
-                                <label className="form-label" htmlFor="end">
-                                    Til
-                                </label>
-                                <TimeSelect
-                                    id="end"
-                                    value={form.end}
-                                    required
-                                    placeholder="Velg tid"
-                                    onChange={value => updateField('end', value)}
-                                />
-                            </div>
-                        </div>
-
-                        {form.start !== '' &&
-                            form.end !== '' &&
-                            form.end <= form.start && (
-                                <div className="form-hint text-danger">
-                                    Sluttid må være etter starttid.
+                        {locked ? (
+                            <div className="border rounded p-3 bg-light">
+                                <div className="d-flex justify-content-between align-items-start gap-3">
+                                    <div>
+                                        <div className="small text-secondary mb-1">Valgt rom</div>
+                                        <div className="fw-semibold">
+                                            {roomLabel || (lockedRoom ? lockedRoom.roomNumber : roomsLoading ? 'Sjekker rom…' : 'Rom valgt')}
+                                        </div>
+                                        {!roomLabel && lockedRoom && <div className="small text-secondary">{lockedRoom.building}</div>}
+                                        <div className="small mt-2">{formatDay(form.date)}, {form.start}–{form.end}</div>
+                                    </div>
+                                    <Link className="btn btn-sm btn-outline-secondary" to={changeHref}>Endre</Link>
                                 </div>
-                            )}
+                                {availabilityError ? (
+                                    <div className="form-hint text-danger mt-2" role="alert">
+                                        Kunne ikke sjekke ledighet.{' '}
+                                        <button type="button" className="btn btn-sm btn-light" onClick={refreshAvailability}>Prøv igjen</button>
+                                    </div>
+                                ) : availabilityReady && !lockedRoom ? (
+                                    <div className="form-hint text-danger mt-2" role="alert">Rommet er ikke lenger ledig på dette tidspunktet.</div>
+                                ) : null}
+                                {tooFarAhead && <div className="form-hint text-danger mt-2">Du kan booke maksimalt 14 dager frem i tid.</div>}
+                                {startIsPast && <div className="form-hint text-danger mt-2">Valgt tidspunkt har allerede startet.</div>}
+                            </div>
+                        ) : (
+                            <>
+                                <div>
+                                    <label className="form-label" htmlFor="date">Dato</label>
+                                    <input
+                                        id="date"
+                                        type="date"
+                                        className="form-control"
+                                        required
+                                        min={isEditing ? undefined : formatLocalDate()}
+                                        max={latestBookingDate()}
+                                        value={form.date}
+                                        onChange={event => updateField('date', event.target.value)}
+                                    />
+                                </div>
 
-                        <div>
-                            <span className="form-label d-block">
-                                Ledige rom
-                                {availabilityReady && (
-                                    <span className="text-secondary fw-normal">
-                                        {' '}({availableRooms.length})
-                                    </span>
+                                <div className="row g-2">
+                                    <div className="col-6">
+                                        <label className="form-label" htmlFor="start">Fra</label>
+                                        <TimeSelect
+                                            id="start"
+                                            value={form.start}
+                                            required
+                                            placeholder="Velg tid"
+                                            onChange={value => updateField('start', value)}
+                                        />
+                                    </div>
+                                    <div className="col-6">
+                                        <label className="form-label" htmlFor="end">Til</label>
+                                        <TimeSelect
+                                            id="end"
+                                            value={form.end}
+                                            required
+                                            placeholder="Velg tid"
+                                            onChange={value => updateField('end', value)}
+                                        />
+                                    </div>
+                                </div>
+
+                                {form.start !== '' && form.end !== '' && form.end <= form.start && (
+                                    <div className="form-hint text-danger">Sluttid må være etter starttid.</div>
                                 )}
-                            </span>
+                            </>
+                        )}
 
-                            {!timesValid ? (
-                                <div className="room-placeholder">
-                                    Velg dato og tid for å se ledige rom.
-                                </div>
-                            ) : roomsLoading ? (
-                                <div className="room-placeholder">
-                                    Henter ledige rom…
-                                </div>
-                            ) : availabilityError ? (
-                                <div className="room-placeholder" role="alert">
-                                    Ledighet kunne ikke sjekkes.{' '}
-                                    <button type="button" className="btn btn-sm btn-light" onClick={refreshAvailability}>Prøv igjen</button>
-                                </div>
-                            ) : availableRooms.length === 0 ? (
-                                <div className="room-placeholder">
-                                    Ingen ledige rom i dette tidsrommet.
-                                    Prøv et annet tidspunkt.
-                                </div>
-                            ) : (
-                                <div
-                                    className="room-options"
-                                    role="radiogroup"
-                                    aria-label="Ledige rom"
-                                >
-                                    {availableRooms.map((room) => {
-                                        const selected =
-                                            selectedRoomId === room.id
-                                        return (
-                                            <button
-                                                key={room.id}
-                                                type="button"
-                                                role="radio"
-                                                aria-checked={selected}
-                                                className={`room-option ${selected ? 'is-selected' : ''}`}
-                                                onClick={() =>
-                                                    updateField(
-                                                        'roomId',
-                                                        room.id
-                                                    )
-                                                }
-                                            >
-                                                <span className="room-option-number">
-                                                    {room.roomNumber}
-                                                </span>
-                                                <span className="room-option-building">
-                                                    {room.building}
-                                                </span>
-                                            </button>
-                                        )
-                                    })}
-                                </div>
-                            )}
-                        </div>
+                        {!locked && (
+                            <div>
+                                {roomLocked ? (
+                                    <div className="border rounded p-3 bg-light">
+                                        <div className="small text-secondary mb-1">Valgt rom</div>
+                                        <div className="fw-semibold">
+                                            {roomLabel || (lockedRoom ? `${lockedRoom.roomNumber} · ${lockedRoom.building}` : `Rom ${form.roomId}`)}
+                                        </div>
+                                        <p className="small text-secondary mb-0 mt-2">Rom kan ikke endres under redigering. Opprett en ny booking for å velge et annet rom.</p>
+                                        {availabilityReady && !lockedRoom && (
+                                            <div className="form-hint text-danger mt-2" role="alert">
+                                                Dette rommet er ikke ledig på det valgte tidspunktet. Endre tidspunkt eller opprett en ny booking.
+                                            </div>
+                                        )}
+                                    </div>
+                                ) : (
+                                    <>
+                                        <span className="form-label d-block">
+                                            Ledige rom
+                                            {availabilityReady && (
+                                                <span className="text-secondary fw-normal">{' '}({availableRooms.length})</span>
+                                            )}
+                                        </span>
+                                        {!timesValid ? (
+                                    <div className="room-placeholder">Velg dato og tid for å se ledige rom.</div>
+                                ) : roomsLoading ? (
+                                    <div className="room-placeholder">Henter ledige rom…</div>
+                                ) : availabilityError ? (
+                                    <div className="room-placeholder" role="alert">
+                                        Ledighet kunne ikke sjekkes.{' '}
+                                        <button type="button" className="btn btn-sm btn-light" onClick={refreshAvailability}>Prøv igjen</button>
+                                    </div>
+                                ) : availableRooms.length === 0 ? (
+                                    <div className="room-placeholder">Ingen ledige rom i dette tidsrommet. Prøv et annet tidspunkt.</div>
+                                ) : availableRooms.length > 8 ? (
+                                    <select
+                                        className="form-select"
+                                        aria-label="Ledige rom"
+                                        value={selectedRoomId}
+                                        onChange={event => updateField('roomId', Number(event.target.value))}
+                                    >
+                                        <option value={0}>Velg et rom</option>
+                                        {orderedRooms.map(room => (
+                                            <option key={room.id} value={room.id}>
+                                                {room.roomNumber} – {room.building} ({room.capacity} plasser)
+                                            </option>
+                                        ))}
+                                    </select>
+                                ) : (
+                                    <div className="room-options" role="radiogroup" aria-label="Ledige rom">
+                                        {orderedRooms.map(room => {
+                                            const selected = selectedRoomId === room.id
+                                            return (
+                                                <button
+                                                    key={room.id}
+                                                    type="button"
+                                                    role="radio"
+                                                    aria-checked={selected}
+                                                    className={`room-option ${selected ? 'is-selected' : ''}`}
+                                                    onClick={() => updateField('roomId', room.id)}
+                                                >
+                                                    <span className="room-option-number">{room.roomNumber}</span>
+                                                    <span className="room-option-building">{room.building}</span>
+                                                </button>
+                                            )
+                                        })}
+                                    </div>
+                                )}
+                                    </>
+                                )}
+                            </div>
+                        )}
 
                         <hr className="my-1" />
 
@@ -200,13 +239,21 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                             />
                         </div>
 
-                        <div className="form-check">
-                            <input id="is-public" type="checkbox" className="form-check-input"
-                                checked={form.isPublic}
-                                onChange={event => updateField('isPublic', event.target.checked)} />
-                            <label className="form-check-label" htmlFor="is-public">
-                                Allow others to join this session
-                            </label>
+                        <div>
+                            <span className="form-label d-block">Synlighet</span>
+                            <div className="btn-group" role="group" aria-label="Synlighet for studieøkten">
+                                <input type="radio" className="btn-check" name="visibility" id="visibility-public"
+                                    checked={form.isPublic} onChange={() => updateField('isPublic', true)} />
+                                <label className="btn btn-outline-primary" htmlFor="visibility-public">Offentlig</label>
+                                <input type="radio" className="btn-check" name="visibility" id="visibility-private"
+                                    checked={!form.isPublic} onChange={() => updateField('isPublic', false)} />
+                                <label className="btn btn-outline-primary" htmlFor="visibility-private">Privat</label>
+                            </div>
+                            <p className="form-hint text-secondary mt-2 mb-0">
+                                {form.isPublic
+                                    ? 'Andre kan finne studieøkten og bli med.'
+                                    : 'Studieøkten skjules fra åpne økter, og andre kan ikke bli med.'}
+                            </p>
                         </div>
 
                         {(formError || availabilityError) && (
@@ -216,7 +263,7 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                         <button
                             type="submit"
                             className="btn btn-primary w-100 py-2"
-                            disabled={saving || roomsLoading || !availabilityReady || selectedRoomId <= 0 || !timesValid || coursesLoading || !!coursesError || !hasValidCourseSelection(form.courseCodes, courses)}
+                            disabled={saving || tooFarAhead || startIsPast || roomsLoading || !availabilityReady || selectedRoomId <= 0 || !timesValid || coursesLoading || !!coursesError || !hasValidCourseSelection(form.courseCodes, courses)}
                         >
                             {saving
                                 ? 'Lagrer…'

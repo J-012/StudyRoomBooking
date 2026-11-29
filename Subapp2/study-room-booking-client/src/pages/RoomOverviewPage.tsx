@@ -4,7 +4,7 @@ import { getRooms } from '../api/roomsApi'
 import { getBuildings } from '../api/buildingsApi'
 import { useAuth } from '../context/useAuth'
 import type { Room } from '../types/Room'
-import { getDefaultBookingWindow, validateBookingTimes } from '../utils/bookingTime'
+import { getDefaultBookingWindow, latestBookingDate, validateBookingTimes } from '../utils/bookingTime'
 import { formatDay, formatLocalDate } from '../utils/dateFormatting'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useAvailableRooms } from '../hooks/useAvailableRooms'
@@ -35,6 +35,7 @@ export default function RoomOverviewPage() {
         visibleRoomCounts: Record<string, number>
     }>({ filterKey: '', visibleBuildingCount: 3, visibleRoomCounts: {} })
     const minDate = formatLocalDate()
+    const maxDate = latestBookingDate()
     const { search, buildingId, minCapacity, date, start, end, status } = filters
     const filterKey = JSON.stringify([search, buildingId, minCapacity, date, start, end, status])
     const currentPagination = pagination.filterKey === filterKey
@@ -116,7 +117,7 @@ export default function RoomOverviewPage() {
             <div className="rooms-page-layout">
                 <aside className="rooms-sidebar">
                     <RoomFilterPanel filters={filters} buildings={data?.buildings ?? []}
-                        minDate={minDate} updateFilter={updateFilter} resetFilters={resetFilters} />
+                        minDate={minDate} maxDate={maxDate} updateFilter={updateFilter} resetFilters={resetFilters} />
                 </aside>
 
                 <section className="rooms-results">

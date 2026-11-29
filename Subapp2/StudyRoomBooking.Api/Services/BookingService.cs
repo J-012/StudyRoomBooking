@@ -11,6 +11,7 @@ public class BookingService : IBookingService
     private const int MaxCoursesPerBooking = 3;
     private const int MinDurationMinutes = 15;
     private const int MaxDurationMinutes = 180;
+    private const int MaxAdvanceDays = 14;
 
     private readonly IBookingRepository _bookingRepository;
     private readonly IRoomRepository _roomRepository;
@@ -40,7 +41,9 @@ public class BookingService : IBookingService
         List<StudySession> sessions = await _bookingRepository.GetUpcomingAsync();
 
         return sessions
-            .Where(session => session.IsPublic)
+            .Where(session => session.IsPublic
+                || (currentUserId != null
+                    && (session.OrganizerUserId == currentUserId || IsParticipant(session, currentUserId))))
             .Select(session => ToDto(session, currentUserId, isAdmin))
             .ToList();
     }
@@ -69,7 +72,7 @@ public class BookingService : IBookingService
                 $"You can have a maximum of {MaxActiveBookingsPerUser} active bookings at a time.");
         }
 
-        await ValidateAsync(bookingDto, null);
+        await ValidateAsync(bookingDto, null, currentUserId);
         List<Course> courses = await RequireCoursesAsync(bookingDto.CourseCodes);
 
         StudySession session = new StudySession
@@ -102,7 +105,12 @@ public class BookingService : IBookingService
             return false;
         }
 
-        Room room = await ValidateAsync(bookingDto, id);
+        if (bookingDto.RoomId != session.RoomId)
+        {
+            throw new ArgumentException("The room cannot be changed while editing a booking. Create a new booking to use another room.");
+        }
+
+        Room room = await ValidateAsync(bookingDto, id, session.OrganizerUserId);
 
         // The session may be moved to another room, but not to one that is
         // too small for the people who have already joined.
@@ -153,6 +161,11 @@ public class BookingService : IBookingService
         if (session.EndTime < DateTime.Now)
         {
             throw new ArgumentException("This session has already ended.");
+        }
+
+        if (!session.IsPublic)
+        {
+            throw new ArgumentException("This session is private and cannot be joined.");
         }
 
         if (session.OrganizerUserId == currentUserId)
@@ -222,7 +235,10 @@ public class BookingService : IBookingService
 
     // Shared by create and update. Throws ArgumentException if a rule is broken,
     // otherwise returns the room.
-    private async Task<Room> ValidateAsync(BookingRequestDto bookingDto, int? excludedSessionId)
+    private async Task<Room> ValidateAsync(
+        BookingRequestDto bookingDto,
+        int? excludedSessionId,
+        string? organizerUserId)
     {
         Room? room = await _roomRepository.GetByIdAsync(bookingDto.RoomId);
 
@@ -231,20 +247,21 @@ public class BookingService : IBookingService
             throw new ArgumentException("You must select a valid room.");
         }
 
-        TimeSpan quarterHour = TimeSpan.FromMinutes(15);
-        if (bookingDto.StartTime.TimeOfDay.Ticks % quarterHour.Ticks != 0)
-        {
-            throw new ArgumentException("Choose a start time in 15-minute increments.");
-        }
-
-        if (bookingDto.EndTime.TimeOfDay.Ticks % quarterHour.Ticks != 0)
-        {
-            throw new ArgumentException("Choose an end time in 15-minute increments.");
-        }
-
         if (bookingDto.EndTime <= bookingDto.StartTime)
         {
             throw new ArgumentException("The end time must be after the start time.");
+        }
+
+        TimeSpan quarterHour = TimeSpan.FromMinutes(15);
+        if (bookingDto.StartTime.TimeOfDay.Ticks % quarterHour.Ticks != 0 ||
+            bookingDto.EndTime.TimeOfDay.Ticks % quarterHour.Ticks != 0)
+        {
+            throw new ArgumentException("Times must be in 15-minute steps.");
+        }
+
+        if (bookingDto.EndTime.Date > DateTime.Today.AddDays(MaxAdvanceDays))
+        {
+            throw new ArgumentException($"You can book up to {MaxAdvanceDays} days in advance.");
         }
 
         double duration = (bookingDto.EndTime - bookingDto.StartTime).TotalMinutes;
@@ -273,6 +290,12 @@ public class BookingService : IBookingService
         if (hasConflict)
         {
             throw new ArgumentException("The room is already booked during this time.");
+        }
+
+        if (organizerUserId != null && await _bookingRepository.HasOrganizerConflictAsync(
+            organizerUserId, bookingDto.StartTime, bookingDto.EndTime, excludedSessionId))
+        {
+            throw new ArgumentException("You already have a booking during this time.");
         }
 
         return room;

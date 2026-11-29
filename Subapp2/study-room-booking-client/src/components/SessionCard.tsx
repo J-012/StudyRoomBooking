@@ -31,6 +31,12 @@ export default function SessionCard({ session, isAuthenticated, busy, onJoin, on
                     </span>
                 </div>
 
+                {!session.isPublic && (
+                    <span className="badge rounded-pill text-bg-secondary align-self-start mb-2">
+                        Privat
+                    </span>
+                )}
+
                 <BookingCourseBadges booking={session} className="mb-3" />
 
                 <ul className="session-facts">
@@ -63,6 +69,10 @@ export default function SessionCard({ session, isAuthenticated, busy, onJoin, on
                             onClick={onLeave}
                         >
                             {busy ? 'Vent…' : 'Du er med – forlat økten'}
+                        </button>
+                    ) : !session.isPublic ? (
+                        <button type="button" className="btn btn-light btn-sm w-100" disabled>
+                            Privat økt
                         </button>
                     ) : isFull ? (
                         <button

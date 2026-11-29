@@ -31,6 +31,9 @@ public interface IBookingRepository
     // True if the room is booked at any point between startTime and endTime.
     Task<bool> HasConflictAsync(int roomId, DateTime startTime, DateTime endTime, int? excludedSessionId);
 
+    // True if the organizer already has an overlapping booking in any room.
+    Task<bool> HasOrganizerConflictAsync(string organizerUserId, DateTime startTime, DateTime endTime, int? excludedSessionId);
+
     // Ids of all rooms that are booked at any point between startTime and endTime.
     Task<List<int>> GetBookedRoomIdsAsync(DateTime startTime, DateTime endTime, int? excludedSessionId);
 }

@@ -6,7 +6,7 @@ import { getCourses } from '../api/coursesApi'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useAvailableRooms } from '../hooks/useAvailableRooms'
 import BookingFormPanel from '../components/bookings/BookingFormPanel'
-import { createFormFromParams } from '../utils/bookingForm'
+import { createFormFromParams, hasLockedSelection, roomOverviewHref } from '../utils/bookingForm'
 import type { BookingForm } from '../utils/bookingForm'
 import { validateBookingTimes } from '../utils/bookingTime'
 import { hasValidCourseSelection } from '../utils/bookingCourses'
@@ -24,6 +24,7 @@ export default function BookingFormPage() {
 function BookingFormLoader({ id }: { id: string | undefined }) {
     const [params] = useSearchParams()
     const bookingId = id === undefined ? null : Number(id)
+    const locked = bookingId === null && hasLockedSelection(params)
     const loadBooking = useCallback(async () => {
         if (bookingId === null) return null
         if (!Number.isSafeInteger(bookingId) || bookingId <= 0) throw new Error('Ugyldig booking.')
@@ -35,15 +36,19 @@ function BookingFormLoader({ id }: { id: string | undefined }) {
 
     return (
         <main className="container py-5" style={{ maxWidth: 760 }}>
-            <Link to="/bookings" className="text-secondary">Til bookinger</Link>
-            <header className="mt-3 mb-4">
-                <h1 className="h2 fw-bold">{bookingId === null ? 'Book et studierom' : 'Endre booking'}</h1>
-                <p className="text-secondary">Velg rom, tidspunkt, emner og tema for studieøkten.</p>
-            </header>
+            {locked
+                ? <Link to={roomOverviewHref(createFormFromParams(params))} className="text-secondary d-inline-block mb-3">Til romoversikten</Link>
+                : <Link to="/bookings" className="text-secondary">Til bookinger</Link>}
+            {!locked && (
+                <header className="mt-3 mb-4">
+                    <h1 className="h2 fw-bold">{bookingId === null ? 'Book et studierom' : 'Endre booking'}</h1>
+                    <p className="text-secondary">Velg rom, tidspunkt, emner og tema for studieøkten.</p>
+                </header>
+            )}
             {loading ? <p role="status">Henter booking…</p> : error ? (
                 <div className="error-message" role="alert">{error} <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Prøv igjen</button></div>
             ) : (
-                <BookingEditor key={bookingId ?? params.toString()} booking={booking} params={params} />
+                <BookingEditor key={bookingId ?? params.toString()} booking={booking} params={params} locked={locked} />
             )}
         </main>
     )
@@ -52,6 +57,7 @@ function BookingFormLoader({ id }: { id: string | undefined }) {
 interface BookingEditorProps {
     booking: Booking | null
     params: URLSearchParams
+    locked: boolean
 }
 
 /** Initializes a booking from its saved values, including legacy bookings without courses. */
@@ -69,7 +75,7 @@ function initialForm(booking: Booking | null, params: URLSearchParams): BookingF
 }
 
 /** Shares validation, availability and submit behavior between create and edit. */
-function BookingEditor({ booking, params }: BookingEditorProps) {
+function BookingEditor({ booking, params, locked }: BookingEditorProps) {
     const navigate = useNavigate()
     const [form, setForm] = useState(() => initialForm(booking, params))
     const [saving, setSaving] = useState(false)
@@ -90,7 +96,12 @@ function BookingEditor({ booking, params }: BookingEditorProps) {
         if (saving) return
         const timeError = validateBookingTimes(form.date, form.start, form.end)
         if (timeError) { setFormError(timeError); return }
-        if (!availability.ready || selectedRoomId <= 0) { setFormError('Velg et ledig rom.'); return }
+        if (!availability.ready || selectedRoomId <= 0) {
+            setFormError(booking
+                ? 'Det valgte rommet er ikke ledig på dette tidspunktet. Endre tidspunkt eller opprett en ny booking for å velge et annet rom.'
+                : 'Velg et ledig rom.')
+            return
+        }
         if (courses.loading || courses.error || !hasValidCourseSelection(form.courseCodes, courses.data ?? [])) {
             setFormError('Velg mellom ett og tre ulike, gyldige emner.'); return
         }
@@ -126,6 +137,9 @@ function BookingEditor({ booking, params }: BookingEditorProps) {
             <BookingFormPanel
                 form={form}
                 isEditing={booking !== null}
+                locked={locked}
+                roomLabel={booking ? `${booking.roomNumber} · ${booking.building}` : null}
+                changeHref={roomOverviewHref(form)}
                 roomsLoading={availability.loading}
                 timesValid={availability.valid}
                 selectedRoomId={selectedRoomId}
@@ -141,7 +155,7 @@ function BookingEditor({ booking, params }: BookingEditorProps) {
                 formError={formError}
                 updateField={updateField}
                 handleSubmit={handleSubmit}
-                cancelEditing={() => navigate('/bookings')}
+                cancelEditing={() => navigate(locked ? roomOverviewHref(form) : '/bookings')}
             />
         </>
     )

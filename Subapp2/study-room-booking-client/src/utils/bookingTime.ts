@@ -1,11 +1,27 @@
 import { formatLocalDate } from './dateFormatting'
 
+export const MAX_ADVANCE_DAYS = 14
+
+/** Last bookable calendar date, inclusive, in the local time zone. */
+export function latestBookingDate(today: Date = new Date()): string {
+    const lastDay = new Date(today)
+    lastDay.setDate(lastDay.getDate() + MAX_ADVANCE_DAYS)
+    return formatLocalDate(lastDay)
+}
+
 /** Formats a local time as HH:mm for HTML time inputs. */
 function formatInputTime(date: Date): string {
     const hours = String(date.getHours()).padStart(2, '0')
     const minutes = String(date.getMinutes()).padStart(2, '0')
 
     return `${hours}:${minutes}`
+}
+
+/** True when a booking at this date and start time would start before now. */
+export function startsInPast(date: string, start: string): boolean {
+    if (!date || !start) return false
+    const startTime = new Date(`${date}T${start}`).getTime()
+    return !Number.isNaN(startTime) && startTime <= Date.now()
 }
 
 /** Returns the next quarter-hour and a one-hour default booking window. */
@@ -45,6 +61,7 @@ export function validateBookingTimes(date: string, start: string, end: string): 
     const endDate = new Date(`${date}T${end}`)
     const duration = (endDate.getTime() - startDate.getTime()) / 60_000
     if (duration < 15 || duration > 180) return 'En booking må vare mellom 15 minutter og 3 timer.'
+    if (date > latestBookingDate()) return `Du kan booke maksimalt ${MAX_ADVANCE_DAYS} dager frem i tid.`
     if (startDate.getTime() < Date.now()) return 'Starttid kan ikke være i fortiden.'
     return ''
 }

@@ -34,6 +34,9 @@ export default function BookingRow({
                     <span className="booking-chip">
                         {booking.roomNumber} · {booking.building}
                     </span>
+                    {!booking.isPublic && (
+                        <span className="badge rounded-pill text-bg-secondary">Privat</span>
+                    )}
                 </div>
 
                 <BookingCourseBadges booking={booking} className="mb-2" />

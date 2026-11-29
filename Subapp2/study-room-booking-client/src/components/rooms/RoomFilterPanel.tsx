@@ -18,12 +18,13 @@ interface RoomFilterPanelProps {
     filters: RoomFilters
     buildings: Building[]
     minDate: string
+    maxDate: string
     updateFilter: <K extends keyof RoomFilters>(key: K, value: RoomFilters[K]) => void
     resetFilters: () => void
 }
 
 /** Presents search, availability, date, time, building, and capacity filters. */
-export default function RoomFilterPanel({ filters, buildings, minDate, updateFilter, resetFilters }: RoomFilterPanelProps) {
+export default function RoomFilterPanel({ filters, buildings, minDate, maxDate, updateFilter, resetFilters }: RoomFilterPanelProps) {
     const [showAllBuildings, setShowAllBuildings] = useState(false)
     const { search, buildingId, minCapacity, date, start, end, status } = filters
     const extraBuildings = buildings.slice(5)
@@ -67,7 +68,7 @@ export default function RoomFilterPanel({ filters, buildings, minDate, updateFil
 
                 <div className="room-filter-group">
                     <label className="form-label" htmlFor="room-date">Date</label>
-                    <input id="room-date" type="date" min={minDate} className="form-control" value={date}
+                    <input id="room-date" type="date" min={minDate} max={maxDate} className="form-control" value={date}
                         onChange={event => updateFilter('date', event.target.value)} />
                 </div>
 
