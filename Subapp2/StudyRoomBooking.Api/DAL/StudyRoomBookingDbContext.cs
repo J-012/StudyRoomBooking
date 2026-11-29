@@ -78,6 +78,10 @@ public class StudyRoomBookingDbContext : IdentityDbContext<ApplicationUser>
 
         //  StudySession 
         modelBuilder.Entity<StudySession>()
+            .Property(session => session.IsPublic)
+            .HasDefaultValue(true);
+
+        modelBuilder.Entity<StudySession>()
             .HasOne(session => session.Organizer)
             .WithMany(user => user.OrganizedSessions)
             .HasForeignKey(session => session.OrganizerUserId)

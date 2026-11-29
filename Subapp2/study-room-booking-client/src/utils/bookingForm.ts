@@ -4,6 +4,7 @@ import { getDefaultBookingWindow, hasOrderedBookingTimes } from './bookingTime'
 export interface BookingForm {
     courseCodes: string[]
     topic: string
+    isPublic: boolean
     roomId: number
     date: string // YYYY-MM-DD
     start: string // HH:mm
@@ -17,6 +18,7 @@ export function createEmptyForm(): BookingForm {
     return {
         courseCodes: [],
         topic: '',
+        isPublic: true,
         roomId: 0,
         date: defaultWindow.date,
         start: defaultWindow.start,

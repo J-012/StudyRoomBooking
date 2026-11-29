@@ -33,12 +33,14 @@ function BookingList() {
     }, [])
 
     const { upcoming, past } = useMemo(() => {
-        const sorted = [...(data ?? [])].sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
+        const sorted = (data ?? [])
+            .filter(booking => isAdmin || booking.isOrganizer)
+            .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime())
         return {
             upcoming: sorted.filter(booking => new Date(booking.endTime).getTime() >= now),
             past: sorted.filter(booking => new Date(booking.endTime).getTime() < now).reverse(),
         }
-    }, [data, now])
+    }, [data, now, isAdmin])
 
     /** Deletes a booking and reloads the list independently of the mutation. */
     async function handleDelete(id: number) {
@@ -65,7 +67,10 @@ function BookingList() {
                     <h1 className="h2 fw-bold mt-1 mb-2">{isAdmin ? 'Alle bookinger' : 'Mine bookinger'}</h1>
                     <p className="text-secondary mb-0">Hold oversikt over kommende og tidligere økter.</p>
                 </div>
-                <Link to="/room-overview" className="btn btn-primary">Finn og book rom</Link>
+                <div className="d-flex flex-wrap gap-2">
+                    {!isAdmin && <Link to="/joined-rooms" className="btn btn-outline-secondary">Joined rooms</Link>}
+                    <Link to="/room-overview" className="btn btn-primary">Find a room</Link>
+                </div>
             </header>
             {actionError && <div className="error-message mb-4" role="alert">{actionError}</div>}
             {success && <div className="alert alert-success" role="status">{success} <button type="button" className="btn btn-sm btn-light" onClick={() => { setSuccess(''); navigate('.', { replace: true, state: null }) }}>Lukk</button></div>}

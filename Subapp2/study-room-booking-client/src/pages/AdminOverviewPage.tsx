@@ -1,48 +1,57 @@
 import { Link } from 'react-router-dom'
-import { getRooms } from '../api/roomsApi'
-import { getBuildings } from '../api/buildingsApi'
-import { getAmenities } from '../api/amenitiesApi'
-import { getCourses } from '../api/coursesApi'
-import { getBookings } from '../api/bookingsApi'
-import { useAsyncData } from '../hooks/useAsyncData'
+import './AdminOverviewPage.css'
 
 const sections = [
-    { title: 'Rom', path: '/rooms', description: 'Administrer rom og kapasitet.' },
-    { title: 'Bygg', path: '/buildings', description: 'Administrer bygninger og adresser.' },
-    { title: 'Fasiliteter', path: '/amenities', description: 'Administrer tilgjengelige fasiliteter.' },
-    { title: 'Emner', path: '/courses', description: 'Administrer emner som kan velges ved booking.' },
-    { title: 'Bookinger', path: '/bookings', description: 'Se og administrer alle bookinger.' },
+    {
+        title: 'Rooms',
+        path: '/rooms',
+        description: 'Edit rooms, capacity, and assigned amenities.',
+        icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 21V9h6v12M8 6h.01M16 6h.01" /></svg>,
+    },
+    {
+        title: 'Buildings',
+        path: '/buildings',
+        description: 'Keep locations and addresses up to date.',
+        icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V5l8-2v18M13 21V9l6-2v14M8 8h2M8 12h2M8 16h2M16 12h1M16 16h1" /></svg>,
+    },
+    {
+        title: 'Courses',
+        path: '/courses',
+        description: 'Manage course names and descriptions.',
+        icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 6c-2.3-1.6-5-1.8-9-1v14c4-.8 6.7-.6 9 1 2.3-1.6 5-1.8 9-1V5c-4-.8-6.7-.6-9 1ZM12 6v14" /></svg>,
+    },
+    {
+        title: 'Bookings',
+        path: '/bookings',
+        description: 'Find and edit study sessions across all rooms.',
+        icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></svg>,
+    },
 ]
 
-/** Uses existing admin-accessible API endpoints instead of duplicating data logic. */
-async function loadCounts() {
-    const results = await Promise.all([getRooms(), getBuildings(), getAmenities(), getCourses(), getBookings()])
-    return results.map(items => items.length)
-}
-
-/** Central entry point for administrators. */
+/** Admin entry page with the same resource links as Subapp1. */
 export default function AdminOverviewPage() {
-    const { data, loading, error, refresh } = useAsyncData(loadCounts, 'Kunne ikke hente administrasjonsoversikten.')
     return (
-        <main className="container py-5">
-            <header className="mb-4">
-                <span className="section-eyebrow">Admin</span>
-                <h1 className="h2 fw-bold mt-1">Administrasjon</h1>
-                <p className="text-secondary">Administrer ressurser og bookinger på ett sted.</p>
-            </header>
-            {error && <div className="error-message mb-4" role="alert">{error} <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Prøv igjen</button></div>}
-            <div className="row g-3">
-                {sections.map((section, index) => (
-                    <div className="col-12 col-md-6 col-lg-4" key={section.path}>
-                        <article className="card card-body h-100 p-4">
-                            <h2 className="h5">{section.title}</h2>
-                            <p className="h3 fw-bold" aria-live="polite">{loading ? '…' : data?.[index] ?? '–'}</p>
-                            <p className="text-secondary">{section.description}</p>
-                            <Link to={section.path} className="btn btn-outline-dark mt-auto">Administrer {section.title.toLowerCase()}</Link>
-                        </article>
-                    </div>
-                ))}
-            </div>
+        <main className="container py-4 py-lg-5">
+            <section className="admin-overview mt-5" aria-labelledby="admin-manage-heading">
+                <div className="mb-3">
+                    <h1 id="admin-manage-heading" className="h4 fw-bold mb-1">Manage</h1>
+                    <p className="text-secondary mb-0">Choose what you want to update.</p>
+                </div>
+                <div className="row g-3">
+                    {sections.map(section => (
+                        <div className="col-12 col-md-6" key={section.path}>
+                            <Link className="admin-overview-link" to={section.path}>
+                                <span className="admin-overview-link-top">
+                                    <span className="admin-overview-icon">{section.icon}</span>
+                                    <span className="admin-overview-arrow" aria-hidden="true">↗</span>
+                                </span>
+                                <strong>{section.title}</strong>
+                                <span className="admin-overview-link-description">{section.description}</span>
+                            </Link>
+                        </div>
+                    ))}
+                </div>
+            </section>
         </main>
     )
 }

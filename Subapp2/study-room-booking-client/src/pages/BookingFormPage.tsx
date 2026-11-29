@@ -60,6 +60,7 @@ function initialForm(booking: Booking | null, params: URLSearchParams): BookingF
     return {
         courseCodes: booking.courses.map(course => course.courseCode),
         topic: booking.topic,
+        isPublic: booking.isPublic,
         roomId: booking.roomId,
         date: booking.startTime.slice(0, 10),
         start: booking.startTime.slice(11, 16),
@@ -100,6 +101,7 @@ function BookingEditor({ booking, params }: BookingEditorProps) {
         const request: BookingRequest = {
             courseCodes: form.courseCodes,
             topic: form.topic.trim(),
+            isPublic: form.isPublic,
             roomId: selectedRoomId,
             startTime: `${form.date}T${form.start}`,
             endTime: `${form.date}T${form.end}`,

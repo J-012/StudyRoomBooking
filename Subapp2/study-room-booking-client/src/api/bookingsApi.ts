@@ -17,7 +17,7 @@ export async function getBooking(id: number): Promise<Booking> {
 
 /** Retrieves upcoming sessions available for participation. */
 export async function getOpenSessions(): Promise<Booking[]> {
-    const response = await apiRequest(`${url}/open`, 'Kunne ikke hente økter.')
+    const response = await apiRequest(`${url}/open`, 'Kunne ikke hente sessions.', {}, false, true)
     return response.json()
 }
 

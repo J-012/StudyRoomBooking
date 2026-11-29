@@ -32,6 +32,17 @@ public class BookingService : IBookingService
             result.AddError(nameof(booking.RoomId), "You must select a valid room.");
         }
 
+        var quarterHourTicks = TimeSpan.FromMinutes(15).Ticks;
+        if (booking.StartTime.TimeOfDay.Ticks % quarterHourTicks != 0)
+        {
+            result.AddError("StartClock", "Choose a start time in 15-minute increments.");
+        }
+
+        if (booking.EndTime.TimeOfDay.Ticks % quarterHourTicks != 0)
+        {
+            result.AddError("EndClock", "Choose an end time in 15-minute increments.");
+        }
+
         if (booking.EndTime <= booking.StartTime)
         {
             result.AddError("EndClock", "The end time must be after the start time.");

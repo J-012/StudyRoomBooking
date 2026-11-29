@@ -16,7 +16,10 @@ export async function login(request: LoginRequest): Promise<AuthResponse> {
 export async function register(request: RegisterRequest): Promise<AuthResponse> {
     const response = await apiRequest(`${authUrl}/register`, 'Kunne ikke registrere bruker.', {
         method: 'POST',
-        body: JSON.stringify(request),
+        body: JSON.stringify({
+            ...request,
+            studentNumber: '',
+        }),
     }, true)
     return response.json()
 }

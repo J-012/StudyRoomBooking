@@ -4,15 +4,18 @@ namespace StudyRoomBooking.Api.DTOs;
 
 public class RegisterDto
 {
+    [StringLength(50, MinimumLength = 3)]
+    public string? UserId { get; set; }
+
     [Required]
-    [StringLength(100)]
+    [StringLength(50, MinimumLength = 3)]
     public string FullName { get; set; } = string.Empty;
 
-    [Required]
     [StringLength(20)]
-    public string StudentNumber { get; set; } = string.Empty;
+    public string? StudentNumber { get; set; }
 
     [Required]
+    [StringLength(50)]
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
 
@@ -23,9 +26,11 @@ public class RegisterDto
 
 public class LoginDto
 {
-    [Required]
+    [StringLength(50)]
+    public string? UserId { get; set; }
+
     [EmailAddress]
-    public string Email { get; set; } = string.Empty;
+    public string? Email { get; set; }
 
     [Required]
     public string Password { get; set; } = string.Empty;
@@ -36,6 +41,7 @@ public class AuthResponseDto
 {
     public string Token { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
+    public string UserId { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
     public string Role { get; set; } = string.Empty;
 }

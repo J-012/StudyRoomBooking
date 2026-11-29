@@ -29,6 +29,10 @@ public class BookingsController : ControllerBase
         ?? User.FindFirstValue(ClaimTypes.NameIdentifier)
         ?? throw new UnauthorizedAccessException("The token does not contain a user id.");
 
+    private string? CurrentUserIdOrNull =>
+        User.FindFirstValue(JwtRegisteredClaimNames.Sub)
+        ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+
     private bool IsAdmin => User.IsInRole(Roles.Admin);
 
     // GET bookings
@@ -37,10 +41,11 @@ public class BookingsController : ControllerBase
         Ok(await _bookingService.GetAllAsync(CurrentUserId, IsAdmin));
 
     // GET bookings/open
-    // All upcoming sessions, so logged-in students can find one to join.
+    // Public upcoming sessions can be browsed before signing in.
     [HttpGet("open")]
+    [AllowAnonymous]
     public async Task<ActionResult<List<BookingDto>>> GetOpen() =>
-        Ok(await _bookingService.GetOpenAsync(CurrentUserId, IsAdmin));
+        Ok(await _bookingService.GetOpenAsync(CurrentUserIdOrNull, IsAdmin));
 
     [HttpGet("{id}")]
     public async Task<ActionResult<BookingDto>> GetById(int id)

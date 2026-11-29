@@ -10,7 +10,7 @@ public interface IBookingService
     Task<List<BookingDto>> GetAllAsync(string currentUserId, bool isAdmin);
 
     // Every session that has not ended yet, so students can find one to join.
-    Task<List<BookingDto>> GetOpenAsync(string currentUserId, bool isAdmin);
+    Task<List<BookingDto>> GetOpenAsync(string? currentUserId, bool isAdmin);
 
     Task<BookingDto?> GetByIdAsync(int id, string currentUserId, bool isAdmin);
 

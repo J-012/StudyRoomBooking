@@ -59,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         <AuthContext.Provider value={{
             token: auth?.token ?? null,
             email: auth?.email ?? null,
+            userId: auth?.userId ?? auth?.email ?? null,
             fullName: auth?.fullName ?? null,
             role: auth?.role ?? null,
             isAuthenticated: auth !== null,

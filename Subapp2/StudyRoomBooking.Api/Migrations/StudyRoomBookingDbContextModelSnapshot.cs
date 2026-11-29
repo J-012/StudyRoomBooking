@@ -429,6 +429,11 @@ namespace StudyRoomBooking.Api.Migrations
                     b.Property<DateTime>("EndTime")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsPublic")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("OrganizerUserId")
                         .HasColumnType("TEXT");
 

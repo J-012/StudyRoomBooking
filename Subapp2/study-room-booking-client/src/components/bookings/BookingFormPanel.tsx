@@ -4,6 +4,7 @@ import type { Room } from '../../types/Room'
 import type { Course } from '../../types/Course'
 import { formatLocalDate } from '../../utils/dateFormatting'
 import CoursePicker from './CoursePicker'
+import TimeSelect from '../TimeSelect'
 import { hasValidCourseSelection } from '../../utils/bookingCourses'
 
 interface BookingFormPanelProps {
@@ -77,32 +78,24 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                                 <label className="form-label" htmlFor="start">
                                     Fra
                                 </label>
-                                <input
+                                <TimeSelect
                                     id="start"
-                                    type="time"
-                                    className="form-control"
-                                    required
-                                    step={900}
                                     value={form.start}
-                                    onChange={(e) =>
-                                        updateField('start', e.target.value)
-                                    }
+                                    required
+                                    placeholder="Velg tid"
+                                    onChange={value => updateField('start', value)}
                                 />
                             </div>
                             <div className="col-6">
                                 <label className="form-label" htmlFor="end">
                                     Til
                                 </label>
-                                <input
+                                <TimeSelect
                                     id="end"
-                                    type="time"
-                                    className="form-control"
-                                    required
-                                    step={900}
                                     value={form.end}
-                                    onChange={(e) =>
-                                        updateField('end', e.target.value)
-                                    }
+                                    required
+                                    placeholder="Velg tid"
+                                    onChange={value => updateField('end', value)}
                                 />
                             </div>
                         </div>
@@ -205,6 +198,15 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timesV
                                     updateField('topic', e.target.value)
                                 }
                             />
+                        </div>
+
+                        <div className="form-check">
+                            <input id="is-public" type="checkbox" className="form-check-input"
+                                checked={form.isPublic}
+                                onChange={event => updateField('isPublic', event.target.checked)} />
+                            <label className="form-check-label" htmlFor="is-public">
+                                Allow others to join this session
+                            </label>
                         </div>
 
                         {(formError || availabilityError) && (

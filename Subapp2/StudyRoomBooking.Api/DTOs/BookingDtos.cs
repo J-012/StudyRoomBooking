@@ -13,6 +13,7 @@ public class BookingDto
     public List<BookingCourseDto> Courses { get; set; } = new();
     public string Subject { get; set; } = string.Empty;
     public string Topic { get; set; } = string.Empty;
+    public bool IsPublic { get; set; }
 
     public int RoomId { get; set; }
     public string RoomNumber { get; set; } = string.Empty;
@@ -50,6 +51,8 @@ public class BookingRequestDto
     [Required]
     [StringLength(200)]
     public string Topic { get; set; } = string.Empty;
+
+    public bool IsPublic { get; set; } = true;
 
     [Range(1, int.MaxValue)]
     public int RoomId { get; set; }

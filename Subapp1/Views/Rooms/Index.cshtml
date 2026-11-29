@@ -7,6 +7,9 @@
     var dateValue = Model.Date.ToString("yyyy-MM-dd");
     var startValue = Model.StartTime.ToString(@"hh\:mm");
     var endValue = Model.EndTime.ToString(@"hh\:mm");
+    var quarterHourTimes = Enumerable.Range(0, 96)
+        .Select(index => TimeSpan.FromMinutes(index * 15))
+        .ToList();
     var visibleBuildings = Model.Buildings.Take(5).ToList();
     var additionalBuildings = Model.Buildings.Skip(5).ToList();
     var selectedStart = Model.Date.Date + Model.StartTime;
@@ -84,12 +87,23 @@
                     <div class="row g-2">
                         <div class="col-6">
                             <label asp-for="StartTime" class="form-label">Start</label>
-                            <input asp-for="StartTime" type="time" value="@startValue" step="900"
-                                   class="form-control" />
+                            <select id="StartTime" name="StartTime" class="form-select">
+                                @foreach (var time in quarterHourTimes)
+                                {
+                                    var timeValue = time.ToString(@"hh\:mm");
+                                    <option value="@timeValue" selected="@(time == Model.StartTime)">@timeValue</option>
+                                }
+                            </select>
                         </div>
                         <div class="col-6">
                             <label asp-for="EndTime" class="form-label">End</label>
-                            <input asp-for="EndTime" type="time" value="@endValue" step="900" class="form-control" />
+                            <select id="EndTime" name="EndTime" class="form-select">
+                                @foreach (var time in quarterHourTimes)
+                                {
+                                    var timeValue = time.ToString(@"hh\:mm");
+                                    <option value="@timeValue" selected="@(time == Model.EndTime)">@timeValue</option>
+                                }
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -288,34 +302,14 @@
         const roomFilters = document.getElementById('roomFilters');
         const dateFilter = document.getElementById('roomDateFilter');
         const capacityFilter = document.getElementById('minCapacityFilter');
-        const timeFilters = roomFilters.querySelectorAll('input[type="time"]');
         let dateUpdateTimer;
         let capacityUpdateTimer;
-        let timeUpdateTimer;
 
         roomFilters.addEventListener('change', event => {
             if (event.target !== dateFilter &&
-                event.target !== capacityFilter &&
-                event.target.type !== 'time') {
+                event.target !== capacityFilter) {
                 roomFilters.requestSubmit();
             }
-        });
-
-        timeFilters.forEach(filter => {
-            filter.addEventListener('click', () => {
-                if (typeof filter.showPicker === 'function') {
-                    filter.showPicker();
-                }
-            });
-            filter.addEventListener('keydown', event => {
-                if (/^\d$/.test(event.key)) {
-                    event.preventDefault();
-                }
-            });
-            filter.addEventListener('input', () => {
-                clearTimeout(timeUpdateTimer);
-                timeUpdateTimer = setTimeout(() => roomFilters.requestSubmit(), 300);
-            });
         });
 
         const scheduleDateUpdate = () => {

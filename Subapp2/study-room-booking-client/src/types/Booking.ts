@@ -6,6 +6,7 @@ export interface Booking {
     courses: Pick<Course, 'courseCode' | 'name'>[]
     subject: string
     topic: string
+    isPublic: boolean
 
     // Room details for display; only the ID is sent when saving.
     roomId: number
@@ -27,6 +28,7 @@ export interface Booking {
 export interface BookingRequest {
     courseCodes: string[]
     topic: string
+    isPublic: boolean
     roomId: number
     startTime: string
     endTime: string

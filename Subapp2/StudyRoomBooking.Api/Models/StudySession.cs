@@ -19,6 +19,8 @@ public class StudySession
     [StringLength(200)]
     public string Topic { get; set; } = string.Empty;
 
+    public bool IsPublic { get; set; } = true;
+
     [Required]
     public DateTime StartTime { get; set; }
 

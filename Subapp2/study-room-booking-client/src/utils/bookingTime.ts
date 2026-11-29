@@ -27,7 +27,7 @@ export function getDefaultBookingWindow() {
 
 /** Checks that all time fields are present and the end follows the start. */
 export function hasOrderedBookingTimes(date: string, start: string, end: string): boolean {
-    const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/
+    const timePattern = /^(?:[01]\d|2[0-3]):(?:00|15|30|45)$/
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !timePattern.test(start) || !timePattern.test(end)) return false
 
     // Reject normalized dates such as February 30 rather than silently accepting them.
@@ -37,7 +37,9 @@ export function hasOrderedBookingTimes(date: string, start: string, end: string)
 
 /** Mirrors basic server time rules for immediate form feedback. The server remains authoritative. */
 export function validateBookingTimes(date: string, start: string, end: string): string {
-    if (!hasOrderedBookingTimes(date, start, end)) return 'Velg en gyldig dato og sluttid etter starttid.'
+    if (!hasOrderedBookingTimes(date, start, end)) {
+        return 'Velg en gyldig dato og tider i 15-minutters intervaller med sluttid etter starttid.'
+    }
 
     const startDate = new Date(`${date}T${start}`)
     const endDate = new Date(`${date}T${end}`)

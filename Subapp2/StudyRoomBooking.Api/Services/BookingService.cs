@@ -35,11 +35,14 @@ public class BookingService : IBookingService
         return sessions.Select(session => ToDto(session, currentUserId, isAdmin)).ToList();
     }
 
-    public async Task<List<BookingDto>> GetOpenAsync(string currentUserId, bool isAdmin)
+    public async Task<List<BookingDto>> GetOpenAsync(string? currentUserId, bool isAdmin)
     {
         List<StudySession> sessions = await _bookingRepository.GetUpcomingAsync();
 
-        return sessions.Select(session => ToDto(session, currentUserId, isAdmin)).ToList();
+        return sessions
+            .Where(session => session.IsPublic)
+            .Select(session => ToDto(session, currentUserId, isAdmin))
+            .ToList();
     }
 
     public async Task<BookingDto?> GetByIdAsync(int id, string currentUserId, bool isAdmin)
@@ -74,6 +77,7 @@ public class BookingService : IBookingService
             Courses = courses,
             Subject = courses[0].Name, // Retain the legacy required field; the links are authoritative.
             Topic = bookingDto.Topic,
+            IsPublic = bookingDto.IsPublic,
             RoomId = bookingDto.RoomId,
             StartTime = bookingDto.StartTime,
             EndTime = bookingDto.EndTime,
@@ -113,6 +117,7 @@ public class BookingService : IBookingService
         session.Courses = courses;
         session.Subject = courses[0].Name;
         session.Topic = bookingDto.Topic;
+        session.IsPublic = bookingDto.IsPublic;
         session.RoomId = bookingDto.RoomId;
         session.StartTime = bookingDto.StartTime;
         session.EndTime = bookingDto.EndTime;
@@ -226,6 +231,17 @@ public class BookingService : IBookingService
             throw new ArgumentException("You must select a valid room.");
         }
 
+        TimeSpan quarterHour = TimeSpan.FromMinutes(15);
+        if (bookingDto.StartTime.TimeOfDay.Ticks % quarterHour.Ticks != 0)
+        {
+            throw new ArgumentException("Choose a start time in 15-minute increments.");
+        }
+
+        if (bookingDto.EndTime.TimeOfDay.Ticks % quarterHour.Ticks != 0)
+        {
+            throw new ArgumentException("Choose an end time in 15-minute increments.");
+        }
+
         if (bookingDto.EndTime <= bookingDto.StartTime)
         {
             throw new ArgumentException("The end time must be after the start time.");
@@ -293,20 +309,20 @@ public class BookingService : IBookingService
     }
 
     // Organizer or admin may edit and delete.
-    private static bool CanManage(StudySession session, string currentUserId, bool isAdmin) =>
-        isAdmin || session.OrganizerUserId == currentUserId;
+    private static bool CanManage(StudySession session, string? currentUserId, bool isAdmin) =>
+        isAdmin || (currentUserId != null && session.OrganizerUserId == currentUserId);
 
-    private static bool IsParticipant(StudySession session, string currentUserId) =>
-        session.Participants.Any(participant => participant.UserId == currentUserId);
+    private static bool IsParticipant(StudySession session, string? currentUserId) =>
+        currentUserId != null && session.Participants.Any(participant => participant.UserId == currentUserId);
 
-    private static bool CanSee(StudySession session, string currentUserId, bool isAdmin) =>
+    private static bool CanSee(StudySession session, string? currentUserId, bool isAdmin) =>
         CanManage(session, currentUserId, isAdmin) || IsParticipant(session, currentUserId);
 
     // The organizer plus everyone who has joined.
     private static int CountAttendees(StudySession session) =>
         session.Participants.Count + (session.OrganizerUserId == null ? 0 : 1);
 
-    private static BookingDto ToDto(StudySession session, string currentUserId, bool isAdmin) => new()
+    private static BookingDto ToDto(StudySession session, string? currentUserId, bool isAdmin) => new()
     {
         Id = session.Id,
         Courses = session.Courses.OrderBy(course => course.CourseCode)
@@ -315,6 +331,7 @@ public class BookingService : IBookingService
             ? session.Subject
             : string.Join(", ", session.Courses.OrderBy(course => course.CourseCode).Select(course => course.Name)),
         Topic = session.Topic,
+        IsPublic = session.IsPublic,
         RoomId = session.RoomId,
         RoomNumber = session.Room?.RoomNumber ?? string.Empty,
         Building = session.Room?.Building?.Name ?? string.Empty,

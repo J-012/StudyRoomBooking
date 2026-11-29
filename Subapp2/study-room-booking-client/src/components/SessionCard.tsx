@@ -1,17 +1,21 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { Booking } from '../types/Booking'
 import BookingCourseBadges from './BookingCourseBadges'
 import { formatDay, formatTime } from '../utils/dateFormatting'
+import { authPath } from '../utils/returnPath'
 
 interface SessionCardProps {
     session: Booking
+    isAuthenticated: boolean
     busy: boolean
     onJoin: () => void
     onLeave: () => void
 }
 
 /** Displays a study session and its participation controls. */
-export default function SessionCard({ session, busy, onJoin, onLeave }: SessionCardProps) {
+export default function SessionCard({ session, isAuthenticated, busy, onJoin, onLeave }: SessionCardProps) {
+    const location = useLocation()
+    const returnPath = location.pathname + location.search
     const isFull = session.attendeeCount >= session.capacity
 
     return (
@@ -68,6 +72,10 @@ export default function SessionCard({ session, busy, onJoin, onLeave }: SessionC
                         >
                             Fullt
                         </button>
+                    ) : !isAuthenticated ? (
+                        <Link to={authPath('/login', returnPath)} className="btn btn-primary btn-sm w-100">
+                            Log in to join
+                        </Link>
                     ) : (
                         <button
                             type="button"

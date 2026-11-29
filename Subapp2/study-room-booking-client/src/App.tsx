@@ -7,6 +7,7 @@ import BookingFormPage from './pages/BookingFormPage'
 import RoomsPage from './pages/RoomsPage'
 import BookingsPage from './pages/BookingsPage'
 import SessionsPage from './pages/SessionsPage'
+import JoinedRoomsPage from './pages/JoinedRoomsPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import AmenitiesPage from './pages/AmenitiesPage'
@@ -65,14 +66,9 @@ function App() {
                     }
                 />
 
-                <Route
-                    path="/sessions"
-                    element={
-                        <ProtectedRoute>
-                            <SessionsPage />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/sessions" element={<SessionsPage />} />
+                <Route path="/rooms-to-join" element={<SessionsPage />} />
+                <Route path="/joined-rooms" element={<ProtectedRoute><JoinedRoomsPage /></ProtectedRoute>} />
 
                 <Route path="/room-overview" element={<RoomOverviewPage />} />
 
