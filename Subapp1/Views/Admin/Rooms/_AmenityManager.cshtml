@@ -48,7 +48,7 @@
                         </div>
                         <div class="collapse mt-3" id="@editId">
                             <form asp-controller="Amenities" asp-action="Edit" asp-route-id="@amenity.Id" method="post" class="row g-2 align-items-end">
-                                @if (Model.ReturnRoomId is int returnId) { <input type="hidden" name="returnRoomId" value="@returnId" /> }
+                                @if (Model.ReturnRoomId is int editReturnId) { <input type="hidden" name="returnRoomId" value="@editReturnId" /> }
                                 <div class="col-12 col-md-4"><label for="amenity-name-@amenity.Id" class="form-label">Name</label><input id="amenity-name-@amenity.Id" name="Name" class="form-control" value="@amenity.Name" maxlength="50" required /></div>
                                 <div class="col-12 col-md-5"><label for="amenity-description-@amenity.Id" class="form-label">Description</label><input id="amenity-description-@amenity.Id" name="Description" class="form-control" value="@amenity.Description" maxlength="200" /></div>
                                 <div class="col-12 col-md-3"><button type="submit" class="btn btn-primary w-100">Save</button></div>

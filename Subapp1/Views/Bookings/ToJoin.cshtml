@@ -57,7 +57,7 @@
                                 @if (isOwner) { <span class="btn btn-outline-secondary w-100 disabled">Your session</span> }
                                 else if (joined) { <form asp-action="Leave" asp-route-id="@booking.BookingId" method="post"><input type="hidden" name="returnToJoin" value="true" /><button type="submit" class="btn btn-outline-danger w-100">Leave session</button></form> }
                                 else if (seats <= 0) { <button class="btn btn-outline-secondary w-100" disabled>Session full</button> }
-                                else if (User.Identity?.IsAuthenticated != true) { <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("ToJoin", "Bookings")" class="btn btn-primary w-100">Log in to join</a> }
+                                else if (User.Identity?.IsAuthenticated != true) { <a asp-controller="Home" asp-action="Index" class="btn btn-primary w-100">Log in to join</a> }
                                 else { <form asp-action="Join" asp-route-id="@booking.BookingId" method="post"><button class="btn btn-primary w-100">Join session</button></form> }
                             </div>
                         </div>

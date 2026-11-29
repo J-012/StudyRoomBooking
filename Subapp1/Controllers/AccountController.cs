@@ -17,20 +17,14 @@ namespace StudyRoomBooking.Mvc.Controllers
 
         // LOGIN
         [HttpGet]
-        public IActionResult Login(bool registered = false)
+        public IActionResult Login()
         {
-            // Redirect authenticated users to the home page.
             if (User.Identity != null && User.Identity.IsAuthenticated)
             {
-                return RedirectToAction("Index", "Home");
-            }
-            // Show a success message after registration.
-            if (registered)
-            {
-                ViewBag.Success = "Account created successfully. You can now log in.";
+                return RedirectToAction("Index", "Rooms");
             }
 
-            return View();
+            return RedirectToAction("Index", "Home");
         }
 
         [HttpPost]
@@ -42,8 +36,8 @@ namespace StudyRoomBooking.Mvc.Controllers
 
             if (user is null)
             {
-                ViewBag.Error = "Invalid username or password.";
-                return View();
+                TempData["LoginError"] = "Invalid username or password.";
+                return RedirectToAction("Index", "Home");
             }
 
             // Creates user claims
@@ -65,7 +59,7 @@ namespace StudyRoomBooking.Mvc.Controllers
                 new ClaimsPrincipal(identity)
             );
 
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Index", "Rooms");
         }
 
         // REGISTER
@@ -95,7 +89,8 @@ namespace StudyRoomBooking.Mvc.Controllers
                 return View();
             }
 
-            return RedirectToAction("Login", new { registered = true });
+            TempData["LoginSuccess"] = "Account created successfully. You can now log in.";
+            return RedirectToAction("Index", "Home");
         }
 
         // LOGOUT
@@ -106,7 +101,7 @@ namespace StudyRoomBooking.Mvc.Controllers
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 
-            return RedirectToAction("Login");
+            return RedirectToAction("Index", "Home");
         }
 
         // ACCESS DENIED

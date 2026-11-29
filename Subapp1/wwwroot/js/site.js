@@ -68,8 +68,10 @@ document.querySelectorAll('[data-load-more]').forEach(list => {
     const paginatesGroups = list.hasAttribute('data-load-more-groups');
     const items = paginatesGroups ? groups : Array.from(list.querySelectorAll('[data-load-more-item]'));
     const pageSize = Number.parseInt(list.dataset.loadMoreSize, 10);
-    const controls = list.parentElement.querySelector('[data-load-more-controls]');
+    const controls = Array.from(list.parentElement.children)
+        .find(child => child.matches('[data-load-more-controls]'));
     const button = controls?.querySelector('[data-load-more-button]');
+    const showLessButton = controls?.querySelector('[data-load-less-button]');
     const count = controls?.querySelector('[data-load-more-count]');
     const label = list.dataset.loadMoreLabel || 'items';
     let visibleCount = pageSize;
@@ -87,11 +89,21 @@ document.querySelectorAll('[data-load-more]').forEach(list => {
             });
         }
         if (count) count.textContent = `Showing ${Math.min(visibleCount, items.length)} of ${items.length} ${label}`;
-        if (controls) controls.hidden = visibleCount >= items.length;
+        if (controls && showLessButton) {
+            button.hidden = visibleCount >= items.length;
+            showLessButton.hidden = visibleCount <= pageSize;
+            controls.hidden = button.hidden && showLessButton.hidden;
+        } else if (controls) {
+            controls.hidden = visibleCount >= items.length;
+        }
     };
 
     button.addEventListener('click', () => {
         visibleCount = Math.min(visibleCount + pageSize, items.length);
+        render();
+    });
+    showLessButton?.addEventListener('click', () => {
+        visibleCount = pageSize;
         render();
     });
 

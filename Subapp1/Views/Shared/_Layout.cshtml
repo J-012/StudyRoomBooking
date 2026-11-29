@@ -29,56 +29,55 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="mainNav">
-                    <div class="navbar-nav site-main-links ms-lg-4">
-                        <a class="nav-link @(controller == "Rooms" && action == "Index" ? "active" : "")"
-                           asp-controller="Rooms" asp-action="Index"
-                           aria-current="@(controller == "Rooms" && action == "Index" ? "page" : null)">Find a room</a>
-                        <a class="nav-link @(controller == "Bookings" && action == "ToJoin" ? "active" : "")"
-                           asp-controller="Bookings" asp-action="ToJoin"
-                           aria-current="@(controller == "Bookings" && action == "ToJoin" ? "page" : null)">Rooms to
-                            join</a>
+                                    <div class="site-header-actions d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-3 mt-lg-0 ms-lg-auto">
+                                        <div class="navbar-nav site-main-links">
+                                            <a class="nav-link @(controller == "Rooms" && action == "Index" ? "active" : "")"
+                                               asp-controller="Rooms" asp-action="Index"
+                                               aria-current="@(controller == "Rooms" && action == "Index" ? "page" : null)">Find a room</a>
+                                            <a class="nav-link @(controller == "Bookings" && action == "ToJoin" ? "active" : "")"
+                                               asp-controller="Bookings" asp-action="ToJoin"
+                                               aria-current="@(controller == "Bookings" && action == "ToJoin" ? "page" : null)">Rooms to join</a>
                         </div>
 
-                        <div
-                            class="site-header-actions d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-3 mt-lg-0 ms-lg-auto">
-                            @if (signedIn)
-                            {
-                                <a class="nav-link @(controller == "Bookings" && action == "Index" ? "active" : "")"
-                                   asp-controller="Bookings" asp-action="Index"
-                                   aria-current="@(controller == "Bookings" && action == "Index" ? "page" : null)">My
-                                    bookings</a>
-                                    <a class="nav-link @(controller == "Bookings" && action == "JoinedRooms" ? "active" : "")"
-                                       asp-controller="Bookings" asp-action="JoinedRooms"
-                                       aria-current="@(controller == "Bookings" && action == "JoinedRooms" ? "page" : null)">Joined
-                                        rooms</a>
-                                        <div class="dropdown">
-                                            <button class="btn btn-outline-secondary dropdown-toggle w-100" type="button"
-                                                    data-bs-toggle="dropdown" aria-expanded="false">@User.Identity?.Name</button>
-                                            <ul class="dropdown-menu dropdown-menu-lg-end">
-                                                <li><span class="dropdown-item-text small text-secondary">Signed in as
-                                                    @User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value</span>
-                                                </li>
-                                                @if (User.IsInRole("Admin"))
-                                                {
-                                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Admin
-                                                        overview</a></li>
-                                                    }
+                                        @if (signedIn)
+                                        {
+                                            <div class="dropdown">
+                                                <button class="btn btn-outline-secondary dropdown-toggle w-100" type="button"
+                                                        data-bs-toggle="dropdown" aria-expanded="false">@User.Identity?.Name</button>
+                                                <ul class="dropdown-menu dropdown-menu-lg-end">
                                                     <li>
-                                                        <hr class="dropdown-divider" />
+                                                        <span class="dropdown-item-text small text-secondary">
+                                                            Signed in as @User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                                                        </span>
                                                     </li>
                                                     <li>
-                                                        <form asp-controller="Account" asp-action="Logout" method="post"><button
-                                                            type="submit" class="dropdown-item">Log out</button></form>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            }
-                        else
-                                            {
-                                                <a class="btn btn-outline-secondary" asp-controller="Account" asp-action="Login">Log in</a>
-                                                <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Create account</a>
-                                            }
-                                        </div>
+                                                        <a class="dropdown-item @(controller == "Bookings" && action == "Index" ? "active" : "")"
+                                                           asp-controller="Bookings" asp-action="Index"
+                                                           aria-current="@(controller == "Bookings" && action == "Index" ? "page" : null)">My bookings</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="dropdown-item @(controller == "Bookings" && action == "JoinedRooms" ? "active" : "")"
+                                                           asp-controller="Bookings" asp-action="JoinedRooms"
+                                                           aria-current="@(controller == "Bookings" && action == "JoinedRooms" ? "page" : null)">Joined rooms</a>
+                                                    </li>
+                                                    @if (User.IsInRole("Admin"))
+                                                    {
+                                                        <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Admin overview</a></li>
+                                                    }
+                                                    <li><hr class="dropdown-divider" /></li>
+                                                    <li>
+                                                        <form asp-controller="Account" asp-action="Logout" method="post">
+                                                            <button type="submit" class="dropdown-item">Log out</button>
+                                                        </form>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Log in</a>
+                                            <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Create account</a>
+                                        }
                                     </div>
                                 </div>
                             </nav>

@@ -52,9 +52,7 @@ public class RoomsController(
             var matchingRooms = await roomService.SearchAndFilterAsync(
                 filters.SearchTerm, filters.Building, filters.MinCapacity, filters.AmenityId);
             filters.TotalCount = matchingRooms.Count;
-            // Keep the first results page at nine rooms, even if the query asks for fewer.
-            filters.Show = Math.Max(9, filters.Show);
-            filters.Rooms = matchingRooms.Take(filters.Show).ToList();
+            filters.Rooms = matchingRooms;
         }
 
         return View("~/Views/Admin/Rooms/Index.cshtml", filters);

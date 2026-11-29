@@ -165,19 +165,21 @@
                     @foreach (var buildingGroup in buildingGroups)
                     {
                         var isInitiallyHidden = buildingIndex++ >= 3;
+                        var roomCount = buildingGroup.Count();
                         <section class="room-building-group @(isInitiallyHidden ? "d-none" : "")" data-load-more-group>
                             <div class="room-building-heading">
                                 <h3>@buildingGroup.Key</h3>
-                                <span>@buildingGroup.Count() @(buildingGroup.Count() == 1 ? "room" : "rooms")</span>
+                                <span>@roomCount @(roomCount == 1 ? "room" : "rooms")</span>
                             </div>
 
-                            <div class="rooms-grid">
+                            <div class="rooms-grid" data-load-more data-load-more-size="9"
+                                 data-load-more-label="rooms" data-load-more-collapsible>
                                 @foreach (var room in buildingGroup)
                                 {
                                     var isBooked = room.Bookings.Any();
                                     var canBookRoom = !isBooked && selectedIntervalError is null;
 
-                                    <article class="room-card">
+                                    <article class="room-card" data-load-more-item>
                                         <div class="room-card-top">
                                             <div>
                                                 <span class="room-card-type">Study room</span>
@@ -238,6 +240,20 @@
                                     </article>
                                 }
                             </div>
+                            @if (roomCount > 9)
+                            {
+                                <div class="rooms-load-more" data-load-more-controls hidden>
+                                    <p data-load-more-count aria-live="polite">Showing 9 of @roomCount rooms</p>
+                                    <div class="rooms-load-more-actions">
+                                        <button type="button" class="btn rooms-load-button" data-load-more-button>
+                                            Load more rooms
+                                        </button>
+                                        <button type="button" class="btn rooms-load-button" data-load-less-button hidden>
+                                            Show less
+                                        </button>
+                                    </div>
+                                </div>
+                            }
                         </section>
                     }
                 </div>
@@ -249,7 +265,7 @@
                             Showing @Math.Min(3, buildingGroups.Count) of @buildingGroups.Count building sections
                         </p>
                         <button type="button" class="btn rooms-load-button" data-load-more-button>
-                            Load more
+                            Load more buildings
                         </button>
                     </div>
                 }

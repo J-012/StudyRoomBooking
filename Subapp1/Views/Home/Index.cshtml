@@ -1,6 +1,5 @@
 ﻿@{
     ViewData["Title"] = "Home";
-    var signedIn = User.Identity?.IsAuthenticated == true;
 }
 
 <div class="home-page">
@@ -11,66 +10,65 @@
                     <div class="home-intro">
                         <h1 class="home-title">Make space for better study days.</h1>
                         <p class="home-lead">
-                            Find a room that fits your plans, bring classmates together, and keep every study session easy to find.
+                            Find a room that fits your plans, bring classmates together, and keep every study session
+                            easy to find.
                         </p>
                         <div class="home-actions d-flex flex-wrap gap-3">
                             <a class="btn btn-primary btn-lg" asp-controller="Rooms" asp-action="Index">Find a room</a>
-                            <a class="btn btn-rooms-to-join btn-lg" asp-controller="Bookings" asp-action="ToJoin">Rooms to join</a>
+                            <a class="btn btn-rooms-to-join btn-lg" asp-controller="Bookings" asp-action="ToJoin">Rooms
+                                to join</a>
+                            </div>
                         </div>
+
+                        <section class="home-steps" aria-labelledby="home-steps-heading">
+                            <h2 id="home-steps-heading" class="visually-hidden">How it works</h2>
+                            <div class="home-step">
+                                <span class="home-step-number" aria-hidden="true">01</span>
+                                <div>
+                                    <h3>Find the right room</h3>
+                                    <p>Filter by building, capacity, date, time, and amenities.</p>
+                                </div>
+                            </div>
+                            <div class="home-step">
+                                <span class="home-step-number" aria-hidden="true">02</span>
+                                <div>
+                                    <h3>Meet your classmates</h3>
+                                    <p>Join an existing study session or invite others to yours.</p>
+                                </div>
+                            </div>
+                            <div class="home-step">
+                                <span class="home-step-number" aria-hidden="true">03</span>
+                                <div>
+                                    <h3>Stay on track</h3>
+                                    <p>Keep upcoming reservations and joined rooms in one place.</p>
+                                </div>
+                            </div>
+                        </section>
                     </div>
-
-                    <section class="home-steps" aria-labelledby="home-steps-heading">
-                        <h2 id="home-steps-heading" class="visually-hidden">How it works</h2>
-                        <div class="home-step">
-                            <span class="home-step-number" aria-hidden="true">01</span>
-                            <div>
-                                <h3>Find the right room</h3>
-                                <p>Filter by building, capacity, date, time, and amenities.</p>
-                            </div>
-                        </div>
-                        <div class="home-step">
-                            <span class="home-step-number" aria-hidden="true">02</span>
-                            <div>
-                                <h3>Meet your classmates</h3>
-                                <p>Join an existing study session or invite others to yours.</p>
-                            </div>
-                        </div>
-                        <div class="home-step">
-                            <span class="home-step-number" aria-hidden="true">03</span>
-                            <div>
-                                <h3>Stay on track</h3>
-                                <p>Keep upcoming reservations and joined rooms in one place.</p>
-                            </div>
-                        </div>
-                    </section>
                 </div>
-            </div>
 
-            <div class="col-lg-6">
-                <div class="home-panel">
-                    <p class="home-panel-eyebrow">Your study space</p>
-                    @if (signedIn)
-                    {
+                <div class="col-lg-6">
+                    <div class="home-panel">
+                        <p class="home-panel-eyebrow">Your study space</p>
                         <h2>Welcome back.</h2>
-                        <p class="home-panel-lead">Good to see you, @User.Identity?.Name. Pick up where you left off.</p>
-                        <div class="d-grid gap-3 mt-4">
-                            <a class="btn btn-primary btn-lg" asp-controller="Bookings" asp-action="Index">My bookings</a>
-                            <a class="btn btn-outline-secondary btn-lg" asp-controller="Bookings" asp-action="JoinedRooms">Joined rooms</a>
-                        </div>
-                        <p class="home-panel-note mb-0">Your reservations and joined sessions are ready when you are.</p>
-                    }
-                    else
-                    {
-                        <h2>Welcome in.</h2>
                         <p class="home-panel-lead">Sign in to book rooms and join your classmates.</p>
                         <form asp-controller="Account" asp-action="Login" method="post" class="home-login-form">
+                            @Html.AntiForgeryToken()
+                            @if (ViewBag.Success != null)
+                            {
+                                <div class="alert alert-success" role="status">@ViewBag.Success</div>
+                            }
+                            @if (ViewBag.Error != null)
+                            {
+                                <div class="alert alert-danger" role="alert">@ViewBag.Error</div>
+                            }
                             <div class="mb-4">
-                                <label for="homeUserId" class="form-label">User ID</label>
-                                <input id="homeUserId" name="userId" class="form-control" autocomplete="username" required />
+                                <label for="userId" class="form-label">User ID</label>
+                                <input id="userId" name="userId" class="form-control" autocomplete="username" required />
                             </div>
                             <div class="mb-4">
-                                <label for="homePassword" class="form-label">Password</label>
-                                <input id="homePassword" name="password" type="password" class="form-control"
+                                <label for="password" class="form-label">Password</label>
+                                <input id="password" name="password" type="password" class="form-control"
                                        autocomplete="current-password" required />
                             </div>
                             <button type="submit" class="btn btn-primary btn-lg w-100">Log in</button>
@@ -78,9 +76,8 @@
                         <p class="home-panel-register mb-0">
                             New here? <a asp-controller="Account" asp-action="Register">Create an account</a>
                         </p>
-                    }
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
