@@ -29,127 +29,129 @@
     {
         selectedIntervalError = "Choose a future start time.";
     }
+
+    var formattedDate = Model.Date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+    var formattedStart = DateTime.Today.Add(Model.StartTime).ToString("h:mm tt");
+    var formattedEnd = DateTime.Today.Add(Model.EndTime).ToString("h:mm tt");
 }
 
-<div class="rooms-page-layout row g-4 mb-4 py-3">
-    <aside class="col-12 col-md-6 col-lg-3">
-        <form id="roomFilters" asp-controller="Rooms" asp-action="Index" method="get"
-              class="card room-filters border rounded-3">
-            <div class="card-body p-3 p-lg-4">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h2 class="h5 fw-bold mb-0">Filter rooms</h2>
-                    <a asp-controller="Rooms" asp-action="Index" class="small text-decoration-none">Clear all</a>
+<div class="rooms-page">
+
+    <div class="rooms-page-layout">
+        <aside class="rooms-sidebar">
+            <button type="button" class="btn rooms-mobile-filter d-lg-none" data-bs-toggle="collapse"
+                    data-bs-target="#roomFilters" aria-controls="roomFilters" aria-expanded="false">
+                Filter rooms
+            </button>
+
+            <form id="roomFilters" asp-controller="Rooms" asp-action="Index" method="get"
+                  class="room-filters collapse d-lg-block">
+                <div class="room-filters-header">
+                    <div>
+                        <span class="rooms-filter-eyebrow">Refine</span>
+                        <h2>Filters</h2>
+                    </div>
+                    <a asp-controller="Rooms" asp-action="Index" class="rooms-clear-link">Clear all</a>
                 </div>
 
-                <div class="mb-4">
-                    <label asp-for="SearchTerm" class="form-label fw-semibold">Search</label>
-                    <input asp-for="SearchTerm" class="form-control" placeholder="Room or building" />
+                <div class="room-filter-group">
+                    <label asp-for="SearchTerm" class="form-label">Search</label>
+                    <div class="rooms-search-wrap">
+                        <span aria-hidden="true">&#8981;</span>
+                        <input asp-for="SearchTerm" class="form-control" placeholder="Room or building" />
+                    </div>
                 </div>
-                <div class="mb-4">
-                    <label class="form-label fw-semibold">Availability</label>
+
+                <div class="room-filter-group">
+                    <label class="form-label">Availability</label>
                     <input asp-for="Status" type="hidden" id="statusFilter" />
-                    <div class="d-flex flex-wrap gap-2" role="group" aria-label="Availability filter">
-                        @foreach (var option in new[] { ("all", "All rooms"), ("available", "Available"), ("booked", "Booked") })
+                    <div class="rooms-filter-chips" role="group" aria-label="Availability filter">
+                        @foreach (var option in new[] { ("all", "All"), ("available", "Available"), ("booked", "Booked")
+                        })
                         {
-                            <button type="button"
-                                    class="btn btn-sm @(Model.Status == option.Item1 ? "btn-primary" : "btn-outline-secondary")"
+                            <button type="button" class="rooms-filter-chip @(Model.Status == option.Item1 ? "active" : "")"
                                     data-status-option="@option.Item1">@option.Item2</button>
                         }
                     </div>
-                <div class="mb-4">
-                    <label asp-for="Date" class="form-label fw-semibold">Date</label>
+                </div>
+
+                <div class="room-filter-group">
+                    <label asp-for="Date" class="form-label">Date</label>
                     <input asp-for="Date" type="date" value="@dateValue" class="form-control" id="roomDateFilter" />
                 </div>
-                <div class="row g-2 mb-4">
-                    <div class="col-6">
-                        <label asp-for="StartTime" class="form-label fw-semibold">Start</label>
-                        <input asp-for="StartTime" type="time" value="@startValue" step="3600" class="form-control" />
-                    </div>
-                    <div class="col-6">
-                        <label asp-for="EndTime" class="form-label fw-semibold">End</label>
-                        <input asp-for="EndTime" type="time" value="@endValue" step="3600" class="form-control" />
+
+                <div class="room-filter-group">
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label asp-for="StartTime" class="form-label">Start</label>
+                            <input asp-for="StartTime" type="time" value="@startValue" step="900"
+                                   class="form-control" />
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="EndTime" class="form-label">End</label>
+                            <input asp-for="EndTime" type="time" value="@endValue" step="900" class="form-control" />
+                        </div>
                     </div>
                 </div>
-                <div class="mb-4">
-                    <label class="form-label fw-semibold">Building</label>
+
+                <div class="room-filter-group">
+                    <label class="form-label">Building</label>
                     <input asp-for="Building" type="hidden" id="buildingFilter" />
-                    <div class="d-flex flex-wrap gap-2" role="group" aria-label="Building filter">
+                    <div class="rooms-building-chips" role="group" aria-label="Building filter">
                         <button type="button"
-                                class="btn btn-sm @(string.IsNullOrWhiteSpace(Model.Building) ? "btn-primary" : "btn-outline-secondary")"
+                                class="rooms-filter-chip @(string.IsNullOrWhiteSpace(Model.Building) ? "active" : "")"
                                 data-building-option="">All buildings</button>
                         @foreach (var building in visibleBuildings)
                         {
                             <button type="button"
-                                    class="btn btn-sm @(string.Equals(Model.Building, building, StringComparison.OrdinalIgnoreCase) ? "btn-primary" : "btn-outline-secondary")"
+                                    class="rooms-filter-chip @(string.Equals(Model.Building, building, StringComparison.OrdinalIgnoreCase) ? "active" : "")"
                                     data-building-option="@building">@building</button>
                         }
                         @if (additionalBuildings.Any())
                         {
-                            <div id="moreBuildings" class="d-none contents">
+                            <div id="moreBuildings" class="d-none">
                                 @foreach (var building in additionalBuildings)
                                 {
                                     <button type="button"
-                                            class="btn btn-sm @(string.Equals(Model.Building, building, StringComparison.OrdinalIgnoreCase) ? "btn-primary" : "btn-outline-secondary")"
+                                            class="rooms-filter-chip @(string.Equals(Model.Building, building, StringComparison.OrdinalIgnoreCase) ? "active" : "")"
                                             data-building-option="@building">@building</button>
                                 }
                             </div>
-                            <button type="button" id="showMoreBuildings"
-                                    class="btn btn-sm btn-link px-0 text-decoration-none">
+                            <button type="button" id="showMoreBuildings" class="rooms-load-link">
                                 Load more (@additionalBuildings.Count)
                             </button>
                         }
                     </div>
                 </div>
 
-                <div class="mb-4">
-                    <label asp-for="MinCapacity" class="form-label fw-semibold">Minimum capacity</label>
+                <div class="room-filter-group">
+                    <label asp-for="MinCapacity" class="form-label">Minimum capacity</label>
                     <input asp-for="MinCapacity" type="number" min="1" class="form-control"
                            placeholder="Number of seats" id="minCapacityFilter" />
                 </div>
 
-                <p class="small text-secondary mb-0">Results update when you change a filter.</p>
-                <div asp-validation-summary="All" class="text-danger small mt-3"></div>
-            </div>
-        </form>
-    </aside>
+                <p class="rooms-auto-update">Results update automatically</p>
+                <div asp-validation-summary="All" class="text-danger small"></div>
+            </form>
+        </aside>
 
-    <div class="col-12 col-lg-9">
-        <div class="pt-2 pb-4 mb-4">
-            <span class="text-uppercase text-secondary small fw-semibold">
-                Facilities
-            </span>
-
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2">
-                <div>
-                    <h1 class="h2 fw-bold mt-1 mb-2">Study Rooms</h1>
-                    <p class="text-secondary mb-0">
-                        Find an available room for your next study session.
-                    </p>
-                    <a asp-controller="Bookings" asp-action="ToJoin"
-                       class="btn btn-primary fw-semibold d-inline-block mt-3 px-3">
-                        Looking for a session to join?
-                    </a>
-                </div>
-
-                <span class="badge rounded-pill border px-3 py-2 text-dark"
-                      style="background-color: var(--srb-hero-bg);">
-                    @Model.Rooms.Count @(Model.Rooms.Count == 1 ? "room" : "rooms") found
-                </span>
-            </div>
-        </div>
+        <section class="rooms-results">
             @if (TempData["Success"] != null)
             {
-                <div class="alert alert-success" role="alert">
-                    @TempData["Success"]
-                </div>
+                <div class="alert alert-success" role="alert">@TempData["Success"]</div>
             }
-
             @if (TempData["Error"] != null)
             {
-                <div class="alert alert-danger" role="alert">
-                    @TempData["Error"]
-                </div>
+                <div class="alert alert-danger" role="alert">@TempData["Error"]</div>
             }
+
+            <div class="rooms-results-header">
+                <div>
+                    <span class="rooms-results-eyebrow">Available spaces</span>
+                    <h2>Rooms</h2>
+                </div>
+                <span class="rooms-result-count">@Model.Rooms.Count @(Model.Rooms.Count == 1 ? "room" : "rooms")</span>
+            </div>
 
             @if (Model.Rooms.Any())
             {
@@ -158,182 +160,188 @@
                     .OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase)
                     .ToList();
                 var buildingIndex = 0;
-                <div class="row g-3" data-load-more data-load-more-groups data-load-more-size="3" data-load-more-label="building sections">
+
+                <div data-load-more data-load-more-groups data-load-more-size="3" data-load-more-label="building sections">
                     @foreach (var buildingGroup in buildingGroups)
                     {
                         var isInitiallyHidden = buildingIndex++ >= 3;
-                        <section class="col-12 room-building-group @(isInitiallyHidden ? "d-none" : "")" data-load-more-group>
-                            <div class="room-building-heading d-flex align-items-baseline justify-content-between">
-                                <h2 class="h5 fw-bold mb-0">@buildingGroup.Key</h2>
-                                <span class="room-building-count">@buildingGroup.Count() @(buildingGroup.Count() == 1 ? "room" : "rooms")</span>
+                        <section class="room-building-group @(isInitiallyHidden ? "d-none" : "")" data-load-more-group>
+                            <div class="room-building-heading">
+                                <h3>@buildingGroup.Key</h3>
+                                <span>@buildingGroup.Count() @(buildingGroup.Count() == 1 ? "room" : "rooms")</span>
                             </div>
 
-                            <div class="row g-3">
+                            <div class="rooms-grid">
                                 @foreach (var room in buildingGroup)
                                 {
                                     var isBooked = room.Bookings.Any();
                                     var canBookRoom = !isBooked && selectedIntervalError is null;
 
-                                    <div class="col-12 col-md-6 col-xl-3">
-                                        <div class="card room-card h-100">
-                                            <div class="card-body p-3 p-md-4">
-                                                <div class="d-flex justify-content-between align-items-start mb-3">
-                                                    <div class="room-number">
-                                                        <span class="small text-secondary d-block mb-1">STUDY ROOM</span>
-                                                        <h3 class="h4 fw-bold mb-0">@room.RoomNumber</h3>
-                                                    </div>
-
-                                                    <span class="room-capacity">
-                                                        <span class="fw-semibold">@room.Capacity</span>
-                                                        <span class="small">@(room.Capacity == 1 ? "seat" : "seats")</span>
-                                                    </span>
-                                                </div>
-
-                                                <div class="border-top pt-3 mt-3">
-                                                    <p class="small text-secondary mb-1">Building</p>
-                                                    <p class="fw-semibold mb-3">@room.Building?.Name</p>
-                                                    @if (room.RoomAmenities.Count > 0)
-                                                    {
-                                                        <div class="d-flex flex-wrap gap-1 mb-3">
-                                                            @foreach (var link in room.RoomAmenities.OrderBy(ra => ra.Amenity?.Name))
-                                                            {
-                                                                <span class="badge text-bg-light border">@link.Amenity?.Name</span>
-                                                            }
-                                                        </div>
-                                                    }
-
-                                                    @if (isBooked)
-                                                    {
-                                                        <span class="badge bg-warning-subtle text-warning-emphasis">Booked</span>
-                                                    }
-                                                    else
-                                                    {
-                                                        <span class="badge bg-success-subtle text-success-emphasis">Available</span>
-                                                    }
-                                                </div>
+                                    <article class="room-card">
+                                        <div class="room-card-top">
+                                            <div>
+                                                <span class="room-card-type">Study room</span>
+                                                <h4>@room.RoomNumber</h4>
                                             </div>
+                                            @if (isBooked)
+                                            {
+                                                <span class="room-status booked"><span></span>Booked</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="room-status available"><span></span>Available</span>
+                                            }
+                                        </div>
 
-                                            <div class="card-footer px-3 px-md-4 pb-3 pb-md-4 pt-0">
-                                                @if (canBookRoom)
-                                                {
-                                                    <a asp-controller="Bookings" asp-action="Create" asp-route-roomId="@room.Id"
-                                                       asp-route-date="@dateValue" asp-route-startTime="@startValue" asp-route-endTime="@endValue"
-                                                       class="btn btn-room w-100 fw-semibold">
-                                                        Book room
-                                                    </a>
-                                                }
-                                                else
-                                                {
-                                                    <button type="button" class="btn btn-outline-secondary w-100 fw-semibold" disabled
-                                                            title="@(selectedIntervalError ?? "This room is unavailable for the selected time.")">
-                                                        @(selectedIntervalError ?? "Room unavailable at this time")
-                                                    </button>
-                                                }
+                                        <div class="room-card-details">
+                                            <div class="room-detail">
+                                                <span>Building</span>
+                                                <strong>@(room.Building?.Name ?? "Not specified")</strong>
+                                            </div>
+                                            <div class="room-detail room-detail-capacity">
+                                                <span>Capacity</span>
+                                                <strong>@room.Capacity @(room.Capacity == 1 ? "person" : "people")</strong>
                                             </div>
                                         </div>
-                                    </div>
+
+                                        @if (room.RoomAmenities.Count > 0)
+                                        {
+                                            <div class="room-amenities" aria-label="Room amenities">
+                                                @foreach (var link in room.RoomAmenities.OrderBy(ra => ra.Amenity?.Name).Take(3))
+                                                {
+                                                    <span>@link.Amenity?.Name</span>
+                                                }
+                                                @if (room.RoomAmenities.Count > 3)
+                                                {
+                                                    <span>+@(room.RoomAmenities.Count - 3) more</span>
+                                                }
+                                            </div>
+                                        }
+
+                                        <div class="room-card-action">
+                                            @if (canBookRoom)
+                                            {
+                                                <a asp-controller="Bookings" asp-action="Create" asp-route-roomId="@room.Id"
+                                                   asp-route-date="@dateValue" asp-route-startTime="@startValue"
+                                                   asp-route-endTime="@endValue" class="btn btn-room">
+                                                    Book this room
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn room-unavailable" disabled
+                                                        title="@(selectedIntervalError ?? "This room is unavailable for the selected time.")">
+                                                    @(selectedIntervalError is not null ? "Check time" : "Unavailable")
+                                                </button>
+                                            }
+                                        </div>
+                                    </article>
                                 }
                             </div>
                         </section>
                     }
                 </div>
+
                 @if (buildingGroups.Count > 3)
                 {
-                    <div class="text-center mt-4" data-load-more-controls>
-                        <p class="small text-secondary mb-2" data-load-more-count aria-live="polite">
+                    <div class="rooms-load-more" data-load-more-controls>
+                        <p data-load-more-count aria-live="polite">
                             Showing @Math.Min(3, buildingGroups.Count) of @buildingGroups.Count building sections
                         </p>
-                        <button type="button" class="btn btn-outline-secondary" data-load-more-button>
-                            Load more building sections
+                        <button type="button" class="btn rooms-load-button" data-load-more-button>
+                            Load more
                         </button>
                     </div>
                 }
             }
             else
             {
-                <div class="card border rounded-3 shadow-sm">
-                    <div class="card-body text-center py-5 px-4">
-
-                        <h2 class="h5 fw-bold mb-2">
-                            No rooms found
-                        </h2>
-
-                        <p class="text-secondary mb-4">
-                            No rooms match your selected filters.
-                        </p>
-
-                        <a asp-controller="Rooms" asp-action="Index" class="btn btn-room fw-semibold px-4">
-                            Clear filters
-                        </a>
-                    </div>
+                <div class="rooms-empty">
+                    <div class="rooms-empty-icon" aria-hidden="true">⌂</div>
+                    <h2>No rooms found</h2>
+                    <p>Try widening your filters or choosing another date.</p>
+                    <a asp-controller="Rooms" asp-action="Index" class="btn btn-room">Clear filters</a>
                 </div>
             }
+        </section>
     </div>
-    </div>
+</div>
 
-    @section Scripts {
-        <script>
-            const roomFilters = document.getElementById('roomFilters');
+@section Scripts {
+    <script>
+        const roomFilters = document.getElementById('roomFilters');
+        const dateFilter = document.getElementById('roomDateFilter');
+        const capacityFilter = document.getElementById('minCapacityFilter');
+        const timeFilters = roomFilters.querySelectorAll('input[type="time"]');
+        let dateUpdateTimer;
+        let capacityUpdateTimer;
+        let timeUpdateTimer;
 
-            const dateFilter = document.getElementById('roomDateFilter');
-            const capacityFilter = document.getElementById('minCapacityFilter');
-            let dateUpdateTimer;
-            let capacityUpdateTimer;
+        roomFilters.addEventListener('change', event => {
+            if (event.target !== dateFilter &&
+                event.target !== capacityFilter &&
+                event.target.type !== 'time') {
+                roomFilters.requestSubmit();
+            }
+        });
 
-            roomFilters.addEventListener('change', event => {
-                if (event.target !== dateFilter && event.target !== capacityFilter) {
-                    roomFilters.requestSubmit();
+        timeFilters.forEach(filter => {
+            filter.addEventListener('click', () => {
+                if (typeof filter.showPicker === 'function') {
+                    filter.showPicker();
                 }
             });
-
-            const scheduleDateUpdate = () => {
-                clearTimeout(dateUpdateTimer);
-                dateUpdateTimer = setTimeout(() => roomFilters.requestSubmit(), 1100);
-            };
-
-            dateFilter.addEventListener('input', scheduleDateUpdate);
-            dateFilter.addEventListener('change', scheduleDateUpdate);
-
-            const scheduleCapacityUpdate = () => {
-                clearTimeout(capacityUpdateTimer);
-                capacityUpdateTimer = setTimeout(() => roomFilters.requestSubmit(), 600);
-            };
-
-            capacityFilter.addEventListener('input', scheduleCapacityUpdate);
-            capacityFilter.addEventListener('change', scheduleCapacityUpdate);
-
-            document.querySelectorAll('[data-status-option]').forEach(button => {
-                button.addEventListener('click', () => {
-                    const statusFilter = document.getElementById('statusFilter');
-                    statusFilter.value = button.dataset.statusOption;
-                    document.querySelectorAll('[data-status-option]').forEach(item => {
-                        item.classList.toggle('btn-primary', item === button);
-                        item.classList.toggle('btn-outline-secondary', item !== button);
-                    });
-                    statusFilter.dispatchEvent(new Event('change', { bubbles: true }));
-                });
+            filter.addEventListener('keydown', event => {
+                if (/^\d$/.test(event.key)) {
+                    event.preventDefault();
+                }
             });
-
-            document.querySelectorAll('[data-building-option]').forEach(button => {
-                button.addEventListener('click', () => {
-                    const buildingFilter = document.getElementById('buildingFilter');
-                    buildingFilter.value = button.dataset.buildingOption;
-                    document.querySelectorAll('[data-building-option]').forEach(item => {
-                        item.classList.toggle('btn-primary', item === button);
-                        item.classList.toggle('btn-outline-secondary', item !== button);
-                    });
-                    buildingFilter.dispatchEvent(new Event('change', { bubbles: true }));
-                });
+            filter.addEventListener('input', () => {
+                clearTimeout(timeUpdateTimer);
+                timeUpdateTimer = setTimeout(() => roomFilters.requestSubmit(), 300);
             });
+        });
 
-            const moreBuildings = document.getElementById('moreBuildings');
-            const showMoreBuildings = document.getElementById('showMoreBuildings');
-            if (moreBuildings && showMoreBuildings) {
-                showMoreBuildings.addEventListener('click', () => {
-                    const isHidden = moreBuildings.classList.contains('d-none');
-                    moreBuildings.classList.toggle('d-none', !isHidden);
-                    showMoreBuildings.textContent = isHidden ? 'Show fewer' : `Load more (${moreBuildings.querySelectorAll('button').length})`;
-                });
-            }
-        </script>
-    }
+        const scheduleDateUpdate = () => {
+            clearTimeout(dateUpdateTimer);
+            dateUpdateTimer = setTimeout(() => roomFilters.requestSubmit(), 1100);
+        };
+        dateFilter.addEventListener('input', scheduleDateUpdate);
+        dateFilter.addEventListener('change', scheduleDateUpdate);
+
+        const scheduleCapacityUpdate = () => {
+            clearTimeout(capacityUpdateTimer);
+            capacityUpdateTimer = setTimeout(() => roomFilters.requestSubmit(), 600);
+        };
+        capacityFilter.addEventListener('input', scheduleCapacityUpdate);
+        capacityFilter.addEventListener('change', scheduleCapacityUpdate);
+
+        document.querySelectorAll('[data-status-option]').forEach(button => {
+            button.addEventListener('click', () => {
+                document.getElementById('statusFilter').value = button.dataset.statusOption;
+                document.querySelectorAll('[data-status-option]').forEach(item => item.classList.toggle('active', item === button));
+                roomFilters.requestSubmit();
+            });
+        });
+
+        document.querySelectorAll('[data-building-option]').forEach(button => {
+            button.addEventListener('click', () => {
+                document.getElementById('buildingFilter').value = button.dataset.buildingOption;
+                document.querySelectorAll('[data-building-option]').forEach(item => item.classList.toggle('active', item === button));
+                roomFilters.requestSubmit();
+            });
+        });
+
+        const moreBuildings = document.getElementById('moreBuildings');
+        const showMoreBuildings = document.getElementById('showMoreBuildings');
+        if (moreBuildings && showMoreBuildings) {
+            showMoreBuildings.addEventListener('click', () => {
+                const isHidden = moreBuildings.classList.contains('d-none');
+                moreBuildings.classList.toggle('d-none', !isHidden);
+                showMoreBuildings.textContent = isHidden
+                    ? 'Show fewer'
+                    : `Load more (${moreBuildings.querySelectorAll('button').length})`;
+            });
+        }
+    </script>
+}
