@@ -122,7 +122,7 @@ public class RoomService : IRoomService
 
             if (amenities.Count != amenityIds.Count)
             {
-                throw new ArgumentException("One or more selected amenities do not exist.");
+                throw new ArgumentException("One or more selected facilities do not exist.");
             }
         }
 

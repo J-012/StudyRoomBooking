@@ -5,13 +5,13 @@ const url = '/api/amenities'
 
 /** Retrieves amenities from the API. */
 export async function getAmenities(): Promise<Amenity[]> {
-    const response = await apiRequest(url, 'Could not load amenities.')
+    const response = await apiRequest(url, 'Could not load facilities.')
     return response.json()
 }
 
-/** Creates a amenity. */
+/** Creates an amenity. */
 export async function createAmenity(request: AmenityRequest): Promise<Amenity> {
-    const response = await apiRequest(url, 'Could not create amenity.', {
+    const response = await apiRequest(url, 'Could not create facility.', {
         method: 'POST',
         body: JSON.stringify(request),
     })
@@ -20,7 +20,7 @@ export async function createAmenity(request: AmenityRequest): Promise<Amenity> {
 
 /** Updates the selected amenity. */
 export async function updateAmenity(id: number, request: AmenityRequest): Promise<void> {
-    await apiRequest(`${url}/${id}`, 'Could not update amenity.', {
+    await apiRequest(`${url}/${id}`, 'Could not update facility.', {
         method: 'PUT',
         body: JSON.stringify(request),
     })
@@ -28,5 +28,5 @@ export async function updateAmenity(id: number, request: AmenityRequest): Promis
 
 /** Deletes the selected amenity. */
 export async function deleteAmenity(id: number): Promise<void> {
-    await apiRequest(`${url}/${id}`, 'Could not delete amenity.', { method: 'DELETE' })
+    await apiRequest(`${url}/${id}`, 'Could not delete facility.', { method: 'DELETE' })
 }

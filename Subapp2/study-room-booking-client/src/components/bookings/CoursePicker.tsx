@@ -28,21 +28,21 @@ export default function CoursePicker({ courses, value, loading, error, onChange,
 
     return (
         <fieldset>
-            <legend className="form-label fs-6">Emner (velg 1–{MAX_BOOKING_COURSES})</legend>
-            <label htmlFor="course-search" className="form-label">Søk etter emne</label>
+            <legend className="form-label fs-6">Courses (choose 1–{MAX_BOOKING_COURSES})</legend>
+            <label htmlFor="course-search" className="form-label">Search courses</label>
             <input id="course-search" type="search" className="form-control mb-2"
-                placeholder="Emnekode eller navn" value={search}
+                placeholder="Course code or name" value={search}
                 disabled={loading || !!error} onChange={event => setSearch(event.target.value)} />
             <p className="form-hint text-secondary mb-2" aria-live="polite">
-                {value.length} av {MAX_BOOKING_COURSES} emner valgt.
-                {limitReached && ' Fjern et emne for å velge et annet.'}
+                {value.length} of {MAX_BOOKING_COURSES} courses selected.
+                {limitReached && ' Remove a course to choose another.'}
             </p>
-            {loading ? <p role="status">Henter emner…</p> : error ? (
+            {loading ? <p role="status">Loading courses…</p> : error ? (
                 <div className="form-hint text-danger" role="alert">
-                    {error} <button type="button" className="btn btn-sm btn-light" onClick={onRetry}>Prøv igjen</button>
+                    {error} <button type="button" className="btn btn-sm btn-light" onClick={onRetry}>Try again</button>
                 </div>
             ) : courses.length === 0 ? (
-                <p className="form-hint text-secondary mb-0">Ingen emner er registrert. Kontakt en administrator.</p>
+                <p className="form-hint text-secondary mb-0">No courses are registered. Contact an administrator.</p>
             ) : (
                 <>
                     <div className="border rounded p-2 overflow-auto" style={{ maxHeight: 220 }}>
@@ -56,7 +56,7 @@ export default function CoursePicker({ courses, value, loading, error, onChange,
                                 </label>
                             )
                         })}
-                        {matching.length === 0 && <p className="form-hint text-secondary mb-0">Ingen emner passer søket.</p>}
+                        {matching.length === 0 && <p className="form-hint text-secondary mb-0">No courses match your search.</p>}
                     </div>
                 </>
             )}

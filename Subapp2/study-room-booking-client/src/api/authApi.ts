@@ -5,7 +5,7 @@ const authUrl = '/api/auth'
 
 /** Authenticates an existing account without attaching a previous JWT. */
 export async function login(request: LoginRequest): Promise<AuthResponse> {
-    const response = await apiRequest(`${authUrl}/login`, 'Feil e-post eller passord.', {
+    const response = await apiRequest(`${authUrl}/login`, 'Incorrect email or password.', {
         method: 'POST',
         body: JSON.stringify(request),
     }, true)
@@ -14,7 +14,7 @@ export async function login(request: LoginRequest): Promise<AuthResponse> {
 
 /** Registers a new student and returns the authentication response. */
 export async function register(request: RegisterRequest): Promise<AuthResponse> {
-    const response = await apiRequest(`${authUrl}/register`, 'Kunne ikke registrere bruker.', {
+    const response = await apiRequest(`${authUrl}/register`, 'Could not register the user.', {
         method: 'POST',
         body: JSON.stringify(request),
     }, true)

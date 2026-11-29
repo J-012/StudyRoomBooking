@@ -79,7 +79,7 @@ public class AmenityService : IAmenityService
 
         if (await _amenityRepository.ExistsByNameAsync(trimmedName, excludedId))
         {
-            throw new ArgumentException("An amenity with this name already exists.");
+            throw new ArgumentException("A facility with this name already exists.");
         }
 
         return trimmedName;

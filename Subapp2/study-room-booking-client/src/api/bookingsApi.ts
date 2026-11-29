@@ -5,25 +5,25 @@ const url = '/api/bookings'
 
 /** Retrieves bookings accessible to the authenticated user. */
 export async function getBookings(): Promise<Booking[]> {
-    const response = await apiRequest(url, 'Kunne ikke hente bookinger.')
+    const response = await apiRequest(url, 'Could not load bookings.')
     return response.json()
 }
 
 /** Loads a single booking when opening the edit page directly. */
 export async function getBooking(id: number): Promise<Booking> {
-    const response = await apiRequest(`${url}/${id}`, 'Kunne ikke hente bookingen.')
+    const response = await apiRequest(`${url}/${id}`, 'Could not load the booking.')
     return response.json()
 }
 
 /** Retrieves upcoming sessions available for participation. */
 export async function getOpenSessions(): Promise<Booking[]> {
-    const response = await apiRequest(`${url}/open`, 'Kunne ikke hente økter.')
+    const response = await apiRequest(`${url}/open`, 'Could not load sessions.')
     return response.json()
 }
 
 /** Creates a booking. */
 export async function createBooking(booking: BookingRequest): Promise<Booking> {
-    const response = await apiRequest(url, 'Kunne ikke lagre bookingen.', {
+    const response = await apiRequest(url, 'Could not save the booking.', {
         method: 'POST',
         body: JSON.stringify(booking),
     })
@@ -32,7 +32,7 @@ export async function createBooking(booking: BookingRequest): Promise<Booking> {
 
 /** Updates the selected booking. */
 export async function updateBooking(id: number, booking: BookingRequest): Promise<void> {
-    await apiRequest(`${url}/${id}`, 'Kunne ikke lagre bookingen.', {
+    await apiRequest(`${url}/${id}`, 'Could not save the booking.', {
         method: 'PUT',
         body: JSON.stringify(booking),
     })
@@ -40,15 +40,15 @@ export async function updateBooking(id: number, booking: BookingRequest): Promis
 
 /** Deletes the selected booking. */
 export async function deleteBooking(id: number): Promise<void> {
-    await apiRequest(`${url}/${id}`, 'Kunne ikke slette bookingen.', { method: 'DELETE' })
+    await apiRequest(`${url}/${id}`, 'Could not delete the booking.', { method: 'DELETE' })
 }
 
 /** Joins an existing study session. */
 export async function joinSession(id: number): Promise<void> {
-    await apiRequest(`${url}/${id}/participants`, 'Kunne ikke bli med i økten.', { method: 'POST' })
+    await apiRequest(`${url}/${id}/participants`, 'Could not join the session.', { method: 'POST' })
 }
 
 /** Leaves a joined study session. */
 export async function leaveSession(id: number): Promise<void> {
-    await apiRequest(`${url}/${id}/participants`, 'Kunne ikke forlate økten.', { method: 'DELETE' })
+    await apiRequest(`${url}/${id}/participants`, 'Could not leave the session.', { method: 'DELETE' })
 }

@@ -153,7 +153,7 @@ export default function RoomsPage() {
                                     </div>
                                     {amenities.length > 0 && (
                                         <fieldset className="mt-4">
-                                            <legend className="form-label fw-semibold fs-6">Amenities</legend>
+                                            <legend className="form-label fw-semibold fs-6">Facilities</legend>
                                             <div className="d-flex flex-wrap gap-3">
                                                 {amenities.map(amenity => (
                                                     <div className="form-check" key={amenity.id}>

@@ -81,8 +81,8 @@ function App() {
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="*" element={
                     <main className="container py-5">
-                        <h1 className="h3">Siden finnes ikke</h1>
-                        <Link to="/">Til forsiden</Link>
+                        <h1 className="h3">Page not found</h1>
+                        <Link to="/">Back to home</Link>
                     </main>
                 } />
             </Routes>

@@ -23,7 +23,7 @@ export async function getAvailableRooms(
 
     const response = await apiRequest(
         `${url}/available?${params}`,
-        'Kunne ikke hente ledige rom.'
+        'Could not load available rooms.'
     )
 
     return response.json()

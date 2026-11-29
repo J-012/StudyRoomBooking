@@ -4,7 +4,7 @@ import type { BookingForm } from '../../utils/bookingForm'
 import type { Room } from '../../types/Room'
 import type { Course } from '../../types/Course'
 import { formatDay, formatLocalDate } from '../../utils/dateFormatting'
-import { earliestStartTime, endTimeAfterStartChange, startsInPast } from '../../utils/bookingTime'
+import { earliestStartTime, endTimeAfterStartChange, startsInPast, latestBookingDate } from '../../utils/bookingTime'
 import CoursePicker from './CoursePicker'
 import TimeSelect from '../TimeSelect'
 import { hasValidCourseSelection } from '../../utils/bookingCourses'
@@ -97,6 +97,10 @@ export default function BookingFormPanel({ form, isEditing, locked, changeHref, 
 
     const lockedRoom = locked ? availableRooms.find(room => room.id === form.roomId) : undefined
     const inPast = startsInPast(form.date, form.start)
+    const tooFarAhead = form.date > latestBookingDate()
+    // Keep the chosen room at the top of the available room options.
+    const orderedRooms = [...availableRooms].sort((a, b) =>
+        Number(b.id === selectedRoomId) - Number(a.id === selectedRoomId))
 
     return (
         <aside
@@ -144,7 +148,8 @@ export default function BookingFormPanel({ form, isEditing, locked, changeHref, 
                                         type="date"
                                         className="form-control"
                                         required
-                                        min={isEditing ? undefined : formatLocalDate()}
+                                        min={formatLocalDate()}
+                                        max={latestBookingDate()}
                                         value={form.date}
                                         onChange={(e) => updateField('date', e.target.value)}
                                     />
@@ -215,13 +220,27 @@ export default function BookingFormPanel({ form, isEditing, locked, changeHref, 
                                             No rooms are available at this time.
                                             Try a different time.
                                         </div>
+                                    ) : availableRooms.length > 8 ? (
+                                        <select
+                                            className="form-select"
+                                            aria-label="Available rooms"
+                                            value={selectedRoomId}
+                                            onChange={event => updateField('roomId', Number(event.target.value))}
+                                        >
+                                            <option value={0}>Choose a room</option>
+                                            {orderedRooms.map(room => (
+                                                <option key={room.id} value={room.id}>
+                                                    {room.roomNumber} – {room.building} ({room.capacity} seats)
+                                                </option>
+                                            ))}
+                                        </select>
                                     ) : (
                                         <div
                                             className="room-options"
                                             role="radiogroup"
                                             aria-label="Available rooms"
                                         >
-                                            {availableRooms.map((room) => {
+                                            {orderedRooms.map((room) => {
                                                 const selected = selectedRoomId === room.id
                                                 return (
                                                     <button
@@ -246,6 +265,8 @@ export default function BookingFormPanel({ form, isEditing, locked, changeHref, 
                                 </div>
                             </>
                         )}
+
+                        {tooFarAhead && <p className="form-hint text-danger mb-0" role="alert">You can book up to 14 days in advance.</p>}
 
                         <hr className="my-1" />
 
@@ -314,7 +335,7 @@ export default function BookingFormPanel({ form, isEditing, locked, changeHref, 
                         <button
                             type="submit"
                             className="btn btn-primary w-100 py-2"
-                            disabled={saving || inPast || roomsLoading || !availabilityReady || selectedRoomId <= 0 || !timesValid || coursesLoading || !!coursesError || !hasValidCourseSelection(form.courseCodes, courses)}
+                            disabled={saving || inPast || tooFarAhead || roomsLoading || !availabilityReady || selectedRoomId <= 0 || !timesValid || coursesLoading || !!coursesError || !hasValidCourseSelection(form.courseCodes, courses)}
                         >
                             {saving
                                 ? 'Saving…'

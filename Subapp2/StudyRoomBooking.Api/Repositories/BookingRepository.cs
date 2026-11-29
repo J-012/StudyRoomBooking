@@ -112,6 +112,14 @@ public class BookingRepository : IBookingRepository
         Overlapping(startTime, endTime, excludedSessionId)
             .AnyAsync(session => session.RoomId == roomId);
 
+    public Task<bool> HasOrganizerConflictAsync(
+        string organizerUserId,
+        DateTime startTime,
+        DateTime endTime,
+        int? excludedSessionId) =>
+        Overlapping(startTime, endTime, excludedSessionId)
+            .AnyAsync(session => session.OrganizerUserId == organizerUserId);
+
     public Task<List<int>> GetBookedRoomIdsAsync(
         DateTime startTime,
         DateTime endTime,

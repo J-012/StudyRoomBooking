@@ -20,7 +20,7 @@ async function update(id: number, name: string, detail: string): Promise<void> {
 /** Administrator interface for amenities. */
 export default function AmenitiesPage() {
     return (
-        <NamedEntityPage title="Amenities" singular="Amenity"
+        <NamedEntityPage title="Facilities" singular="Facility"
             description="Manage facilities available in study rooms." detailLabel="Description"
             nameLimit={50} namePlaceholder="e.g. Whiteboard"
             load={load} create={create} update={update} remove={deleteAmenity} />

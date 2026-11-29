@@ -30,25 +30,25 @@ function RegisterPage() {
         const problems: string[] = []
 
         if (fullName.trim().length === 0) {
-            problems.push('Fullt navn er påkrevd.')
+            problems.push('Full name is required.')
         } else if (fullName.length > 100) {
-            problems.push('Fullt navn kan være maks 100 tegn.')
+            problems.push('Full name must not exceed 100 characters.')
         }
 
         if (studentNumber.trim().length === 0) {
-            problems.push('Studentnummer er påkrevd.')
+            problems.push('Student number is required.')
         } else if (studentNumber.length > 20) {
-            problems.push('Studentnummer kan være maks 20 tegn.')
+            problems.push('Student number must not exceed 20 characters.')
         }
 
         if (!isValidEmail(email)) {
-            problems.push('Oppgi en gyldig e-postadresse.')
+            problems.push('Enter a valid email address.')
         }
 
         problems.push(...validateRegistrationPassword(password))
 
         if (password !== confirmPassword) {
-            problems.push('Passordene er ikke like.')
+            problems.push('Passwords do not match.')
         }
 
         return problems
@@ -82,7 +82,7 @@ function RegisterPage() {
             setAuth(auth)
             navigate(returnPath ?? (auth.role === 'Admin' ? '/admin' : '/'), { replace: true })
         } catch (error) {
-            setErrors([errorText(error, 'Kunne ikke registrere bruker.')])
+            setErrors([errorText(error, 'Could not register the user.')])
         } finally {
             setSaving(false)
         }
@@ -90,7 +90,7 @@ function RegisterPage() {
 
     return (
         <main className="container py-5" style={{ maxWidth: 420 }}>
-            <h1 className="h3 fw-bold mb-4">Registrer deg</h1>
+            <h1 className="h3 fw-bold mb-4">Register</h1>
 
             {errors.length > 0 && (
                 <div className="error-message mb-4" role="alert">
@@ -104,7 +104,7 @@ function RegisterPage() {
 
             <form onSubmit={handleSubmit} noValidate>
                 <div className="mb-3">
-                    <label className="form-label" htmlFor="full-name">Fullt navn</label>
+                    <label className="form-label" htmlFor="full-name">Full name</label>
                     <input
                         id="full-name"
                         autoComplete="name"
@@ -116,7 +116,7 @@ function RegisterPage() {
                 </div>
 
                 <div className="mb-3">
-                    <label className="form-label" htmlFor="student-number">Studentnummer</label>
+                    <label className="form-label" htmlFor="student-number">Student number</label>
                     <input
                         id="student-number"
                         autoComplete="off"
@@ -128,7 +128,7 @@ function RegisterPage() {
                 </div>
 
                 <div className="mb-3">
-                    <label className="form-label" htmlFor="email">E-post</label>
+                    <label className="form-label" htmlFor="email">Email</label>
                     <input
                         id="email"
                         autoComplete="email"
@@ -140,7 +140,7 @@ function RegisterPage() {
                 </div>
 
                 <div className="mb-3">
-                    <label className="form-label" htmlFor="password">Passord</label>
+                    <label className="form-label" htmlFor="password">Password</label>
                     <input
                         id="password"
                         autoComplete="new-password"
@@ -150,12 +150,12 @@ function RegisterPage() {
                         onChange={(e) => setPassword(e.target.value)}
                     />
                     <div className="form-text">
-                        Minst 6 tegn, én liten bokstav (a–z) og ett tall (0–9).
+                        At least 6 characters, one lowercase letter (a–z) and one digit (0–9).
                     </div>
                 </div>
 
                 <div className="mb-4">
-                    <label className="form-label" htmlFor="confirm-password">Bekreft passord</label>
+                    <label className="form-label" htmlFor="confirm-password">Confirm password</label>
                     <input
                         id="confirm-password"
                         autoComplete="new-password"
@@ -167,13 +167,13 @@ function RegisterPage() {
                 </div>
 
                 <button type="submit" className="btn btn-primary w-100" disabled={saving}>
-                    {saving ? 'Vent…' : 'Registrer'}
+                    {saving ? 'Please wait…' : 'Register'}
                 </button>
 
                 <p className="text-center mt-3 mb-0">
-                    Har du allerede en bruker?{' '}
+                    Already have an account?{' '}
                     <Link to={authPath('/login', returnPath)}>
-                        Logg inn
+                        Log in
                     </Link>
                 </p>
             </form>

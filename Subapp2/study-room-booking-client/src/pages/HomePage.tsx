@@ -12,9 +12,9 @@ import DateBlock from '../components/DateBlock'
 import './HomePage.css'
 
 const steps = [
-    'Velg tidspunkt',
-    'Finn et ledig rom',
-    'Book og møt opp',
+    'Choose a time',
+    'Find an available room',
+    'Book and show up',
 ]
 
 /** Shows the next three bookings for the signed-in student. */
@@ -52,15 +52,15 @@ function UpcomingSessions() {
     return (
         <div className="hp-panel">
             <div className="hp-panel-head">
-                <span className="hp-panel-title">Dine neste økter</span>
+                <span className="hp-panel-title">Your upcoming sessions</span>
                 <Link to="/bookings" className="hp-panel-link">
-                    Se alle
+                    View all
                 </Link>
             </div>
 
             {failed ? (
                 <p className="hp-panel-empty">
-                    Kunne ikke hente bookingene dine akkurat nå.
+                    Could not load your bookings right now.
                 </p>
             ) : items === null ? (
                 <ul className="hp-sessions">
@@ -70,9 +70,9 @@ function UpcomingSessions() {
                 </ul>
             ) : items.length === 0 ? (
                 <div className="hp-panel-empty">
-                    <p className="mb-3">Du har ingen kommende økter.</p>
-                    <Link to="/bookings" className="btn btn-primary btn-sm px-3">
-                        Book et rom
+                    <p className="mb-3">You have no upcoming sessions.</p>
+                    <Link to="/room-overview" className="btn btn-primary btn-sm px-3">
+                        Book a room
                     </Link>
                 </div>
             ) : (
@@ -102,30 +102,30 @@ function UpcomingSessions() {
 /** Illustrates the booking flow for guests without using live data. */
 function BookingPreview() {
     const rooms = [
-        { number: 'A2-14', building: 'Bygg A', selected: false },
-        { number: 'B1-05', building: 'Bygg B', selected: true },
-        { number: 'B3-22', building: 'Bygg B', selected: false },
+        { number: 'A2-14', building: 'Building A', selected: false },
+        { number: 'B1-05', building: 'Building B', selected: true },
+        { number: 'B3-22', building: 'Building B', selected: false },
     ]
 
     return (
         <div className="hp-panel" aria-hidden="true">
             <div className="hp-panel-head">
-                <span className="hp-panel-title">Ny booking</span>
-                <span className="hp-preview-tag">Eksempel</span>
+                <span className="hp-panel-title">New booking</span>
+                <span className="hp-preview-tag">Example</span>
             </div>
 
             <div className="hp-preview-fields">
                 <div className="hp-preview-field">
-                    <span>Dato</span>
-                    <strong>Tirsdag 18. nov.</strong>
+                    <span>Date</span>
+                    <strong>Tuesday, 18 Nov.</strong>
                 </div>
                 <div className="hp-preview-field">
-                    <span>Tid</span>
+                    <span>Time</span>
                     <strong>14:00–16:00</strong>
                 </div>
             </div>
 
-            <span className="hp-preview-label">Ledige rom (3)</span>
+            <span className="hp-preview-label">Available rooms (3)</span>
 
             <div className="hp-preview-rooms">
                 {rooms.map((room) => (
@@ -139,7 +139,7 @@ function BookingPreview() {
                 ))}
             </div>
 
-            <div className="hp-preview-button">Book rom</div>
+            <div className="hp-preview-button">Book room</div>
         </div>
     )
 }
@@ -157,12 +157,12 @@ function HomePage() {
                         <div className="col-lg-6">
                             <span className="hp-eyebrow">
                                 {isAuthenticated
-                                    ? `Hei, ${fullName}`
-                                    : 'Grupperom for studenter'}
+                                    ? `Hello, ${fullName}`
+                                    : 'Study rooms for students'}
                             </span>
 
                             <h1 className="hp-title">
-                                Finn et ledig grupperom
+                                Find an available study room
                             </h1>
                             <div className="d-flex flex-wrap gap-2">
                                 {!isAuthenticated && (
@@ -171,13 +171,13 @@ function HomePage() {
                                             to="/login"
                                             className="btn btn-primary btn-lg px-4"
                                         >
-                                            Logg inn
+                                            Log in
                                         </Link>
                                         <Link
                                             to="/room-overview"
                                             className="btn btn-outline-dark btn-lg px-4"
                                         >
-                                            Se romoversikt
+                                            View room overview
                                         </Link>
                                     </>
                                 )}
@@ -188,14 +188,14 @@ function HomePage() {
                                             to="/room-overview"
                                             className="btn btn-primary btn-lg px-4"
                                         >
-                                            Finn rom
+                                            Find rooms
                                         </Link>
 
                                         <Link
                                             to="/bookings"
                                             className="btn btn-outline-dark btn-lg px-4"
                                         >
-                                            Mine bookinger
+                                            My bookings
                                         </Link>
                                     </>
                                 )}
@@ -206,13 +206,13 @@ function HomePage() {
                                             to="/admin"
                                             className="btn btn-primary btn-lg px-4"
                                         >
-                                            Administrasjon
+                                            Administration
                                         </Link>
                                         <Link
                                             to="/room-overview"
                                             className="btn btn-outline-dark btn-lg px-4"
                                         >
-                                            Se romoversikt
+                                            View room overview
                                         </Link>
                                     </>
                                 )}
@@ -234,8 +234,8 @@ function HomePage() {
 
             <section className="container pb-5">
                 <div className="text-center mb-4">
-                    <span className="section-eyebrow">Slik fungerer det</span>
-                    <h2 className="h3 fw-bold mt-1">Tre steg til et ledig rom</h2>
+                    <span className="section-eyebrow">How it works</span>
+                    <h2 className="h3 fw-bold mt-1">Three steps to an available room</h2>
                 </div>
 
                 <ol className="hp-steps">
@@ -251,30 +251,30 @@ function HomePage() {
                     <div className="hp-band">
                         <div>
                             <h2 className="h4 fw-bold mb-1">
-                                Leter du etter et bestemt rom?
+                                Looking for a specific room?
                             </h2>
                             <p className="text-secondary mb-0">
-                                Søk etter bygg og antall plasser, og se hva som er
-                                ledig akkurat nå.
+                                Search by building and number of seats to see what is
+                                available right now.
                             </p>
                         </div>
                         <Link
                             to="/room-overview"
                             className="btn btn-dark px-4 text-nowrap"
                         >
-                            Åpne romoversikten
+                            Open room overview
                         </Link>
                     </div>
                 ) : (
                     <div className="hp-band">
                         <div>
                             <h2 className="h4 fw-bold mb-1">
-                                Klar for neste studieøkt?
+                                Ready for your next study session?
                             </h2>
                             <p className="text-secondary mb-0">
-                                Lag en bruker for å booke rom. Har du allerede en?{' '}
+                                Create an account to book rooms. Already have one?{' '}
                                 <Link to="/login" className="hp-inline-link">
-                                    Logg inn
+                                    Log in
                                 </Link>
                             </p>
                         </div>
@@ -282,7 +282,7 @@ function HomePage() {
                             to="/register"
                             className="btn btn-dark px-4 text-nowrap"
                         >
-                            Kom i gang
+                            Get started
                         </Link>
                     </div>
                 )}

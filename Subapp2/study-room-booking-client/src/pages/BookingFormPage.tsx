@@ -37,16 +37,13 @@ function BookingFormLoader({ id }: { id: string | undefined }) {
     return (
         <main className="container py-5" style={{ maxWidth: 760 }}>
             {locked
-                ? <Link to="/room-overview" className="text-secondary">Back to room overview</Link>
+                ? <Link to={roomOverviewHref(createFormFromParams(params))} className="text-secondary d-inline-block mb-3">Back to room overview</Link>
                 : <Link to="/bookings" className="text-secondary">Back to bookings</Link>}
-            <header className="mt-3 mb-4">
-                <h1 className="h2 fw-bold">{bookingId === null ? 'Book a study room' : 'Edit booking'}</h1>
-                <p className="text-secondary">
-                    {locked
-                        ? 'Add courses and a topic to finish your booking.'
-                        : 'Choose a time, a room, courses and a topic for the study session.'}
-                </p>
-            </header>
+            {!locked && (
+                <header className="mt-3 mb-4">
+                    <h1 className="h2 fw-bold">{bookingId === null ? 'Book a study room' : 'Edit booking'}</h1>
+                </header>
+            )}
             {loading ? <p role="status">Loading booking…</p> : error ? (
                 <div className="error-message" role="alert">{error} <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Try again</button></div>
             ) : (

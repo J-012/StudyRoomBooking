@@ -26,11 +26,11 @@ function LoginPage() {
         const problems: string[] = []
 
         if (!isValidEmail(email)) {
-            problems.push('Oppgi en gyldig e-postadresse.')
+            problems.push('Enter a valid email address.')
         }
 
         if (password.length === 0) {
-            problems.push('Passord er påkrevd.')
+            problems.push('Password is required.')
         }
 
         return problems
@@ -59,7 +59,7 @@ function LoginPage() {
             setAuth(auth)
             navigate(returnPath ?? (auth.role === 'Admin' ? '/admin' : '/'), { replace: true })
         } catch (error) {
-            setErrors([errorText(error, 'Feil e-post eller passord.')])
+            setErrors([errorText(error, 'Incorrect email or password.')])
         } finally {
             setSaving(false)
         }
@@ -67,7 +67,7 @@ function LoginPage() {
 
     return (
         <main className="container py-5" style={{ maxWidth: 420 }}>
-            <h1 className="h3 fw-bold mb-4">Logg inn</h1>
+            <h1 className="h3 fw-bold mb-4">Log in</h1>
 
             {errors.length > 0 && (
                 <div className="error-message mb-4" role="alert">
@@ -81,7 +81,7 @@ function LoginPage() {
 
             <form onSubmit={handleSubmit} noValidate>
                 <div className="mb-3">
-                    <label className="form-label" htmlFor="email">E-post</label>
+                    <label className="form-label" htmlFor="email">Email</label>
                     <input
                         id="email"
                         autoComplete="email"
@@ -93,7 +93,7 @@ function LoginPage() {
                 </div>
 
                 <div className="mb-4">
-                    <label className="form-label" htmlFor="password">Passord</label>
+                    <label className="form-label" htmlFor="password">Password</label>
                     <input
                         id="password"
                         autoComplete="current-password"
@@ -105,13 +105,13 @@ function LoginPage() {
                 </div>
 
                 <button type="submit" className="btn btn-primary w-100" disabled={saving}>
-                    {saving ? 'Vent…' : 'Logg inn'}
+                    {saving ? 'Please wait…' : 'Log in'}
                 </button>
 
                 <p className="text-center mt-3 mb-0">
-                    Har du ikke en bruker?{' '}
+                    Do not have an account?{' '}
                     <Link to={authPath('/register', returnPath)}>
-                        Registrer deg
+                        Register
                     </Link>
                 </p>
             </form>

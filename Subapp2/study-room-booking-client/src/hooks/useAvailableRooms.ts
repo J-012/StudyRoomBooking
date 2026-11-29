@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getAvailableRooms } from '../api/roomsApi'
 import type { Room } from '../types/Room'
-import { hasOrderedBookingTimes } from '../utils/bookingTime'
+import { hasOrderedBookingTimes, isOnTimeSlot, toMinutes, MIN_BOOKING_MINUTES, MAX_BOOKING_MINUTES } from '../utils/bookingTime'
 import { errorText } from '../utils/errorHandling'
 
 interface AvailabilityQuery {
@@ -24,7 +24,9 @@ const noRooms: Room[] = []
 export function useAvailableRooms(date: string, start: string, end: string, excludeId?: number) {
     const [result, setResult] = useState<AvailabilityResult | null>(null)
     const [revision, setRevision] = useState(0)
-    const valid = hasOrderedBookingTimes(date, start, end)
+    const duration = toMinutes(end) - toMinutes(start)
+    const valid = hasOrderedBookingTimes(date, start, end) && isOnTimeSlot(start) && isOnTimeSlot(end)
+        && duration >= MIN_BOOKING_MINUTES && duration <= MAX_BOOKING_MINUTES
 
     // A new query identity invalidates previous results, even if the user returns to an earlier time.
     const query = useMemo(() => ({ date, start, end, excludeId, revision }), [date, start, end, excludeId, revision])
@@ -39,7 +41,7 @@ export function useAvailableRooms(date: string, start: string, end: string, excl
                 const rooms = await getAvailableRooms(`${query.date}T${query.start}`, `${query.date}T${query.end}`, query.excludeId)
                 if (!cancelled) setResult({ query, rooms, error: '' })
             } catch (error) {
-                if (!cancelled) setResult({ query, rooms: [], error: errorText(error, 'Kunne ikke hente ledige rom.') })
+                if (!cancelled) setResult({ query, rooms: [], error: errorText(error, 'Could not load available rooms.') })
             }
         }, 300)
 

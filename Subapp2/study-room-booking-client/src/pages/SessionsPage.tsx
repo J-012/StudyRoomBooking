@@ -18,7 +18,7 @@ import './SessionsPage.css'
 
 /** Lists open study sessions and handles participation. */
 function SessionsPage() {
-    const { data, loading, error: loadError, refresh } = useAsyncData(getOpenSessions, 'Kunne ikke hente økter.')
+    const { data, loading, error: loadError, refresh } = useAsyncData(getOpenSessions, 'Could not load sessions.')
     const [error, setError] = useState('')
 
     // Search filters
@@ -75,17 +75,17 @@ function SessionsPage() {
     return (
         <main className="container py-5">
             <header className="mb-4">
-                <span className="section-eyebrow">Studieøkter</span>
-                <h1 className="h2 fw-bold mt-1 mb-2">Åpne økter</h1>
+                <span className="section-eyebrow">Study sessions</span>
+                <h1 className="h2 fw-bold mt-1 mb-2">Open sessions</h1>
                 <p className="text-secondary mb-0">
-                    Finn en økt i faget ditt og bli med, så lenge det er
-                    ledig plass i rommet.
+                    Find a session for your course and join if there is
+                    space in the room.
                 </p>
             </header>
 
             {error && <div className="error-message mb-4" role="alert">{error}</div>}
 
-            <section className="card mb-4" aria-label="Filtre">
+            <section className="card mb-4" aria-label="Filters">
                 <div className="card-body p-3 p-md-4">
                     <div className="row g-3 align-items-end">
                         <div className="col-12 col-md-7">
@@ -93,13 +93,13 @@ function SessionsPage() {
                                 className="form-label"
                                 htmlFor="session-search"
                             >
-                                Søk
+                                Search
                             </label>
                             <input
                                 id="session-search"
                                 type="search"
                                 className="form-control"
-                                placeholder="Fag eller tema, f.eks. DATA2410"
+                                placeholder="Course or topic, e.g. DATA2410"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                             />
@@ -121,7 +121,7 @@ function SessionsPage() {
                                     className="form-check-label"
                                     htmlFor="only-with-space"
                                 >
-                                    Vis bare økter med ledig plass
+                                    Only show sessions with available seats
                                 </label>
                             </div>
                         </div>
@@ -130,26 +130,26 @@ function SessionsPage() {
             </section>
 
             {loading ? (
-                <p className="text-secondary">Henter økter…</p>
+                <p className="text-secondary">Loading sessions…</p>
             ) : loadError ? (
                 <div className="error-message" role="alert">
                     {loadError}{' '}
-                    <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Prøv igjen</button>
+                    <button type="button" className="btn btn-sm btn-light" onClick={refresh}>Try again</button>
                 </div>
             ) : data?.length === 0 ? (
                 <div className="card">
                     <div className="card-body text-center py-5">
                         <p className="fw-semibold mb-1">
-                            Ingen kommende økter
+                            No upcoming sessions
                         </p>
                         <p className="text-secondary mb-3">
-                            Vær den første til å booke et rom.
+                            Be the first to book a room.
                         </p>
                         <Link
-                            to="/bookings"
+                            to="/room-overview"
                             className="btn btn-primary btn-sm px-3"
                         >
-                            Book et rom
+                            Book a room
                         </Link>
                     </div>
                 </div>
@@ -157,10 +157,10 @@ function SessionsPage() {
                 <div className="card">
                     <div className="card-body text-center py-5">
                         <p className="fw-semibold mb-1">
-                            Ingen økter passer filtrene
+                            No sessions match your filters
                         </p>
                         <p className="text-secondary mb-0">
-                            Prøv et annet søk.
+                            Try a different search.
                         </p>
                     </div>
                 </div>
@@ -168,7 +168,7 @@ function SessionsPage() {
                 <>
                     <p className="text-secondary small mb-3">
                         {filteredSessions.length}{' '}
-                        {filteredSessions.length === 1 ? 'økt' : 'økter'}
+                        {filteredSessions.length === 1 ? 'session' : 'sessions'}
                     </p>
 
                     <div className="row g-4">
@@ -184,14 +184,14 @@ function SessionsPage() {
                                         changeParticipation(
                                             session,
                                             joinSession,
-                                            'Kunne ikke bli med i økten.'
+                                            'Could not join the session.'
                                         )
                                     }
                                     onLeave={() =>
                                         changeParticipation(
                                             session,
                                             leaveSession,
-                                            'Kunne ikke forlate økten.'
+                                            'Could not leave the session.'
                                         )
                                     }
                                 />

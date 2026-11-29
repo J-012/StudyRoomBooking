@@ -10,11 +10,11 @@ export default function SiteFooter() {
                 <div>© 2026 - StudyRoomBooking</div>
 
                 <div className="d-flex gap-4">
-                    <Link to="/room-overview">Romoversikt</Link>
+                    <Link to="/room-overview">Room overview</Link>
 
                     {isAuthenticated && (
                         <>
-                            <Link to="/sessions">Åpne økter</Link>
+                            <Link to="/sessions">Open sessions</Link>
                             <Link to="/bookings">Bookings</Link>
                         </>
                     )}

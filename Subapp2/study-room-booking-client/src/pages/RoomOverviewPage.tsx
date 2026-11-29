@@ -5,7 +5,7 @@ import { getRooms } from '../api/roomsApi'
 import { getBuildings } from '../api/buildingsApi'
 import { useAuth } from '../context/useAuth'
 import type { Room } from '../types/Room'
-import { getDefaultBookingWindow, startsInPast } from '../utils/bookingTime'
+import { getDefaultBookingWindow, latestBookingDate, validateBookingTimes } from '../utils/bookingTime'
 import { readTimeWindow } from '../utils/bookingForm'
 import { formatDay, formatLocalDate } from '../utils/dateFormatting'
 import { useAsyncData } from '../hooks/useAsyncData'
@@ -39,13 +39,16 @@ function RoomOverviewPage() {
     const [filters, setFilters] = useState(() => createDefaultFilters(params))
     // Today, not the initial filter date, so a date from the URL does not block earlier days.
     const [minDate] = useState(() => formatLocalDate())
+    const [maxDate] = useState(() => latestBookingDate())
+    const [page, setPage] = useState(1)
     const { search, buildingId, minCapacity, date, start, end, onlyAvailable } = filters
     const { data, loading, error: loadError, refresh } = useAsyncData(loadRoomOverview, 'Could not load rooms and buildings.')
 
     const availability = useAvailableRooms(date, start, end)
     const { loading: checking, rooms: freeRooms } = availability
     // A time that has already passed is treated like no time chosen: no statuses, no "Book" buttons.
-    const timesValid = availability.valid && !startsInPast(date, start)
+    const timeError = validateBookingTimes(date, start, end)
+    const timesValid = availability.valid && !timeError
     const ready = availability.ready && timesValid
     const availableIds = useMemo(
         () => ready ? new Set(freeRooms.map(room => room.id)) : null,
@@ -75,22 +78,28 @@ function RoomOverviewPage() {
                 if (onlyAvailable && !availableIds?.has(room.id)) return false
                 return true
             })
-            .sort((a, b) => a.building.localeCompare(b.building, 'nb') ||
-                a.roomNumber.localeCompare(b.roomNumber, 'nb', { numeric: true }))
+            .sort((a, b) => a.building.localeCompare(b.building, 'en-GB') ||
+                a.roomNumber.localeCompare(b.roomNumber, 'en-GB', { numeric: true }))
     }, [data, search, buildingId, minCapacity, onlyAvailable, availableIds, waitingForAvailability])
 
     const rooms = data?.rooms ?? []
     const freeCount = availableIds === null ? null : rooms.filter(room => availableIds.has(room.id)).length
     const filtersActive = search !== '' || buildingId > 0 || minCapacity > 0 || onlyAvailable
+    const pageSize = 9
+    const pageCount = Math.max(1, Math.ceil(filteredRooms.length / pageSize))
+    const currentPage = Math.min(page, pageCount)
+    const pageRooms = filteredRooms.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
     /** Changes one filter without mutating the remaining values. */
     function updateFilter<K extends keyof RoomFilters>(key: K, value: RoomFilters[K]) {
         setFilters(current => ({ ...current, [key]: value }))
+        setPage(1)
     }
 
     /** Resets all filters and selects a fresh default booking time. */
     function resetFilters() {
         setFilters(createDefaultFilters())
+        setPage(1)
     }
 
     /** Carries the selected room and time window to the booking form, where they are locked. */
@@ -107,7 +116,7 @@ function RoomOverviewPage() {
     return (
         <main className="container py-5">
             <header className="mb-4">
-                <span className="section-eyebrow">Rooms</span>
+                <span className="section-eyebrow">Facilities</span>
                 <h1 className="h2 fw-bold mt-1 mb-2">Room overview</h1>
                 <p className="text-secondary mb-0">
                     Choose when you need a room, then see which group rooms are free.
@@ -123,6 +132,8 @@ function RoomOverviewPage() {
                         filters={filters}
                         buildings={data?.buildings ?? []}
                         minDate={minDate}
+                        maxDate={maxDate}
+                        timeError={timeError}
                         timesValid={timesValid}
                         availabilityReady={ready}
                         updateFilter={updateFilter}
@@ -175,7 +186,7 @@ function RoomOverviewPage() {
                         </div>
                     ) : waitingForAvailability ? (
                         <p className="text-secondary" role="status">
-                            {!timesValid ? 'Choose a valid time to see available rooms.' : checking ? 'Checking available rooms…' : 'Could not confirm which rooms are available.'}
+                            {!timesValid ? 'Choose a valid time to filter by availability.' : checking ? 'Checking room availability…' : 'Could not confirm room availability.'}
                         </p>
                     ) : filteredRooms.length === 0 ? (
                         <div className="empty-state">
@@ -194,18 +205,27 @@ function RoomOverviewPage() {
                             </button>
                         </div>
                     ) : (
-                        <div className="room-grid">
-                            {filteredRooms.map(room => (
-                                <RoomCard
-                                    key={room.id}
-                                    room={room}
-                                    status={statusFor(room)}
-                                    isAuthenticated={isAuthenticated}
-                                    bookingHref={bookingLink(room)}
-                                    timeLabel={`${start}–${end}`}
-                                />
-                            ))}
-                        </div>
+                        <>
+                            <div className="room-grid">
+                                {pageRooms.map(room => (
+                                    <RoomCard
+                                        key={room.id}
+                                        room={room}
+                                        status={statusFor(room)}
+                                        isAuthenticated={isAuthenticated}
+                                        bookingHref={bookingLink(room)}
+                                        timeLabel={`${start}–${end}`}
+                                    />
+                                ))}
+                            </div>
+                            {pageCount > 1 && (
+                                <nav className="d-flex flex-wrap align-items-center justify-content-center gap-3 mt-4" aria-label="Room result pages">
+                                    <button type="button" className="btn btn-outline-secondary btn-sm" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button>
+                                    <span className="small" aria-live="polite">Page {currentPage} of {pageCount}</span>
+                                    <button type="button" className="btn btn-outline-secondary btn-sm" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>Next</button>
+                                </nav>
+                            )}
+                        </>
                     )}
                 </div>
             </div>

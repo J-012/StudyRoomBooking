@@ -7,25 +7,26 @@ export function formatLocalDate(date: Date = new Date()): string {
     return `${year}-${month}-${day}`
 }
 
-/** Formats an API date-time as a Norwegian 24-hour clock time. */
+/** Formats an API date-time as an English 24-hour clock time. */
 export function formatTime(iso: string): string {
-    return new Date(iso).toLocaleTimeString('nb-NO', {
+    return new Date(iso).toLocaleTimeString('en-GB', {
         hour: '2-digit',
         minute: '2-digit',
+        hour12: false,
     })
 }
 
-/** Returns the Norwegian weekday of an API date-time. */
+/** Returns the English weekday of an API date-time. */
 export function formatWeekday(iso: string): string {
-    return new Date(iso).toLocaleDateString('nb-NO', { weekday: 'long' })
+    return new Date(iso).toLocaleDateString('en-GB', { weekday: 'long' })
 }
 
-/** Formats a date or date-time as a Norwegian weekday, day and month. */
+/** Formats a date or date-time as an English weekday, day and month. */
 export function formatDay(value: string): string {
     // Date-only strings must be interpreted as local time, not UTC midnight.
     const date = new Date(value.length === 10 ? `${value}T00:00` : value)
 
-    return date.toLocaleDateString('nb-NO', {
+    return date.toLocaleDateString('en-GB', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
@@ -34,5 +35,5 @@ export function formatDay(value: string): string {
 
 /** Returns an abbreviated month without the trailing period for date cards. */
 export function formatShortMonth(date: Date): string {
-    return date.toLocaleDateString('nb-NO', { month: 'short' }).replace('.', '')
+    return date.toLocaleDateString('en-GB', { month: 'short' }).replace('.', '')
 }

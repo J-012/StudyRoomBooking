@@ -39,10 +39,10 @@ function StatusBadge({ status }: { status: RoomStatus }) {
     if (status === null) return null
 
     const labels = {
-        free: 'Ledig',
-        busy: 'Opptatt',
-        checking: 'Sjekker…',
-        error: 'Ukjent',
+        free: 'Available',
+        busy: 'Booked',
+        checking: 'Checking…',
+        error: 'Unknown',
     }
 
     return (
@@ -72,27 +72,27 @@ export default function RoomCard({ room, status, isAuthenticated, bookingHref, t
                 <PeopleIcon />
                 {room.capacity}{' '}
                 {room.capacity === 1
-                    ? 'plass'
-                    : 'plasser'}
+                    ? 'seat'
+                    : 'seats'}
             </p>
 
             <AmenityBadges amenities={room.amenities} className="mb-3" />
 
             <div className="room-card-footer">
                 {status === null ? (
-                    <span className="room-card-note">Velg dato og tidspunkt</span>
+                    <span className="room-card-note">Choose a date and time</span>
                 ) : status === 'checking' || status === 'error' ? (
-                    <span className="room-card-note">{status === 'checking' ? 'Sjekker ledighet…' : 'Ledighet ukjent'}</span>
+                    <span className="room-card-note">{status === 'checking' ? 'Checking availability…' : 'Availability unknown'}</span>
                 ) : status === 'busy' ? (
                     <span className="room-card-note">
-                        Opptatt i valgt tidsrom
+                        Booked during this time
                     </span>
                 ) : !isAuthenticated ? (
                     <Link
                         to={bookingHref}
                         className="btn btn-sm btn-light w-100"
                     >
-                        Logg inn for å booke
+                        Log in to book
                     </Link>
                 ) : (
                     <Link
@@ -101,7 +101,7 @@ export default function RoomCard({ room, status, isAuthenticated, bookingHref, t
                     >
                         {status === 'free'
                             ? `Book ${timeLabel}`
-                            : 'Book dette rommet'}
+                            : 'Book this room'}
                     </Link>
                 )}
             </div>

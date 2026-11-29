@@ -41,7 +41,7 @@ export async function apiRequest(
     try {
         response = await fetch(url, { ...init, headers })
     } catch {
-        throw new Error('Kunne ikke koble til serveren. Prøv igjen.')
+        throw new Error('Could not connect to the server. Try again.')
     }
 
     // Login failures must stay on the login form instead of reloading the page.
@@ -52,11 +52,11 @@ export async function apiRequest(
             clearStoredAuth()
             window.location.href = '/login'
         }
-        throw new Error('Logg inn på nytt for å fortsette.')
+        throw new Error('Sign in again to continue.')
     }
 
     if (!response.ok) {
-        const fallback = response.status === 403 ? 'Du har ikke tilgang til denne handlingen.' : fallbackMessage
+        const fallback = response.status === 403 ? 'You do not have permission to perform this action.' : fallbackMessage
         throw new Error(await getErrorMessage(response, fallback))
     }
 

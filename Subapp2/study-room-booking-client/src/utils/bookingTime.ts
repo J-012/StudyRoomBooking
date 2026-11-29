@@ -4,6 +4,14 @@ import { formatLocalDate } from './dateFormatting'
 export const SLOT_MINUTES = 15
 export const MIN_BOOKING_MINUTES = 15
 export const MAX_BOOKING_MINUTES = 180
+export const MAX_ADVANCE_DAYS = 14
+
+/** Last bookable calendar date, inclusive, in the local time zone. */
+export function latestBookingDate(today: Date = new Date()): string {
+    const lastDay = new Date(today)
+    lastDay.setDate(lastDay.getDate() + MAX_ADVANCE_DAYS)
+    return formatLocalDate(lastDay)
+}
 
 /** Formats minutes since midnight as HH:mm. */
 function formatMinutes(total: number): string {
@@ -101,6 +109,7 @@ export function validateBookingTimes(date: string, start: string, end: string): 
     if (duration < MIN_BOOKING_MINUTES || duration > MAX_BOOKING_MINUTES) {
         return 'A booking must last between 15 minutes and 3 hours.'
     }
+    if (date > latestBookingDate()) return `You can book up to ${MAX_ADVANCE_DAYS} days in advance.`
     if (new Date(`${date}T${start}`).getTime() < Date.now()) return 'The start time cannot be in the past.'
     return ''
 }
