@@ -25,7 +25,7 @@ public class AmenitiesController(IAmenityService service, ILogger<AmenitiesContr
         if (error is null) logger.LogInformation("Amenity {AmenityId} created.", input.Id);
         return BackToRooms(returnRoomId);
     }
-
+    
     [HttpPost("Edit/{id:int}"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, [Bind("Name,Description")] Amenity input, [FromForm] int? returnRoomId)
     {
@@ -40,7 +40,7 @@ public class AmenitiesController(IAmenityService service, ILogger<AmenitiesContr
         if (error is null) logger.LogInformation("Amenity {AmenityId} updated.", id);
         return BackToRooms(returnRoomId);
     }
-
+    // POST Admin/Amenities/Delete/
     [HttpPost("Delete/{id:int}"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id, [FromForm] int? returnRoomId)
     {
@@ -50,7 +50,7 @@ public class AmenitiesController(IAmenityService service, ILogger<AmenitiesContr
         else logger.LogWarning("Amenity {AmenityId} deletion rejected: {Reason}", id, error);
         return BackToRooms(returnRoomId);
     }
-
+    // Returns the first validation error message, or a default message if none are found.
     private string FirstValidationError() => ModelState.Values
         .SelectMany(value => value.Errors)
         .Select(error => error.ErrorMessage)

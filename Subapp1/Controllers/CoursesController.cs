@@ -7,19 +7,22 @@ namespace StudyRoomBooking.Controllers;
 
 public class CoursesController(ICourseService courseService, ILogger<CoursesController> logger) : Controller
 {
+    // GET: /Courses
     [HttpGet]
     public async Task<IActionResult> Index() => View(await courseService.GetAllAsync());
 
     [Authorize(Roles = "Admin")]
     [HttpGet("/Admin/Courses")]
+    // GET: /Admin/Courses
     public async Task<IActionResult> AdminIndex() => CourseView("Index", await courseService.GetAllAsync());
 
     [Authorize(Roles = "Admin")]
     [HttpGet("/Admin/Courses/Create")]
     public IActionResult AdminCreate() => CourseView("Create");
-
+    // POST Admin/Courses/Create
     [Authorize(Roles = "Admin")]
     [HttpPost("/Admin/Courses/Create"), ValidateAntiForgeryToken]
+    // Create a new course. Returns the form with errors if validation fails.
     public async Task<IActionResult> AdminCreate([Bind("CourseCode,Name,Description")] Course course)
     {
         if (!ModelState.IsValid) return CourseView("Create", course);
@@ -36,7 +39,7 @@ public class CoursesController(ICourseService courseService, ILogger<CoursesCont
         TempData["Success"] = "Course created successfully!";
         return RedirectToAction(nameof(AdminIndex));
     }
-
+    // GET Admin/Courses
     [Authorize(Roles = "Admin")]
     [HttpGet("/Admin/Courses/Edit")]
     public async Task<IActionResult> AdminEdit(string courseCode)
@@ -44,7 +47,7 @@ public class CoursesController(ICourseService courseService, ILogger<CoursesCont
         var course = await courseService.GetByCourseCodeAsync(courseCode);
         return course is null ? NotFound() : CourseView("Edit", course);
     }
-
+    // POST Admin/Courses/Edit
     [Authorize(Roles = "Admin")]
     [HttpPost("/Admin/Courses/Edit"), ValidateAntiForgeryToken]
     public async Task<IActionResult> AdminEdit(string courseCode, [Bind("CourseCode,Name,Description")] Course input)
@@ -68,7 +71,7 @@ public class CoursesController(ICourseService courseService, ILogger<CoursesCont
         TempData["Success"] = "Course updated successfully!";
         return RedirectToAction(nameof(AdminIndex));
     }
-
+    // POST Admin/Courses/Delete
     [Authorize(Roles = "Admin")]
     [HttpPost("/Admin/Courses/Delete"), ValidateAntiForgeryToken]
     public async Task<IActionResult> AdminDelete(string courseCode)
