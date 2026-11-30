@@ -8,7 +8,7 @@ import { useAuth } from '../context/useAuth'
 import { errorText } from '../utils/errorHandling'
 import AuthPageLayout from '../components/layout/AuthPageLayout'
 
-/** Login form for existing student and administrator accounts. */
+// Login form for existing student and administrator accounts.
 export default function LoginPage() {
     const [userId, setUserId] = useState('')
     const [password, setPassword] = useState('')

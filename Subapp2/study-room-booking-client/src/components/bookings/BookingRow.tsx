@@ -11,7 +11,7 @@ interface BookingRowProps {
     onDelete: () => void
 }
 
-/** Displays one booking and its permitted management actions. */
+// Displays one booking and its permitted management actions.
 export default function BookingRow({
     booking,
     busy,

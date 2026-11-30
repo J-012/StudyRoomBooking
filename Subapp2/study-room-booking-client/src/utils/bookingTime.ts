@@ -6,14 +6,14 @@ export const MAX_BOOKING_MINUTES = 180
 
 const quarterHourTimePattern = /^(?:[01]\d|2[0-3]):(?:00|15|30|45)$/
 
-/** Last bookable calendar date, inclusive, in the local time zone. */
+// Last bookable calendar date, inclusive
 export function latestBookingDate(today: Date = new Date()): string {
     const lastDay = new Date(today)
     lastDay.setDate(lastDay.getDate() + MAX_ADVANCE_DAYS)
     return formatLocalDate(lastDay)
 }
 
-/** Formats a local time as HH:mm for HTML time inputs. */
+// Formats a local time
 function formatInputTime(date: Date): string {
     const hours = String(date.getHours()).padStart(2, '0')
     const minutes = String(date.getMinutes()).padStart(2, '0')
@@ -21,7 +21,7 @@ function formatInputTime(date: Date): string {
     return `${hours}:${minutes}`
 }
 
-/** Returns the next quarter-hour and a one-hour default booking window. */
+// Returns the next quarter hour and a one hour default booking window.
 export function getDefaultBookingWindow() {
     const start = new Date()
     start.setSeconds(0, 0)
@@ -42,30 +42,30 @@ export function getDefaultBookingWindow() {
     }
 }
 
-/** Checks that all time fields are present and the end follows the start. */
+// Checks that all time fields are present and the end follows the start.
 export function hasOrderedBookingTimes(date: string, start: string, end: string): boolean {
     return isValidBookingDate(date) && isOnTimeSlot(start) && isOnTimeSlot(end) && end > start
 }
 
-/** Rejects missing or normalized dates such as February 30. */
+// Rejects missing or normalized dates
 function isValidBookingDate(date: string): boolean {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
     const day = new Date(`${date}T00:00`)
     return !Number.isNaN(day.getTime()) && formatLocalDate(day) === date
 }
 
-/** True when a time is on a 15-minute boundary. */
+// True when a time is on a 15-minute boundary.
 export function isOnTimeSlot(time: string): boolean {
     return quarterHourTimePattern.test(time)
 }
 
-/** Converts an HH:mm time to minutes after midnight. */
+// Converts an HH:mm time to minutes after midnight.
 export function toMinutes(time: string): number {
     const [hours, minutes] = time.split(':').map(Number)
     return hours * 60 + minutes
 }
 
-/** Mirrors server time rules for immediate feedback. The server remains authoritative. */
+// Mirrors server time rules for immediate feedback. The server remains authoritative.
 export function validateBookingTimes(date: string, start: string, end: string, now: Date = new Date()): string {
     if (!date) return 'Choose a booking date.'
     if (!isValidBookingDate(date)) {

@@ -49,7 +49,7 @@ public class BookingService : IBookingService
     {
         StudySession? session = await _bookingRepository.GetByIdAsync(id);
 
-        // Other people's bookings are treated as "not found" (404),
+        // Other people's bookings are treated as not found
         // so nobody can fetch them by guessing an id.
         if (session == null || !CanSee(session, currentUserId, isAdmin))
         {
@@ -211,8 +211,7 @@ public class BookingService : IBookingService
         return true;
     }
 
-    // Shared by update and delete. Returns null if the session does not exist,
-    // and throws if it belongs to someone else.
+    // Shared by update and delete. Returns null if the session does not exist
     private async Task<StudySession?> GetForManageAsync(
         int id,
         string currentUserId,
@@ -230,7 +229,6 @@ public class BookingService : IBookingService
     }
 
     // Shared by create and update. Throws ArgumentException if a rule is broken,
-    // otherwise returns the room.
     private async Task<Room> ValidateAsync(
         BookingRequestDto bookingDto,
         int? excludedSessionId,

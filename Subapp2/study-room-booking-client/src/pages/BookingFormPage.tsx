@@ -14,13 +14,13 @@ import { errorText } from '../utils/errorHandling'
 import type { Booking, BookingRequest } from '../types/Booking'
 import './BookingsPage.css'
 
-/** Loads an existing booking for a direct edit URL; new forms use room-overview parameters. */
+//Loads an existing booking for a direct edit URL; new forms use room-overview parameters.
 export default function BookingFormPage() {
     const { id } = useParams()
     return <BookingFormLoader key={id ?? 'new'} id={id} />
 }
 
-/** Remounts the loader when the requested booking changes. */
+//Remounts the loader when the requested booking changes.
 function BookingFormLoader({ id }: { id: string | undefined }) {
     const [params] = useSearchParams()
     const bookingId = id === undefined ? null : Number(id)
@@ -60,7 +60,7 @@ interface BookingEditorProps {
     locked: boolean
 }
 
-/** Initializes a booking from its saved values, including legacy bookings without courses. */
+// Initializes a booking from its saved values, including legacy bookings without courses.
 function initialForm(booking: Booking | null, params: URLSearchParams): BookingForm {
     if (booking === null) return createFormFromParams(params)
     return {
@@ -74,7 +74,7 @@ function initialForm(booking: Booking | null, params: URLSearchParams): BookingF
     }
 }
 
-/** Shares validation, availability and submit behavior between create and edit. */
+// Shares validation, availability and submit behavior between create and edit.
 function BookingEditor({ booking, params, locked }: BookingEditorProps) {
     const navigate = useNavigate()
     const [form, setForm] = useState(() => initialForm(booking, params))
@@ -90,7 +90,7 @@ function BookingEditor({ booking, params, locked }: BookingEditorProps) {
         setFormError('')
     }
 
-    /** Confirms current availability before saving, while the API enforces all rules. */
+    // Confirms current availability before saving, while the API enforces all rules.
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         if (saving) return

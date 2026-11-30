@@ -20,7 +20,7 @@ import SiteHeader from './components/layout/SiteHeader'
 import SiteFooter from './components/layout/SiteFooter'
 import { useAuth } from './context/useAuth'
 
-/** Defines public routes and protected student/admin routes in the shared layout. */
+// Defines public routes and protected student/admin routes in the shared layout.
 function App() {
     const { token } = useAuth()
     return (

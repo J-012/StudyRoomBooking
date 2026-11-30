@@ -4,7 +4,7 @@ import { deleteCourse, getCourses } from '../api/coursesApi'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { errorText } from '../utils/errorHandling'
 
-/** Administrator list page for courses. Create and edit use separate routes. */
+//Administrator list page for courses. Create and edit use separate routes.
 export default function CoursesPage() {
     const location = useLocation()
     const { data, loading, error: loadError, refresh } = useAsyncData(getCourses, 'Could not load courses.')
@@ -24,7 +24,7 @@ export default function CoursesPage() {
             setSaving(false)
         }
     }
-
+    // Renders the list of courses, with links to edit or delete each one.
     return (
         <main className="container py-5">
             <nav aria-label="Breadcrumb">

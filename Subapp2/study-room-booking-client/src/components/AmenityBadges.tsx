@@ -1,6 +1,6 @@
 import type { Amenity } from '../types/Amenity'
 
-/** Displays the facilities associated with a room in either room view. */
+// Displays the facilities associated with a room in either room view.
 export default function AmenityBadges({ amenities, className = '' }: { amenities: Amenity[], className?: string }) {
     if (amenities.length === 0) return null
     return (

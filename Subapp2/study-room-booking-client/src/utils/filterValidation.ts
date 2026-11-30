@@ -1,4 +1,4 @@
-/** An optional seat filter must be a whole number within the supported room capacity. */
+// An optional seat filter must be a whole number within the supported room capacity.
 export function validateSeatFilter(value: string): string {
     if (value === '') return ''
     const seats = Number(value)

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-/** Keeps time-dependent status labels current without reading the clock during render. */
+// Keeps time-dependent status labels current without reading the clock during render.
 export function useCurrentTime(intervalMs = 30_000): number {
     const [now, setNow] = useState(Date.now)
     useEffect(() => {

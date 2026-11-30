@@ -15,7 +15,7 @@ interface AuthContextValue {
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
-/** Gives components access to the current login and authentication actions. */
+// Gives components access to the current login and authentication actions.
 export function useAuth(): AuthContextValue {
     const context = useContext(AuthContext)
     if (!context) throw new Error('useAuth must be used within an AuthProvider')

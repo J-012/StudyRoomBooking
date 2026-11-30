@@ -11,7 +11,7 @@ async function loadCourseForm(code: string | null): Promise<Course | null> {
     return getCourse(code)
 }
 
-/** Creates or edits a course on a dedicated page. */
+// Creates or edits a course on a dedicated page.
 export default function CourseFormPage() {
     const { code } = useParams()
     const navigate = useNavigate()
@@ -61,7 +61,7 @@ export default function CourseFormPage() {
     }
 
     const isEditing = code !== undefined
-
+    // Renders the form for creating or editing a course.
     return (
         <main className="container py-5" style={{ maxWidth: 760 }}>
             <nav aria-label="Breadcrumb">

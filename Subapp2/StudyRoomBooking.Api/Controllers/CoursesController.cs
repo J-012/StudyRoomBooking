@@ -11,6 +11,7 @@ namespace StudyRoomBooking.Api.Controllers;
 [Authorize]
 public class CoursesController(ICourseService service, ILogger<CoursesController> logger) : ControllerBase
 {
+    // GET
     [HttpGet, AllowAnonymous]
     public async Task<ActionResult<List<CourseDto>>> GetAll() => Ok(await service.GetAllAsync());
 
@@ -20,7 +21,7 @@ public class CoursesController(ICourseService service, ILogger<CoursesController
         var course = await service.GetByCodeAsync(code);
         return course == null ? NotFound() : Ok(course);
     }
-
+    // POST
     [HttpPost, Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<CourseDto>> Create(CreateCourseDto request)
     {
@@ -28,7 +29,7 @@ public class CoursesController(ICourseService service, ILogger<CoursesController
         logger.LogInformation("Course {CourseCode} created.", course.CourseCode);
         return CreatedAtAction(nameof(GetByCode), new { code = course.CourseCode }, course);
     }
-
+    // PUT
     [HttpPut("{code}"), Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Update(string code, UpdateCourseDto request)
     {
@@ -36,7 +37,7 @@ public class CoursesController(ICourseService service, ILogger<CoursesController
         logger.LogInformation("Course {CourseCode} updated.", code);
         return NoContent();
     }
-
+    // DELETE
     [HttpDelete("{code}"), Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(string code)
     {

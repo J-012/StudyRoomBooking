@@ -3,7 +3,6 @@ using StudyRoomBooking.Api.DTOs;
 namespace StudyRoomBooking.Api.Services;
 
 // Update/Delete return false when the amenity does not exist 
-// Broken rules throw ArgumentException
 public interface IAmenityService
 {
     Task<List<AmenityDto>> GetAllAsync();

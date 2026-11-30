@@ -4,6 +4,7 @@ using StudyRoomBooking.Api.Repositories;
 
 namespace StudyRoomBooking.Api.Services;
 
+// Service for managing buildings in the system.
 public class BuildingService : IBuildingService
 {
     private readonly IBuildingRepository _buildingRepository;

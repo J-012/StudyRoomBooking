@@ -1,4 +1,4 @@
-/** Keeps internal destinations across login and registration; rejects external redirects. */
+// Keeps internal destinations across login and registration; rejects external redirects.
 export function getReturnPath(params: URLSearchParams): string | null {
     const path = params.get('returnTo')
     if (!path || !path.startsWith('/') || path.startsWith('//') || path.includes('\\')) return null
@@ -11,7 +11,7 @@ export function getReturnPath(params: URLSearchParams): string | null {
     }
 }
 
-/** Builds an auth URL while preserving the chosen room and time. */
+// Builds an auth URL while preserving the chosen room and time.
 export function authPath(page: '/login' | '/register', destination: string | null): string {
     return destination ? `${page}?${new URLSearchParams({ returnTo: destination })}` : page
 }

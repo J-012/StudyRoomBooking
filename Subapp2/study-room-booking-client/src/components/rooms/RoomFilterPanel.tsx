@@ -26,7 +26,7 @@ interface RoomFilterPanelProps {
     resetFilters: () => void
 }
 
-/** Presents search, availability, date, time, building, and capacity filters. */
+// Presents search, availability, date, time, building, and capacity filters.
 export default function RoomFilterPanel({ filters, buildings, minDate, maxDate, timeError, capacityError, updateFilter, resetFilters }: RoomFilterPanelProps) {
     const [showAllBuildings, setShowAllBuildings] = useState(false)
     const { search, buildingId, minCapacity, date, start, end, status } = filters

@@ -1,7 +1,7 @@
 import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 
-/** Main navigation matches the MVC header while keeping client-side routing. */
+// Main navigation matches the MVC header while keeping client-side routing.
 export default function SiteHeader() {
   const { isAuthenticated, isAdmin, fullName, userId, logout } = useAuth();
 
@@ -41,6 +41,7 @@ export default function SiteHeader() {
               </div>
 
               {isAuthenticated ? (
+                // User is logged in, droppdown show user settings only shows admin links if the user is an admin.
                 <div className="dropdown">
                   <button
                     type="button"
@@ -96,6 +97,7 @@ export default function SiteHeader() {
                   </ul>
                 </div>
               ) : (
+                // User is not logged in, show login and register links
                 <div className="d-flex flex-column flex-lg-row gap-2">
                   <Link className="btn btn-outline-secondary" to="/">
                     Log in

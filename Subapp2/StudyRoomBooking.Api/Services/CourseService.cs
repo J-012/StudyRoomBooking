@@ -45,6 +45,7 @@ public class CourseService(ICourseRepository repository) : ICourseService
         return ToDto(course);
     }
 
+    // Updates the name and description of an existing course.
     public async Task<bool> UpdateAsync(string code, UpdateCourseDto request)
     {
         var course = await repository.GetByCodeAsync(Normalize(code));

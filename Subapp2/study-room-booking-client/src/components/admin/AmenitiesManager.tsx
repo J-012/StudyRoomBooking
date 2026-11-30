@@ -11,7 +11,7 @@ interface AmenitiesManagerProps {
 
 const emptyForm: AmenityRequest = { name: '', description: '' }
 
-/** Provides amenity CRUD inside the room administration page. */
+// Provides amenity CRUD inside the room administration page.
 export default function AmenitiesManager({ amenities, refresh }: AmenitiesManagerProps) {
     const [form, setForm] = useState<AmenityRequest>(emptyForm)
     const [editingId, setEditingId] = useState<number | null>(null)
@@ -33,7 +33,7 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
         setError('')
         setSuccess('')
     }
-
+    // Handles form submission for creating or updating an amenity.
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         if (saving) return
@@ -61,7 +61,7 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
             setSaving(false)
         }
     }
-
+    // Handles the deletion of an amenity after user confirmation.
     async function handleDelete(amenity: Amenity) {
         if (saving || !window.confirm(`Delete "${amenity.name}"?`)) return
         setSaving(true)
@@ -78,7 +78,7 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
             setSaving(false)
         }
     }
-
+    // Renders the amenities management section
     return (
         <section id="amenities" className="mt-5" aria-labelledby="amenities-heading">
             <header className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
@@ -127,7 +127,7 @@ export default function AmenitiesManager({ amenities, refresh }: AmenitiesManage
                     </fieldset>
                 </form>
             )}
-
+            
             {amenities.length === 0 ? (
                 <p className="text-secondary">No facilities registered yet.</p>
             ) : (

@@ -18,7 +18,7 @@ import type { RoomFilters } from '../components/rooms/RoomFilterPanel'
 
 import './RoomOverviewPage.css'
 
-/** Loads the room catalogue and buildings used by the room filters. */
+//Loads the room catalogue and buildings used by the room filters.
 async function loadRoomOverview() {
     const [rooms, buildings] = await Promise.all([getRooms(), getBuildings()])
     return { rooms, buildings }
@@ -28,7 +28,7 @@ function createDefaultFilters(): RoomFilters {
     return { search: '', buildingId: 0, minCapacity: '', ...getDefaultBookingWindow(), status: 'all' }
 }
 
-/** Displays rooms using Subapp1's filters, building groups, and progressive loading. */
+//Displays rooms using Subapp1's filters, building groups, and progressive loading.
 export default function RoomOverviewPage() {
     const { isAuthenticated } = useAuth()
     const [params] = useSearchParams()

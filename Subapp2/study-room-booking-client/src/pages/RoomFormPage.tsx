@@ -17,7 +17,7 @@ interface RoomFormData {
 
 const emptyForm: RoomRequest = { roomNumber: '', buildingId: 0, capacity: 1, amenityIds: [] }
 
-/** Loads rooms and their selectable relationships for a new/edit room page. */
+//Loads rooms and their selectable relationships for a new/edit room page.
 async function loadRoomFormData(roomId: number | null): Promise<RoomFormData> {
     if (roomId !== null && (!Number.isSafeInteger(roomId) || roomId <= 0)) {
         throw new Error('Invalid room.')
@@ -31,7 +31,7 @@ async function loadRoomFormData(roomId: number | null): Promise<RoomFormData> {
     return { room, buildings, amenities }
 }
 
-/** Creates or edits a room on its own admin page. */
+//Creates or edits a room on its own admin page.
 export default function RoomFormPage() {
     const { id } = useParams()
     const navigate = useNavigate()

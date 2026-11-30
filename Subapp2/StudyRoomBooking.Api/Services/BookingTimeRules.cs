@@ -1,6 +1,6 @@
 namespace StudyRoomBooking.Api.Services;
 
-/// <summary>Shared time-window policy for room availability, booking creation and editing.</summary>
+// Shared time-window policy for room availability, booking creation and editing
 public static class BookingTimeRules
 {
     private const int SlotMinutes = 15;

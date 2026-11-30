@@ -3,13 +3,13 @@ import { apiRequest } from './apiClient'
 
 const url = '/api/amenities'
 
-/** Retrieves amenities from the API. */
+//Retrieves amenities from the API.
 export async function getAmenities(): Promise<Amenity[]> {
     const response = await apiRequest(url, 'Could not load facilities.')
     return response.json()
 }
 
-/** Creates an amenity. */
+// Creates an amenity.
 export async function createAmenity(request: AmenityRequest): Promise<Amenity> {
     const response = await apiRequest(url, 'Could not create facility.', {
         method: 'POST',
@@ -18,7 +18,7 @@ export async function createAmenity(request: AmenityRequest): Promise<Amenity> {
     return response.json()
 }
 
-/** Updates the selected amenity. */
+// Updates the selected amenity.
 export async function updateAmenity(id: number, request: AmenityRequest): Promise<void> {
     await apiRequest(`${url}/${id}`, 'Could not update facility.', {
         method: 'PUT',
@@ -26,7 +26,7 @@ export async function updateAmenity(id: number, request: AmenityRequest): Promis
     })
 }
 
-/** Deletes the selected amenity. */
+// Deletes the selected amenity.
 export async function deleteAmenity(id: number): Promise<void> {
     await apiRequest(`${url}/${id}`, 'Could not delete facility.', { method: 'DELETE' })
 }

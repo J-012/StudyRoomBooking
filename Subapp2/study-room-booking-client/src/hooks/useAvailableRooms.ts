@@ -21,7 +21,7 @@ interface AvailabilityResult {
 
 const noRooms: Room[] = []
 
-/** Checks availability for a time window and ignores outdated responses. */
+//Checks availability for a time window
 export function useAvailableRooms(date: string, start: string, end: string, excludeId?: number) {
     const [result, setResult] = useState<AvailabilityResult | null>(null)
     const [revision, setRevision] = useState(0)
@@ -29,7 +29,7 @@ export function useAvailableRooms(date: string, start: string, end: string, excl
     const validationError = validateBookingTimes(date, start, end, new Date(now))
     const valid = validationError === ''
 
-    // A new query identity invalidates previous results, even if the user returns to an earlier time.
+    // A new query identity invalidates previous results
     const query = useMemo(() => ({ date, start, end, excludeId, revision }), [date, start, end, excludeId, revision])
 
     useEffect(() => {
@@ -54,7 +54,7 @@ export function useAvailableRooms(date: string, start: string, end: string, excl
 
     const current = valid && result?.query === query ? result : null
 
-    /** Invalidates the cached result after a booking changes. */
+    // Invalidates the cached result after a booking changes.
     function refresh() {
         setRevision(value => value + 1)
     }

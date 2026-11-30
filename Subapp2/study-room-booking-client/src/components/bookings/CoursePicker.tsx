@@ -11,7 +11,7 @@ interface CoursePickerProps {
     onRetry: () => void
 }
 
-/** Selects up to three courses and keeps selected courses visible while searching. */
+// Selects up to three courses and keeps selected courses visible while searching.
 export default function CoursePicker({ courses, value, loading, error, onChange, onRetry }: CoursePickerProps) {
     const [search, setSearch] = useState('')
     const query = search.trim().toLowerCase()
@@ -20,7 +20,7 @@ export default function CoursePicker({ courses, value, loading, error, onChange,
     const options = [...selected, ...matching.filter(course => !value.includes(course.courseCode))]
     const limitReached = value.length >= MAX_BOOKING_COURSES
 
-    /** Removing a selected course is always allowed, even when the limit is reached. */
+    // Removing a selected course is always allowed, even when the limit is reached.
     function toggleCourse(code: string) {
         if (value.includes(code)) onChange(value.filter(item => item !== code))
         else if (!limitReached) onChange([...value, code])

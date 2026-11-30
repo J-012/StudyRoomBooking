@@ -4,7 +4,7 @@ import { deleteBuilding, getBuildings } from '../api/buildingsApi'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { errorText } from '../utils/errorHandling'
 
-/** Administrator list page for buildings. Create and edit use separate routes. */
+// Administrator list page for buildings. Create and edit use separate routes.
 export default function BuildingsPage() {
     const location = useLocation()
     const { data, loading, error: loadError, refresh } = useAsyncData(getBuildings, 'Could not load buildings.')
@@ -24,7 +24,7 @@ export default function BuildingsPage() {
             setSaving(false)
         }
     }
-
+    // Renders the list of buildings, with links to edit or delete each one.
     return (
         <main className="container py-5">
             <nav aria-label="Breadcrumb">

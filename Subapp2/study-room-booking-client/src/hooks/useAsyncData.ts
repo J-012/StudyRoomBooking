@@ -7,7 +7,7 @@ interface LoadResult<T> {
     error: string
 }
 
-/** Loads data on mount and refresh, ignoring obsolete results. Pass a stable load function. */
+//Loads data on mount and refresh
 export function useAsyncData<T>(load: () => Promise<T>, fallback: string) {
     const [revision, setRevision] = useState(0)
     const [result, setResult] = useState<LoadResult<T> | null>(null)
@@ -29,7 +29,7 @@ export function useAsyncData<T>(load: () => Promise<T>, fallback: string) {
     // Previous data must not appear as a current result during a refresh.
     const current = result?.request === request ? result : null
 
-    /** Requests a new load without treating a refresh failure as a mutation failure. */
+    // Requests a new load of data
     function refresh() {
         setRevision(value => value + 1)
     }

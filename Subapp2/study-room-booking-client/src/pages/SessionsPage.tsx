@@ -31,7 +31,7 @@ async function loadSessionBrowseData(): Promise<SessionBrowseData> {
     return { sessions, buildings, courses }
 }
 
-/** Lists public study sessions and supports the same filters as Subapp1. */
+//Lists public study sessions and supports the same filters as Subapp1.
 export default function SessionsPage() {
     const { isAuthenticated } = useAuth()
     const { data, loading, error: loadError, refresh } = useAsyncData(

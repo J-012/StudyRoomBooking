@@ -34,7 +34,7 @@ interface BookingFormPanelProps {
     cancelEditing: () => void
 }
 
-/** Presents the booking form; data loading and mutations remain in the page. */
+// Presents the booking form; data loading and mutations remain in the page.
 export default function BookingFormPanel({ form, isEditing, roomsLoading, timeError,
     locked, roomLabel, changeHref,
     selectedRoomId, availabilityReady, availabilityError, refreshAvailability, availableRooms, saving,
@@ -50,9 +50,9 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timeEr
         || (coursesLoading ? 'Wait until courses have loaded.' : '')
         || (coursesError ? 'Courses could not be loaded. Try again.' : '')
         || (courses.length === 0 ? 'No courses are registered. Contact an administrator.' : '')
+    // Sorts the selected room to the top of the list, then by room number.
     const orderedRooms = [...availableRooms].sort((a, b) =>
         Number(b.id === selectedRoomId) - Number(a.id === selectedRoomId))
-
     return (
         <aside
             className={`card booking-panel sticky-panel ${isEditing ? 'is-editing' : ''}`}
@@ -79,6 +79,7 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timeEr
                 >
                     <fieldset disabled={saving} className="d-flex flex-column gap-3">
                         {locked ? (
+                            // room and time are locked, so a summary is shown instead of inputs
                             <div className="border rounded p-3 bg-light">
                                 <div className="d-flex justify-content-between align-items-start gap-3">
                                     <div>
@@ -102,6 +103,7 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timeEr
                                 <ValidationMessage id="booking-time-error" message={timeError} className="form-hint text-danger mt-2" />
                             </div>
                         ) : (
+                            // room and time are editable, so inputs are shown
                             <>
                                 <div>
                                     <label className="form-label" htmlFor="date">Date</label>
@@ -150,6 +152,7 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timeEr
                         {!locked && (
                             <div>
                                 {roomLocked ? (
+                                    // room is locked, so a summary is displayed
                                     <div className="border rounded p-3 bg-light">
                                         <div className="small text-secondary mb-1">Selected room</div>
                                         <div className="fw-semibold">
@@ -163,6 +166,7 @@ export default function BookingFormPanel({ form, isEditing, roomsLoading, timeEr
                                         )}
                                     </div>
                                 ) : (
+                                    //User picks on of the available rooms. 
                                     <>
                                         <span className="form-label d-block">
                                             Available rooms

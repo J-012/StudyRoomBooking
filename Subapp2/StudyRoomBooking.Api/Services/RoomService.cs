@@ -22,7 +22,7 @@ public class RoomService : IRoomService
         _amenityRepository = amenityRepository;
         _buildingRepository = buildingRepository;
     }
-
+    // Returns all rooms in the system, regardless of availability.
     public async Task<List<RoomDto>> GetAllAsync()
     {
         List<Room> rooms = await _roomRepository.GetAllAsync();
@@ -49,6 +49,7 @@ public class RoomService : IRoomService
             .ToList();
     }
 
+    // Returns the room with the given ID, or null if it does not exist.
     public async Task<RoomDto?> GetByIdAsync(int id)
     {
         Room? room = await _roomRepository.GetByIdAsync(id);
@@ -66,7 +67,7 @@ public class RoomService : IRoomService
 
         return createdRoom.ToDto();
     }
-
+    // Updates the room with the given ID, or returns false if it does not exist.
     public async Task<bool> UpdateAsync(int id, RoomRequestDto roomDto)
     {
         Room? room = await _roomRepository.GetByIdAsync(id);
@@ -82,7 +83,7 @@ public class RoomService : IRoomService
 
         return true;
     }
-
+    // Deletes the room with the given ID, or returns false if it does not exist.
     public async Task<bool> DeleteAsync(int id)
     {
         Room? room = await _roomRepository.GetByIdAsync(id);

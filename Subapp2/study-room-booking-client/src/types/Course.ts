@@ -1,4 +1,4 @@
-/** A course with its stable academic identifier. */
+// A course with its stable academic identifier.
 export interface Course {
     courseCode: string
     name: string

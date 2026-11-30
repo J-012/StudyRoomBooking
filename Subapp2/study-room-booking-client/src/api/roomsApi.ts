@@ -3,19 +3,19 @@ import { apiRequest } from './apiClient'
 
 const url = '/api/rooms'
 
-/** Retrieves rooms from the API. */
+// Retrieves rooms from the API.
 export async function getRooms(): Promise<Room[]> {
     const response = await apiRequest(url, 'Could not load rooms.')
     return response.json()
 }
 
-/** Retrieves one room for the administration form. */
+// Retrieves one room for the administration form.
 export async function getRoom(id: number): Promise<Room> {
     const response = await apiRequest(`${url}/${id}`, 'Could not load room.')
     return response.json()
 }
 
-/** Retrieves free rooms; excludes the current booking when editing. */
+// Retrieves free rooms; excludes the current booking when editing.
 export async function getAvailableRooms(
     startTime: string,
     endTime: string,
@@ -35,7 +35,7 @@ export async function getAvailableRooms(
     return response.json()
 }
 
-/** Creates a room. */
+// Creates a room.
 export async function createRoom(request: RoomRequest): Promise<Room> {
     const response = await apiRequest(url, 'Could not create room.', {
         method: 'POST',
@@ -44,7 +44,7 @@ export async function createRoom(request: RoomRequest): Promise<Room> {
     return response.json()
 }
 
-/** Updates the selected room. */
+// Updates the selected room.
 export async function updateRoom(id: number, request: RoomRequest): Promise<void> {
     await apiRequest(`${url}/${id}`, 'Could not update room.', {
         method: 'PUT',
@@ -52,7 +52,7 @@ export async function updateRoom(id: number, request: RoomRequest): Promise<void
     })
 }
 
-/** Deletes the selected room. */
+// Deletes the selected room.
 export async function deleteRoom(id: number): Promise<void> {
     await apiRequest(`${url}/${id}`, 'Could not delete room.', { method: 'DELETE' })
 }

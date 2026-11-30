@@ -2,7 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace StudyRoomBooking.Api.Models;
 
-/// <summary>A course that students can associate with their study sessions.</summary>
 public class Course
 {
     [Key, Required, StringLength(20)]

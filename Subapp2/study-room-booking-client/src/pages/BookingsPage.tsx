@@ -8,7 +8,7 @@ import BookingRow from '../components/bookings/BookingRow'
 import { errorText } from '../utils/errorHandling'
 import './BookingsPage.css'
 
-/** Displays the user's schedule (all bookings for administrators). */
+// Displays the user's schedule
 export default function BookingsPage() {
     const [params] = useSearchParams()
     // Old room links remain valid after separating the form and list.
@@ -37,7 +37,7 @@ function BookingList() {
         }
     }, [data, now, isAdmin])
 
-    /** Deletes a booking and reloads the list independently of the mutation. */
+    // Deletes a booking and reloads the list independently of the mutation.
     async function handleDelete(id: number) {
         if (saving || loading || !window.confirm('Do you want to delete this booking?')) return
         setSaving(true)
@@ -53,7 +53,7 @@ function BookingList() {
             setSaving(false)
         }
     }
-
+    // Renders the list of bookings, with a separate section for past sessions.
     return (
         <main className="container py-5">
             <header className="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">

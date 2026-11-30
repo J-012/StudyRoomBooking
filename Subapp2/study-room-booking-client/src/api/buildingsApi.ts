@@ -3,19 +3,19 @@ import { apiRequest } from './apiClient'
 
 const url = '/api/buildings'
 
-/** Retrieves buildings from the API. */
+// Retrieves buildings from the API.
 export async function getBuildings(): Promise<Building[]> {
     const response = await apiRequest(url, 'Could not load buildings.')
     return response.json()
 }
 
-/** Retrieves one building for the administration form. */
+// Retrieves one building for the administration form.
 export async function getBuilding(id: number): Promise<Building> {
     const response = await apiRequest(`${url}/${id}`, 'Could not load building.')
     return response.json()
 }
 
-/** Creates a building. */
+// Creates a building.
 export async function createBuilding(request: BuildingRequest): Promise<Building> {
     const response = await apiRequest(url, 'Could not create building.', {
         method: 'POST',
@@ -24,7 +24,7 @@ export async function createBuilding(request: BuildingRequest): Promise<Building
     return response.json()
 }
 
-/** Updates the selected building. */
+// Updates the selected building.
 export async function updateBuilding(id: number, request: BuildingRequest): Promise<void> {
     await apiRequest(`${url}/${id}`, 'Could not update building.', {
         method: 'PUT',
@@ -32,7 +32,7 @@ export async function updateBuilding(id: number, request: BuildingRequest): Prom
     })
 }
 
-/** Deletes the selected building. */
+// Deletes the selected building.
 export async function deleteBuilding(id: number): Promise<void> {
     await apiRequest(`${url}/${id}`, 'Could not delete building.', { method: 'DELETE' })
 }

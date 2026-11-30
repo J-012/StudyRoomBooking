@@ -1,6 +1,6 @@
 import type { Booking } from '../types/Booking'
 
-/** Displays compact course labels while retaining full names for accessibility. */
+// Displays compact course labels
 export default function BookingCourseBadges({ booking, className = '' }: { booking: Booking, className?: string }) {
     if (booking.courses.length === 0 && !booking.subject) return null
 

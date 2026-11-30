@@ -2,7 +2,7 @@ import type { AuthResponse } from '../types/Auth'
 
 export const authStorageKey = 'auth'
 
-/** Reads the unverified JWT expiry for client-side session management only. */
+//Reads the unverified JWT expiry for client side 
 export function getTokenExpiry(token: string): number | null {
     try {
         const payload = token.split('.')[1]
@@ -16,7 +16,7 @@ export function getTokenExpiry(token: string): number | null {
     }
 }
 
-/** Reads the stored login, ignoring incomplete or expired credentials. */
+//Reads the stored login
 export function readStoredAuth(): AuthResponse | null {
     try {
         const raw = localStorage.getItem(authStorageKey)
@@ -37,12 +37,12 @@ export function readStoredAuth(): AuthResponse | null {
     }
 }
 
-/** Persists the authentication response for subsequent page visits. */
+//Persists the authentication response for subsequent page visits.
 export function storeAuth(auth: AuthResponse): void {
     localStorage.setItem(authStorageKey, JSON.stringify(auth))
 }
 
-/** Removes the locally stored authentication response. */
+// Removes the locally stored authentication response.
 export function clearStoredAuth(): void {
     localStorage.removeItem(authStorageKey)
 }

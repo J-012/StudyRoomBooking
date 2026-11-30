@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace StudyRoomBooking.Api.DTOs;
 
+
 public class RegisterDto
 {
     [Display(Name = "Username")]

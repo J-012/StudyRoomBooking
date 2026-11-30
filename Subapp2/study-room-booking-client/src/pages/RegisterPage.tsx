@@ -9,7 +9,7 @@ import { isValidEmail, validateRegistrationPassword, validateUsername } from '..
 import { errorText } from '../utils/errorHandling'
 import AuthPageLayout from '../components/layout/AuthPageLayout'
 
-/** Registration form matching the login-first home design. */
+// Registration form matching the login-first home design.
 export default function RegisterPage() {
     const [userId, setUserId] = useState('')
     const [fullName, setFullName] = useState('')

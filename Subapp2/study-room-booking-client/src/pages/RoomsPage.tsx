@@ -14,7 +14,7 @@ import "./RoomsPage.css";
 
 const emptyRooms: Room[] = [];
 
-/** Loads room data together with its selectable relationships. */
+//Loads room data together with its selectable relationships.
 async function loadRoomData() {
   const [rooms, buildings, amenities] = await Promise.all([
     getRooms(),
@@ -24,7 +24,7 @@ async function loadRoomData() {
   return { rooms, buildings, amenities };
 }
 
-/** Admin page for room management, including building and amenity relationships. */
+//Admin page for room management, including building and amenity relationships.
 export default function RoomsPage() {
   const location = useLocation();
   const [saving, setSaving] = useState(false);
@@ -84,7 +84,7 @@ export default function RoomsPage() {
     setVisibleRoomCount(9);
   }
 
-  /** Deletes a confirmed room and updates the list after the API succeeds. */
+  //Deletes a confirmed room and updates the list after the API succeeds.
   async function handleDelete(id: number) {
     if (saving || loading || !data || !window.confirm("Delete this room?"))
       return;

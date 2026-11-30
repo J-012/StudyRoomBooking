@@ -39,7 +39,6 @@ builder.Services
     .AddDefaultTokenProviders();
 
 // The local demonstration uses an ephemeral signing key unless a key is explicitly configured.
-// Deployments must supply Jwt__Key through environment variables or a secret store.
 string? configuredKey = builder.Configuration["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(configuredKey))
 {

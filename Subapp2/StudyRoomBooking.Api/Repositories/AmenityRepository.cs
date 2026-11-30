@@ -3,7 +3,7 @@ using StudyRoomBooking.Api.DAL;
 using StudyRoomBooking.Api.Models;
 
 namespace StudyRoomBooking.Api.Repositories;
-
+// Repository for managing amenities in the database.
 public class AmenityRepository : IAmenityRepository
 {
     private readonly StudyRoomBookingDbContext _context;

@@ -12,7 +12,7 @@ interface RoomCardProps {
     timeLabel: string
 }
 
-/** Renders the capacity icon. */
+// Renders the capacity icon.
 function PeopleIcon() {
     return (
         <svg
@@ -34,7 +34,7 @@ function PeopleIcon() {
     )
 }
 
-/** Presents the current availability status. */
+// Presents the current availability status.
 function StatusBadge({ status }: { status: RoomStatus }) {
     if (status === null) return null
 
@@ -52,7 +52,7 @@ function StatusBadge({ status }: { status: RoomStatus }) {
     )
 }
 
-/** Displays one room and the action appropriate to its availability. */
+// Displays one room and the action appropriate to its availability.
 export default function RoomCard({ room, status, isAuthenticated, bookingHref, timeLabel }: RoomCardProps) {
     return (
         <article className={`room-card ${status === 'busy' ? 'is-busy' : ''}`}>

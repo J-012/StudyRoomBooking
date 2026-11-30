@@ -15,7 +15,7 @@ const quarterHourOptions = Array.from({ length: 96 }, (_, index) => {
     return `${hoursText}:${minutesText}`
 })
 
-/** Allows choosing a time only from 15-minute increments. */
+// Allows choosing a time only from 15-minute increments.
 export default function TimeSelect({ id, value, onChange, required = false, placeholder, invalid = false, describedBy }: TimeSelectProps) {
     return (
         <select id={id} className="form-select" value={value} required={required} aria-invalid={invalid} aria-describedby={describedBy}

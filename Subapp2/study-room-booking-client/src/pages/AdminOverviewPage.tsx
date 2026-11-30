@@ -28,7 +28,7 @@ const sections = [
     },
 ]
 
-/** Admin entry page with the same resource links as Subapp1. */
+// Admin entry page with the same layout as the student overview, but with links to admin-only pages.
 export default function AdminOverviewPage() {
     return (
         <main className="container py-4 py-lg-5">

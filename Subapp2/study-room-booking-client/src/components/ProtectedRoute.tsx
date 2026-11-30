@@ -8,7 +8,7 @@ interface ProtectedRouteProps {
     adminOnly?: boolean
 }
 
-/** Redirects unauthorized visitors. The API independently enforces authorization. */
+// Redirects unauthorized visitors. The API independently enforces authorization.
 export default function ProtectedRoute({ children, adminOnly = false }: ProtectedRouteProps) {
     const { isAuthenticated, isAdmin } = useAuth()
 

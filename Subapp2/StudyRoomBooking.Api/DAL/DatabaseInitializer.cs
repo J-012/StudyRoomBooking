@@ -3,10 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using StudyRoomBooking.Api.Models;
 
 namespace StudyRoomBooking.Api.DAL;
-
-/// <summary>Applies migrations and initializes the roles and local demonstration account.</summary>
 public static class DatabaseInitializer
 {
+    // Initializes the database, applies migrations, and seeds roles and an admin user in development.
     public static async Task InitializeAsync(IServiceProvider services, IHostEnvironment environment)
     {
         using IServiceScope scope = services.CreateScope();
@@ -51,7 +50,7 @@ public static class DatabaseInitializer
             EnsureSucceeded(await userManager.AddToRoleAsync(adminUser, Roles.Admin));
         }
     }
-
+    // Throws an exception if the IdentityResult is not successful.
     private static void EnsureSucceeded(IdentityResult result)
     {
         if (!result.Succeeded)

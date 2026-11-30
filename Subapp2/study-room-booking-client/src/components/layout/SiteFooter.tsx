@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-/** Displays footer navigation for public and authenticated pages. */
+// Displays footer navigation for public and authenticated pages.
 export default function SiteFooter() {
     return (
         <footer className="footer">

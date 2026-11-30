@@ -6,6 +6,7 @@ namespace StudyRoomBooking.Api.Services;
 
 public class AmenityService : IAmenityService
 {
+    // Repository for managing amenities in the database.
     private readonly IAmenityRepository _amenityRepository;
 
     public AmenityService(IAmenityRepository amenityRepository)

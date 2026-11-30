@@ -1,9 +1,9 @@
-/** Checks the basic email shape before sending credentials to the API. */
+//Checks the basic email shape before sending credentials to the API.
 export function isValidEmail(email: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
 }
 
-/** Mirrors the current ASP.NET Identity password rules for registration. */
+//Mirrors the current ASP.NET Identity password rules for registration. 
 export function validateRegistrationPassword(password: string): string[] {
     const errors: string[] = []
     if (password.length < 8) errors.push('Password must be at least 8 characters.')
@@ -12,7 +12,7 @@ export function validateRegistrationPassword(password: string): string[] {
     return errors
 }
 
-/** Mirrors the default ASP.NET Identity username characters and registration length. */
+//Mirrors the default ASP.NET Identity username characters and registration length.
 export function validateUsername(username: string): string {
     const value = username.trim()
     if (value.length < 3 || value.length > 50) return 'Username must be between 3 and 50 characters.'

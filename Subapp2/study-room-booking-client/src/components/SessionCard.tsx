@@ -12,7 +12,7 @@ interface SessionCardProps {
     onLeave: () => void
 }
 
-/** Displays a study session and its participation controls. */
+// Displays a study session and its participation controls.
 export default function SessionCard({ session, isAuthenticated, busy, onJoin, onLeave }: SessionCardProps) {
     const location = useLocation()
     const returnPath = location.pathname + location.search
@@ -55,6 +55,7 @@ export default function SessionCard({ session, isAuthenticated, busy, onJoin, on
 
                 <div className="mt-auto pt-3">
                     {session.isOrganizer ? (
+                        //cannot be joined or left, but can be managed
                         <Link
                             to="/bookings"
                             className="btn btn-light btn-sm w-100"
@@ -62,6 +63,7 @@ export default function SessionCard({ session, isAuthenticated, busy, onJoin, on
                             Manage your session
                         </Link>
                     ) : session.isParticipant ? (
+                        //already joined, can leave
                         <button
                             type="button"
                             className="btn btn-outline-secondary btn-sm w-100"
@@ -83,10 +85,12 @@ export default function SessionCard({ session, isAuthenticated, busy, onJoin, on
                             Full
                         </button>
                     ) : !isAuthenticated ? (
+                        //not logged in, can join after logging in
                         <Link to={authPath('/login', returnPath)} className="btn btn-primary btn-sm w-100">
                             Log in to join
                         </Link>
                     ) : (
+                        //logged in, can join
                         <button
                             type="button"
                             className="btn btn-primary btn-sm w-100"

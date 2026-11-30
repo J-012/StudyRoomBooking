@@ -1,6 +1,6 @@
 import { getDefaultBookingWindow, hasOrderedBookingTimes } from './bookingTime'
 
-/** Local form fields; date and time are combined when sending the API request. */
+// Local form fields; date and time are combined when sending the API request.
 export interface BookingForm {
     courseCodes: string[]
     topic: string
@@ -17,7 +17,7 @@ export interface TimeWindow {
     end: string
 }
 
-/** Initializes a new booking with the next available default time window. */
+// Initializes a new booking with the next available default time window.
 export function createEmptyForm(): BookingForm {
     const defaultWindow = getDefaultBookingWindow()
 
@@ -31,7 +31,7 @@ export function createEmptyForm(): BookingForm {
         end: defaultWindow.end,
     }
 }
-/** Preserves an explicit time selection, including invalid values, for visible validation. */
+// Preserves an explicit time selection, including invalid values, for visible validation.
 export function readTimeWindow(params: URLSearchParams): TimeWindow | null {
     const date = params.get('date')
     const start = params.get('start')
@@ -49,7 +49,7 @@ function readRoomId(params: URLSearchParams): number {
     return Number.isInteger(roomId) && roomId > 0 ? roomId : 0
 }
 
-/** Reads room and time selections from the room overview URL. */
+// Reads room and time selections from the room overview URL.
 export function createFormFromParams(params: URLSearchParams): BookingForm {
     const form = createEmptyForm()
     const timeWindow = readTimeWindow(params)
@@ -60,14 +60,14 @@ export function createFormFromParams(params: URLSearchParams): BookingForm {
     return form
 }
 
-/** True when both a valid room and time window were selected in the room overview. */
+// True if both a valid room and time window were selected in the room overview.
 export function hasLockedSelection(params: URLSearchParams): boolean {
     const timeWindow = readTimeWindow(params)
     return readRoomId(params) > 0 && timeWindow !== null
         && hasOrderedBookingTimes(timeWindow.date, timeWindow.start, timeWindow.end)
 }
 
-/** Returns to the room overview while preserving the chosen time window. */
+// Returns to the room overview
 export function roomOverviewHref({ date, start, end }: TimeWindow): string {
     return `/room-overview?${new URLSearchParams({ date, start, end })}`
 }

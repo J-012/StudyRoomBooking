@@ -8,7 +8,7 @@ const steps = [
     ['03', 'Stay on track', 'Keep upcoming reservations and joined rooms in one place.'],
 ]
 
-/** Shared login and registration layout, including the home-page room links. */
+// Shared login and registration layout, including the home-page room links.
 export default function AuthPageLayout({ children }: { children: ReactNode }) {
     return (
         <main className="auth-home">

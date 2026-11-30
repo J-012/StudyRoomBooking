@@ -11,7 +11,7 @@ async function loadBuildingForm(id: number | null): Promise<Building | null> {
     return id === null ? null : getBuilding(id)
 }
 
-/** Creates or edits a building on a dedicated page. */
+// Creates or edits a building on a dedicated page.
 export default function BuildingFormPage() {
     const { id } = useParams()
     const buildingId = id === undefined ? null : Number(id)
@@ -39,7 +39,7 @@ export default function BuildingFormPage() {
         </main>
     )
 }
-
+// Handles the form for creating or editing a building.
 function BuildingFormEditor({ building }: { building: Building | null }) {
     const navigate = useNavigate()
     const [saving, setSaving] = useState(false)
@@ -75,7 +75,7 @@ function BuildingFormEditor({ building }: { building: Building | null }) {
             setSaving(false)
         }
     }
-
+    // Renders the form for creating or editing a building.
     return (
         <form className="card card-body p-4" onSubmit={handleSubmit} noValidate>
             {error && <div className="error-message mb-3" role="alert">{error}</div>}

@@ -1,12 +1,12 @@
 import { clearStoredAuth, readStoredAuth } from '../utils/authStorage'
 
-/** Extracts both custom errors and ASP.NET validation problem details. */
+//Extracts both custom errors and ASP.NET validation problem details.
 async function getErrorMessage(response: Response, fallback: string): Promise<string> {
     try {
         const contentType = response.headers.get('Content-Type') ?? ''
         if (contentType.includes('text/plain')) {
             const message = (await response.text()).trim()
-            // Only display explicit client error messages, not infrastructure error pages.
+            //  display  client error messages
             return response.status < 500 && message ? message : fallback
         }
         const body: unknown = await response.json()
@@ -25,12 +25,12 @@ async function getErrorMessage(response: Response, fallback: string): Promise<st
         if (typeof data.detail === 'string' && data.detail) return data.detail
         if (typeof data.title === 'string' && data.title) return data.title
     } catch {
-        // Proxy failures and empty responses may not contain JSON.
+        // Proxy failures and empty responses does not contain useful information.
     }
     return fallback
 }
 
-/** Sends HTTP requests with consistent headers, authentication and error handling. */
+//Sends HTTP requests with consistent headers, authentication and error handling.
 export async function apiRequest(
     url: string,
     fallbackMessage: string,
@@ -51,10 +51,10 @@ export async function apiRequest(
         throw new Error('Could not connect to the server. Try again.')
     }
 
-    // Login failures must stay on the login form instead of reloading the page.
+    // Login failures must stay on the login form 
     if (response.status === 401 && !anonymous && !allowAnonymousAccess) {
         const current = readStoredAuth()
-        // A delayed response from an old session must not log out a newer session.
+        // A delayed response from an old session does not log out a newer session.
         if (!current || current.token === auth?.token) {
             clearStoredAuth()
             window.location.href = '/login'

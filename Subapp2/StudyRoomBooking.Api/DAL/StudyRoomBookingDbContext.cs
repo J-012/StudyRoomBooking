@@ -103,6 +103,7 @@ public class StudyRoomBookingDbContext : IdentityDbContext<ApplicationUser>
         SeedData(modelBuilder);
     }
 
+    // Seeds initial data for buildings, rooms, amenities, and room-amenity relationships.
     private static void SeedData(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Building>().HasData(

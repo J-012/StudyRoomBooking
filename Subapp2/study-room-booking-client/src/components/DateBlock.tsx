@@ -5,7 +5,7 @@ interface DateBlockProps {
     compact?: boolean
 }
 
-/** Displays a booking date in either the regular or compact date tile. */
+// Displays a booking date in either the regular or compact date tile.
 export default function DateBlock({ iso, compact = false }: DateBlockProps) {
     const date = new Date(iso)
 

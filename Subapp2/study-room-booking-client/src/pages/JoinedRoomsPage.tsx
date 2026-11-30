@@ -34,7 +34,7 @@ function getStatus(booking: Booking, now: number): 'Upcoming' | 'In progress' | 
     return end <= now ? 'Completed' : start <= now ? 'In progress' : 'Upcoming'
 }
 
-/** Lists sessions the current user has joined, separately from their own bookings. */
+// Lists sessions the current user has joined, separately from their own bookings.
 export default function JoinedRoomsPage() {
     const { data, loading, error: loadError, refresh } = useAsyncData(loadJoinedRooms, 'Could not load joined rooms.')
     const [search, setSearch] = useState('')
@@ -80,7 +80,7 @@ export default function JoinedRoomsPage() {
             setBusyId(null)
         }
     }
-
+    // Clears all search and filter fields.
     function clearFilters() {
         setSearch('')
         setBuildingId(0)
@@ -90,7 +90,7 @@ export default function JoinedRoomsPage() {
     }
 
     const hasFilters = Boolean(search.trim() || buildingId || courseCode || date || statusFilter !== 'all')
-
+    // Renders the list of joined rooms, with search and filter options.
     return (
         <main className="container py-5">
             <header className="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">

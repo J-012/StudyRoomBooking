@@ -12,7 +12,7 @@ public class BuildingRepository : IBuildingRepository
     {
         _context = context;
     }
-
+    //Gets all buildings from the database, ordered by name.
     public Task<List<Building>> GetAllAsync() =>
         _context.Buildings
             .AsNoTracking()
@@ -37,7 +37,7 @@ public class BuildingRepository : IBuildingRepository
 
         return building;
     }
-
+    // Saves changes to the database context.
     public Task SaveChangesAsync() => _context.SaveChangesAsync();
 
     public async Task DeleteAsync(Building building)
