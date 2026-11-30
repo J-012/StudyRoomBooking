@@ -8,6 +8,7 @@ namespace StudyRoomBooking.Controllers;
 [Route("Admin")]
 public class AdminController(IAdminOverviewRepository repository) : Controller
 {
+    // Load the totals shown on the admin overview.
     [HttpGet("")]
     public async Task<IActionResult> Index() => View("~/Views/Admin/Overview/Index.cshtml", await repository.GetOverviewAsync());
 }

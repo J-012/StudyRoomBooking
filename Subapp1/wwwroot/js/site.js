@@ -1,4 +1,4 @@
-// Course cards are filtered locally so searching never resets the booking form.
+// Filter course cards without resetting the booking form.
 document.querySelectorAll('[data-course-picker]').forEach(picker => {
     const search = picker.querySelector('[data-course-search]');
     const cards = Array.from(picker.querySelectorAll('[data-course-card]'));

@@ -57,7 +57,7 @@ public class CoursesController(ICourseService courseService, ILogger<CoursesCont
         if (error is not null)
         {
             logger.LogWarning("Course {CourseCode} update rejected: {Reason}", courseCode, error);
-            // Keep the route key unchanged when redisplaying a failed edit.
+            // Keep the course code when showing the form again after an error.
             input.CourseCode = existingCourse.CourseCode;
             ModelState.Remove(nameof(input.CourseCode));
             ModelState.AddModelError(string.Empty, error);

@@ -20,7 +20,7 @@ public class CourseRepository : ICourseRepository
             .ToListAsync();
     }
 
-    // The edit flow uses the tracked entity and saves its changes without reattaching it.
+    // The edit flow saves changes to the entity already loaded by EF.
     public Task<Course?> GetByCourseCodeAsync(string courseCode)
     {
         return _context.Courses
@@ -33,7 +33,7 @@ public class CourseRepository : ICourseRepository
         return _context.Courses.AnyAsync(c => c.CourseCode == courseCode);
     }
 
-    // Older bookings also retain a primary-course FK, so deletion checks both links.
+    // Check both links because older bookings still use the primary course field.
     public async Task<bool> HasBookingsAsync(string courseCode)
     {
         return await _context.BookingCourses.AnyAsync(link => link.CourseCode == courseCode) ||

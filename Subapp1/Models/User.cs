@@ -18,7 +18,7 @@ public class User
     [EmailAddress]
     public string Email { get; set; } = string.Empty;
 
-    // Use a UserRole enum instead of a string to make roles easier to manage and avoid typos.
+    // Store roles as an enum to avoid typos.
     [Required]
     public UserRole Role { get; set; } = UserRole.Student;
 

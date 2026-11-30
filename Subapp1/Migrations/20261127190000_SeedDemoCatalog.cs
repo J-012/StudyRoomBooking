@@ -12,7 +12,7 @@ public class SeedDemoCatalog : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        // Fill to eight buildings without changing locations already created by admins.
+        // Add buildings up to eight, but keep admin-created locations.
         migrationBuilder.Sql("""
             WITH candidates(Name, Address, SortOrder) AS (
                 VALUES
@@ -35,7 +35,7 @@ public class SeedDemoCatalog : Migration
             LIMIT (SELECT max(0, 8 - COUNT(*)) FROM Buildings);
             """);
 
-        // The room numbers repeat across buildings, as they do in the existing catalog.
+        // Room numbers can repeat in different buildings.
         migrationBuilder.Sql("""
             WITH candidates(BuildingName, RoomNumber, Capacity, SortOrder) AS (
                 VALUES
@@ -118,6 +118,6 @@ public class SeedDemoCatalog : Migration
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        // Keep catalog records: bookings may now reference these rooms or courses.
+        // Keep these records because bookings may reference them.
     }
 }

@@ -296,7 +296,7 @@
         const moreBuildings = document.getElementById('moreBuildings');
         const showMoreBuildings = document.getElementById('showMoreBuildings');
 
-        // Compare the submitted GET URL with the next page to avoid restoring stale positions.
+        // Restore the position only when the submitted filters match this page.
         function filterUrl(value) {
             const url = new URL(value, window.location.href);
             url.hash = '';
@@ -304,7 +304,7 @@
             return url.href;
         }
 
-        // Store the current position only when this filter form is submitted.
+        // Save the position when the user submits the filters.
         roomFilters.addEventListener('submit', () => {
             clearTimeout(dateUpdateTimer);
             clearTimeout(capacityUpdateTimer);
@@ -319,11 +319,11 @@
                     buildingsOpen: moreBuildings !== null && !moreBuildings.classList.contains('d-none')
                 }));
             } catch {
-                // Filtering still works when browser storage is unavailable.
+                // Keep filtering if browser storage is unavailable.
             }
         });
 
-        // Restore once, after the new page has rendered its filtered results.
+        // Restore the position after the filtered page loads.
         function restoreFilterPosition() {
             let saved;
             try {

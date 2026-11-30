@@ -1,4 +1,4 @@
-/* 4. Admin overview */
+/* Admin overview */
 .admin-overview {
   max-width: 1160px;
   margin-inline: auto;
@@ -109,7 +109,7 @@
 }
 
 @media (max-width: 575px) {
-  /* Admin overview */
+  /* Admin cards */
   .admin-overview-link {
     display: grid;
     grid-template-columns: 42px minmax(0, 1fr);
@@ -140,20 +140,20 @@
 }
 
 @media (min-width: 768px) {
-  /* Admin overview */
+  /* Admin layout */
   .admin-overview-metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1200px) {
-  /* Admin overview */
+  /* Admin actions */
   .admin-overview-metrics {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
-/* Admin room-management anchor */
+/* Admin room list anchor */
 #amenities {
   scroll-margin-top: 100px;
 }

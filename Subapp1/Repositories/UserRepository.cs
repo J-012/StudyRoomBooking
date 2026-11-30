@@ -11,19 +11,16 @@ public class UserRepository : IUserRepository
     {
         _context = context;
     }
-    // Get a user by user ID.
     public Task<User?> GetByUserIdAsync(string userId)
     {
         return _context.Users.AsNoTracking().FirstOrDefaultAsync(user => user.UserId == userId);
     }
 
-    // Check whether a user exists by user ID.
     public Task<bool> ExistsAsync(string userId)
     {
         return _context.Users.AnyAsync(user => user.UserId == userId);
     }
 
-    // Add a new user.
     public async Task AddAsync(User user)
     {
         _context.Users.Add(user);

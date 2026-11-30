@@ -1,4 +1,4 @@
-// Immediate feedback for editable MVC booking times. The server always revalidates on submit.
+// Check booking times as they change. The server checks them again on save.
 document.querySelectorAll('[data-booking-time-fields]').forEach(fields => {
     const form = fields.closest('form');
     const date = fields.querySelector('[name="StartDate"]');

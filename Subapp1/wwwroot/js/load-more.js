@@ -1,4 +1,4 @@
-// Progressive disclosure for room and building lists.
+// Show more rooms or buildings when requested.
 document.querySelectorAll('[data-load-more]').forEach(list => {
     const groups = Array.from(list.querySelectorAll('[data-load-more-group]'));
     const paginatesGroups = list.hasAttribute('data-load-more-groups');

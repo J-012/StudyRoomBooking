@@ -21,7 +21,7 @@ namespace StudyRoomBooking.Mvc.Migrations
                 maxLength: 20,
                 nullable: true);
 
-            // Preserve the course assigned to existing bookings before the numeric key is removed.
+            // Copy each booking's course code before dropping the old course ID.
             migrationBuilder.Sql("""
                 UPDATE Bookings
                 SET CourseCode = (

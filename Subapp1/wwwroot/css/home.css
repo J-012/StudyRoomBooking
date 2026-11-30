@@ -1,4 +1,4 @@
-/* 9. Home page */
+/* Home page */
 body:has(.home-page) {
   overflow-x: clip;
 }
@@ -18,7 +18,7 @@ body:has(.home-page) {
 }
 
 @media (min-width: 992px) {
-  /* Home page */
+  /* Home page layout */
   .home-content > .row { --bs-gutter-x: 1.5rem; }
   .home-left {
     zoom: 0.9;
@@ -160,7 +160,7 @@ body:has(.home-page) {
 }
 
 @media (max-width: 991px) {
-  /* Home page */
+  /* Home page cards */
   .home-content {
     padding-top: 2.5rem;
     padding-bottom: 2.5rem;

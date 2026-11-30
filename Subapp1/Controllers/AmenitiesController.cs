@@ -5,7 +5,7 @@ using StudyRoomBooking.Services;
 
 namespace StudyRoomBooking.Controllers;
 
-// Amenity forms live on the admin room list and edit pages.
+// Facility forms are on the admin room list and edit pages.
 [Authorize(Roles = "Admin")]
 [Route("Admin/Amenities")]
 public class AmenitiesController(IAmenityService service, ILogger<AmenitiesController> logger) : Controller

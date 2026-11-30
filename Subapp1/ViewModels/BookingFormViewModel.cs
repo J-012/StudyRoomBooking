@@ -18,7 +18,7 @@ public class BookingFormViewModel
     [Required]
     public int RoomId { get; set; }
 
-    // Used by the edit form and the create confirmation summary.
+    // Used by the edit form and the create confirmation.
     public List<Room> Rooms { get; set; } = new();
 
     public Room? SelectedRoom { get; set; }

@@ -24,6 +24,6 @@ public sealed class BackfillBookingCourses : Migration
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        // Keep user selections intact if this migration is rolled back.
+        // Keep the course selections if this migration is rolled back.
     }
 }

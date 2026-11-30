@@ -12,7 +12,7 @@ public class RoomRepository : IRoomRepository
         _context = context;
     }
 
-    // Use the same detail query for listing and editing rooms.
+    // Load the same room details for lists and the edit form.
     private IQueryable<Room> RoomsWithDetails => _context.Rooms
         .Include(room => room.Building)
         .Include(room => room.RoomAmenities).ThenInclude(link => link.Amenity);
@@ -23,20 +23,17 @@ public class RoomRepository : IRoomRepository
     public Task<Room?> GetByIdAsync(int id) => RoomsWithDetails
         .FirstOrDefaultAsync(room => room.Id == id);
 
-    // Check whether a room exists by ID.
     public Task<bool> ExistsAsync(int id)
     {
         return _context.Rooms.AnyAsync(room => room.Id == id);
     }
 
-    // Delete an existing room.
     public async Task DeleteAsync(Room room)
     {
         _context.Rooms.Remove(room);
         await _context.SaveChangesAsync();
     }
 
-    // Search and filter rooms.
     public async Task<List<Room>> SearchAndFilterAsync(
         string? searchTerm,
         string? building,
@@ -68,7 +65,7 @@ public class RoomRepository : IRoomRepository
     {
         var query = FilterRooms(searchTerm, building, minCapacity);
 
-        // Load bookings that overlap the selected time interval.
+        // Load bookings that overlap this time range.
         return await query
             .Include(room => room.Building)
             .Include(room => room.RoomAmenities).ThenInclude(ra => ra.Amenity)
@@ -117,7 +114,7 @@ public class RoomRepository : IRoomRepository
 
     public async Task SaveWithAmenitiesAsync(Room room, List<int> amenityIds)
     {
-        // Edit receives a tracked room with its links loaded; create attaches a new room.
+        // Reuse the room and amenity links for edits; attach a new room for creates.
         var selected = amenityIds.ToHashSet();
         foreach (var link in room.RoomAmenities.Where(ra => !selected.Contains(ra.AmenityId)).ToList())
             _context.RoomAmenities.Remove(link);

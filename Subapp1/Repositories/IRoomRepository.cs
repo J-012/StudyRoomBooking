@@ -4,19 +4,14 @@ namespace StudyRoomBooking.Repositories;
 
 public interface IRoomRepository
 {
-    // Get all rooms
     Task<List<Room>> GetAllAsync();
 
-    // Get a specific room by ID.
     Task<Room?> GetByIdAsync(int id);
 
-    // Check whether a room exists by ID.
     Task<bool> ExistsAsync(int id);
 
-    // Delete an existing room.
     Task DeleteAsync(Room room);
 
-    //Search and filter rooms
     Task<List<Room>> SearchAndFilterAsync(
         string? searchTerm,
         string? building,

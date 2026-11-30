@@ -18,6 +18,7 @@ public class BuildingsController(IBuildingService service, ILogger<BuildingsCont
     [HttpPost("Create"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Name,Address")] Building input)
     {
+        // Keep the submitted values so the form can show its errors.
         if (!ModelState.IsValid) return BuildingView("Create", input);
         var error = await service.CreateAsync(input);
         if (error is not null)
@@ -41,6 +42,7 @@ public class BuildingsController(IBuildingService service, ILogger<BuildingsCont
     public async Task<IActionResult> Edit(int id, [Bind("Name,Address")] Building input)
     {
         if (await service.GetByIdAsync(id) is null) return NotFound();
+        // Use the route ID, not an ID supplied by the form.
         input.Id = id;
         if (!ModelState.IsValid) return BuildingView("Edit", input);
         var error = await service.UpdateAsync(id, input);
@@ -57,6 +59,7 @@ public class BuildingsController(IBuildingService service, ILogger<BuildingsCont
     [HttpPost("Delete/{id:int}"), ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
+        // The service rejects deletion while rooms still use this building.
         var error = await service.DeleteAsync(id);
         if (error is null) logger.LogInformation("Building {BuildingId} deleted.", id);
         else logger.LogWarning("Building {BuildingId} deletion rejected: {Reason}", id, error);
