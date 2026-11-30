@@ -1,4 +1,4 @@
-/* 1. Design tokens */
+/* Design tokens */
 :root {
   --srb-primary: #27644e;
   --srb-primary-dark: #194a39;
@@ -17,7 +17,7 @@
   --bs-link-hover-color-rgb: 25, 74, 57;
 }
 
-/* 2. Base and layout */
+/* Base layout */
 html {
   position: relative;
   min-height: 100%;
@@ -83,7 +83,7 @@ p {
   color: var(--srb-muted) !important;
 }
 
-/* 3. Site header */
+/* Site header */
 .site-header {
   background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid var(--srb-border);

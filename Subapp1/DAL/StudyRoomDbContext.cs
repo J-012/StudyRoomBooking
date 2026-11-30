@@ -24,12 +24,14 @@ namespace StudyRoomBooking.Models
         {
             base.OnModelCreating(modelBuilder);
 
+            // Store role names as text.
             modelBuilder
                 .Entity<User>()
                 .Property(user => user.Role)
                 .HasConversion<string>()
                 .HasMaxLength(20);
 
+            // Add starter rooms to a new database.
             modelBuilder
                 .Entity<Room>()
                 .HasData(
@@ -86,12 +88,16 @@ namespace StudyRoomBooking.Models
 
             modelBuilder.Entity<Building>(entity =>
             {
+                // Building names must be unique.
                 entity.HasIndex(b => b.Name).IsUnique();
+                // Keep buildings that still have rooms.
                 entity.HasMany(b => b.Rooms).WithOne(r => r.Building)
                     .HasForeignKey(r => r.BuildingId).OnDelete(DeleteBehavior.Restrict);
             });
 
+            // Each facility has a unique name.
             modelBuilder.Entity<Amenity>().HasIndex(a => a.Name).IsUnique();
+            // Link rooms and facilities; remove links when either one is deleted.
             modelBuilder.Entity<RoomAmenity>(entity =>
             {
                 entity.HasKey(ra => new { ra.RoomId, ra.AmenityId });
@@ -101,6 +107,7 @@ namespace StudyRoomBooking.Models
                     .HasForeignKey(ra => ra.AmenityId).OnDelete(DeleteBehavior.Cascade);
             });
 
+            // Keep users while their bookings still refer to them.
             modelBuilder
                 .Entity<Booking>()
                 .HasOne(booking => booking.User)
@@ -108,6 +115,7 @@ namespace StudyRoomBooking.Models
                 .HasForeignKey(booking => booking.UserId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Keep rooms while bookings still refer to them.
             modelBuilder
                 .Entity<Booking>()
                 .HasOne(booking => booking.Room)
@@ -115,8 +123,10 @@ namespace StudyRoomBooking.Models
                 .HasForeignKey(booking => booking.RoomId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Use the course code as the course ID.
             modelBuilder.Entity<Course>().HasKey(c => c.CourseCode);
 
+            // Keep courses while bookings still refer to them.
             modelBuilder
                 .Entity<Booking>()
                 .HasOne(b => b.Course)
@@ -124,7 +134,7 @@ namespace StudyRoomBooking.Models
                 .HasForeignKey(b => b.CourseCode)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // The composite key prevents selecting the same course twice for one booking.
+            // This key prevents duplicate course links for one booking.
             modelBuilder.Entity<BookingCourse>(entity =>
             {
                 entity.HasKey(link => new { link.BookingId, link.CourseCode });
@@ -138,6 +148,7 @@ namespace StudyRoomBooking.Models
             {
                 entity.HasKey(p => p.ParticipantId);
 
+                // A user can have only one participant profile.
                 entity.HasIndex(p => p.UserId).IsUnique();
 
                 entity
@@ -149,6 +160,7 @@ namespace StudyRoomBooking.Models
 
             modelBuilder.Entity<BookingParticipant>(entity =>
             {
+                // A participant can join each booking only once.
                 entity.HasKey(bp => new { bp.BookingId, bp.ParticipantId });
 
                 entity
@@ -163,6 +175,7 @@ namespace StudyRoomBooking.Models
                     .HasForeignKey(bp => bp.ParticipantId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
+            // Make new bookings public by default.
             modelBuilder.Entity<Booking>()
                 .Property(booking => booking.IsPublic)
                 .HasDefaultValue(true);

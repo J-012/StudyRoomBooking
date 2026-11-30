@@ -10,7 +10,7 @@ public class RoomsIndexViewModel
     {
         var now = DateTime.Now;
         var currentMinute = new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, 0);
-        // Always use the next slot so the start does not expire during the initial search.
+        // Use the next time slot so it does not pass during the first search.
         var minutesToNextQuarter = BookingRules.SlotMinutes - currentMinute.Minute % BookingRules.SlotMinutes;
 
         var start = currentMinute.AddMinutes(minutesToNextQuarter);
@@ -36,7 +36,7 @@ public class RoomsIndexViewModel
     public TimeSpan StartTime { get; set; }
     public TimeSpan EndTime { get; set; }
 
-    // all, available, booked
+    // Allowed values: all, available, booked.
     public string Status { get; set; } = "all";
 
     public List<Room> Rooms { get; set; } = new();

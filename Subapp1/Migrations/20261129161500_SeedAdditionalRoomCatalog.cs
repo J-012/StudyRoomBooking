@@ -63,6 +63,6 @@ public sealed class SeedAdditionalRoomCatalog : Migration
 
     protected override void Down(MigrationBuilder migrationBuilder)
     {
-        // Keep catalog records: bookings may now reference these rooms.
+        // Keep these records because bookings may reference them.
     }
 }

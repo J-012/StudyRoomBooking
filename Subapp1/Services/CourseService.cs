@@ -29,6 +29,7 @@ public class CourseService : ICourseService
         if (error != null)
             return error;
 
+        // Store every course code in the same format.
         course.CourseCode = course.CourseCode.Trim().ToUpperInvariant();
         course.Name = course.Name.Trim();
         course.Description = course.Description?.Trim() ?? string.Empty;
@@ -57,6 +58,7 @@ public class CourseService : ICourseService
         if (error != null)
             return error;
 
+        // CourseCode is the key, so an edit cannot change it.
         if (!string.Equals(input.CourseCode.Trim(), normalizedCourseCode, StringComparison.OrdinalIgnoreCase))
             return "Course code cannot be changed because it is the course identifier.";
 
@@ -78,6 +80,7 @@ public class CourseService : ICourseService
 
         bool hasBookings = await _courseRepository.HasBookingsAsync(normalizedCourseCode);
 
+        // Keep courses that are still used by bookings.
         if (hasBookings)
             return "Cannot delete a course with existing bookings.";
 
@@ -86,7 +89,7 @@ public class CourseService : ICourseService
         return null;
     }
 
-    // The same length and required-field rules apply before creating or editing a course.
+    // Use the same required-field and length rules for create and edit.
     private static string? ValidateCourse(Course course)
     {
         if (string.IsNullOrWhiteSpace(course.CourseCode))

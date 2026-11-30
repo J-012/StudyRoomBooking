@@ -19,7 +19,7 @@ public class BookingService : IBookingService
         _participantRepository = participantRepository;
     }
 
-    // The controller uses these field keys to display domain-rule failures beside form inputs.
+    // The controller uses these keys to show errors beside form fields.
     public async Task<BookingValidationResult> ValidateAsync(
         Booking booking,
         int? excludedBookingId)
@@ -37,18 +37,21 @@ public class BookingService : IBookingService
 
         if (!string.IsNullOrWhiteSpace(booking.UserId))
         {
+            // Apply the booking limit only when creating a new booking.
             if (excludedBookingId == null &&
                 await _bookingRepository.CountActiveBookingsAsync(booking.UserId) >= BookingRules.MaxActiveBookings)
             {
                 result.AddError(string.Empty, $"You can have a maximum of {BookingRules.MaxActiveBookings} active bookings at a time.");
             }
 
+            // A user cannot organize two sessions at the same time.
             if (await _bookingRepository.HasOrganizerConflictAsync(booking, excludedBookingId))
             {
                 result.AddError(string.Empty, "You already have a booking during this time.");
             }
         }
 
+        // Check whether the room is already booked at this time.
         if (await _bookingRepository.HasConflictAsync(booking, excludedBookingId))
         {
             result.AddError(string.Empty, "The room is already booked during this time.");
@@ -57,7 +60,7 @@ public class BookingService : IBookingService
         return result;
     }
 
-    // A join must be revalidated at submission time: a public session may have filled since it was listed.
+    // Check again when joining in case the session filled after it was listed.
     public async Task<JoinBookingResult> JoinAsync(
     int bookingId,
     string userId)
@@ -96,13 +99,14 @@ public class BookingService : IBookingService
                 "You have already joined this session.");
         }
 
+        // Private sessions use the owner's invitation flow instead.
         if (!booking.IsPublic)
         {
             return JoinBookingResult.Failure(
                 "This session is not available to join.");
         }
 
-        // Booking owner counts as one participant.
+        // The owner uses one seat.
         int occupiedSeats = booking.Participants.Count + 1;
 
         if (booking.Room == null)
@@ -117,7 +121,7 @@ public class BookingService : IBookingService
                 "This study session is full.");
         }
 
-        // Find or create the participant profile.
+        // Create a participant profile if the user does not have one.
         var participant = await _participantRepository
             .GetByUserIdAsync(userId);
 
@@ -149,7 +153,7 @@ public class BookingService : IBookingService
         string ownerUserId,
         IReadOnlyCollection<User> users)
     {
-        // Private invitations belong to the owner; the owner also occupies one room seat.
+        // Only the owner can invite people, and the owner uses one seat.
         if (string.IsNullOrWhiteSpace(ownerUserId))
         {
             return JoinBookingResult.Failure(
@@ -179,6 +183,7 @@ public class BookingService : IBookingService
             return JoinBookingResult.Failure("Room not found.");
         }
 
+        // Remove repeated user IDs before checking room capacity.
         var requestedUsers = users
             .Where(user => !string.IsNullOrWhiteSpace(user.UserId))
             .GroupBy(user => user.UserId.Trim(), StringComparer.Ordinal)
@@ -243,6 +248,7 @@ public class BookingService : IBookingService
                 "Booking not found.");
         }
 
+        // The owner manages the booking instead of leaving it.
         if (booking.UserId == userId)
         {
             return JoinBookingResult.Failure(

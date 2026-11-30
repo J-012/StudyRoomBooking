@@ -69,13 +69,13 @@ namespace StudyRoomBooking.Mvc.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            // Preserve every existing room's building, including names created by admins.
-            // Keep the original seeded room/building IDs aligned with the model snapshot.
+            // Keep each room's current building, including buildings added by admins.
+            // Keep the seeded IDs from the model snapshot.
             migrationBuilder.Sql("INSERT INTO Buildings (Id, Name) SELECT 1, 'Pilestredet 35' WHERE EXISTS (SELECT 1 FROM Rooms WHERE Building = 'Pilestredet 35');");
             migrationBuilder.Sql("INSERT INTO Buildings (Id, Name) SELECT 2, 'Pilestredet 32' WHERE EXISTS (SELECT 1 FROM Rooms WHERE Building = 'Pilestredet 32');");
             migrationBuilder.Sql("INSERT INTO Buildings (Name) SELECT DISTINCT Building FROM Rooms WHERE Building IS NOT NULL AND TRIM(Building) <> '' AND NOT EXISTS (SELECT 1 FROM Buildings WHERE Name = Rooms.Building);");
             migrationBuilder.Sql("UPDATE Rooms SET BuildingId = (SELECT Id FROM Buildings WHERE Name = Rooms.Building) WHERE Building IS NOT NULL AND TRIM(Building) <> '';");
-            // Older data may contain an empty building name. Give those rooms a valid location.
+            // Give rooms with no building name a valid location.
             migrationBuilder.Sql("INSERT INTO Buildings (Name) SELECT 'Unassigned' WHERE EXISTS (SELECT 1 FROM Rooms WHERE BuildingId = 0) AND NOT EXISTS (SELECT 1 FROM Buildings WHERE Name = 'Unassigned');");
             migrationBuilder.Sql("UPDATE Rooms SET BuildingId = (SELECT Id FROM Buildings WHERE Name = 'Unassigned') WHERE BuildingId = 0;");
 

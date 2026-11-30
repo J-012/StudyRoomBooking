@@ -5,18 +5,17 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using StudyRoomBooking.Repositories;
 using StudyRoomBooking.Services;
 
-// Use English for server-rendered dates and validation messages on every machine.
+// Keep dates and validation messages in English on every server.
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("en-GB");
 CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("en-GB");
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Register the app's services.
 builder.Services.AddDbContext<StudyRoomDbContext>(options =>
     options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Add MVC services.
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRoomRepository, RoomRepository>();
@@ -35,7 +34,7 @@ builder.Services.AddScoped<
     IParticipantRepository,
     ParticipantRepository>();
 
-// Cookie authentication
+// Use cookies to sign users in.
 builder.Services.AddAuthentication(
     CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -48,7 +47,7 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-// Apply database migrations at startup.
+// Update the database before the app starts.
 using (IServiceScope scope = app.Services.CreateScope())
 {
     StudyRoomDbContext context =
@@ -57,7 +56,7 @@ using (IServiceScope scope = app.Services.CreateScope())
     await context.Database.MigrateAsync();
 }
 
-// Configure the HTTP request pipeline.
+// Set up the request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

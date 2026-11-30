@@ -27,7 +27,7 @@ public class RoomService : IRoomService
         if (!await _roomRepository.BuildingExistsAsync(room.BuildingId))
             return "Select an existing building.";
 
-        // Normalize posted IDs before confirming every selected amenity still exists.
+        // Remove duplicate IDs and check that every selected facility still exists.
         var selectedIds = amenityIds.Distinct().ToList();
         var validIds = await _roomRepository.GetValidAmenityIdsAsync(selectedIds);
         if (validIds.Count != selectedIds.Count)
@@ -41,6 +41,7 @@ public class RoomService : IRoomService
     {
         var room = await _roomRepository.GetByIdAsync(id);
         if (room is null) return "Room not found.";
+        // Keep rooms that still have bookings.
         if (await _roomRepository.HasBookingsAsync(id))
             return "This room has bookings. Remove those bookings before deleting the room.";
 
@@ -69,15 +70,14 @@ public class RoomService : IRoomService
         DateTime endTime,
         string status)
     {
-        // Validate the selected time interval.
+        // Check the selected time range.
         if (startTime >= endTime)
         {
             throw new ArgumentException(
                 "End time must be later than start time.");
         }
 
-        // Fetch rooms matching the existing filters,
-        // including bookings overlapping the selected interval.
+        // Find rooms that match the filters and have bookings in this time range.
         var rooms = await _roomRepository
             .SearchWithBookingsAsync(
                 searchTerm,
@@ -86,6 +86,7 @@ public class RoomService : IRoomService
                 startTime,
                 endTime);
 
+        // Filter the rooms by their availability.
         return status switch
         {
             "available" => rooms

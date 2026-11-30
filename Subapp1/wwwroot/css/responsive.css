@@ -1,6 +1,6 @@
-/* Responsive adjustments */
+/* Responsive layout */
 @media (max-width: 991.98px) {
-  /* Rooms page */
+  /* Room cards */
   .rooms-hero {
     align-items: flex-end;
   }
@@ -19,7 +19,7 @@
 }
 
 @media (max-width: 767.98px) {
-  /* Rooms page */
+  /* Room filters */
   .rooms-page {
     padding-top: 1rem;
   }
@@ -60,7 +60,7 @@
 }
 
 @media (max-width: 575px) {
-  /* Home and rooms pages */
+  /* Home and room pages */
   .home-page {
     min-height: 0;
   }
@@ -91,7 +91,7 @@
   }
 }
 
-/* Header brand wrapping (previously scoped to the layout). */
+/* Header brand wrapping */
 /* Site navigation */
 .site-header a.navbar-brand {
   white-space: normal;

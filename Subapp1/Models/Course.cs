@@ -16,7 +16,7 @@ public class Course
     [StringLength(500)]
     public string Description { get; set; } = string.Empty;
 
-    // A course can be associated with multiple bookings.
+    // A course can be linked to many bookings.
     public List<Booking> Bookings { get; set; } = new();
     public List<BookingCourse> BookingCourses { get; set; } = new();
 }

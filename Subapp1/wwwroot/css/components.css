@@ -1,6 +1,4 @@
-/* ------------------------------------------------------------------
-   6. Bootstrap and shared components
-   ------------------------------------------------------------------ */
+/* Shared buttons and components */
 .btn {
   --bs-btn-padding-x: 1.25rem;
   --bs-btn-padding-y: 0.65rem;

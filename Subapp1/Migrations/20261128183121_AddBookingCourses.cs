@@ -39,7 +39,7 @@ namespace StudyRoomBooking.Mvc.Migrations
                 table: "BookingCourses",
                 column: "CourseCode");
 
-            // Preserve the course of every booking created before this relationship existed.
+            // Copy each booking's course into the new link table.
             migrationBuilder.Sql("""
                 INSERT INTO BookingCourses (BookingId, CourseCode)
                 SELECT BookingId, CourseCode FROM Bookings WHERE CourseCode IS NOT NULL;

@@ -14,7 +14,6 @@ public class BookingRepository : IBookingRepository
         _context = context;
     }
 
-    // Get all bookings for a specific user by their user ID
     public Task<List<Booking>> GetByUserIdAsync(string userId)
     {
         return DetailsQuery()
@@ -58,7 +57,7 @@ public class BookingRepository : IBookingRepository
         .AsSplitQuery()
         .FirstOrDefaultAsync(booking => booking.BookingId == bookingId);
 
-    // Split the two collection includes to avoid multiplying course and participant rows.
+    // Load courses and participants separately to avoid duplicate result rows.
     private IQueryable<Booking> DetailsQuery() => _context.Bookings.AsNoTracking().AsSplitQuery()
         .Include(booking => booking.Room).ThenInclude(room => room!.Building)
         .Include(booking => booking.BookingCourses)
@@ -90,7 +89,7 @@ public class BookingRepository : IBookingRepository
         return query;
     }
 
-    // Status is calculated at query time so sessions change state without a scheduled update.
+    // Calculate status from the current time; no scheduled update is needed.
     private static IQueryable<Booking> ApplyStatusFilter(
         IQueryable<Booking> query, string status, DateTime now) => status switch
     {
@@ -100,7 +99,6 @@ public class BookingRepository : IBookingRepository
         _ => query
     };
 
-    // Get a specific booking for a user by booking ID and user ID.
     public Task<Booking?> GetByIdForUserAsync(int bookingId, string? userId)
     {
         return _context.Bookings
@@ -111,7 +109,7 @@ public class BookingRepository : IBookingRepository
                 booking.BookingId == bookingId && booking.UserId == userId);
     }
 
-    // Half-open intervals allow consecutive reservations without treating them as overlaps.
+    // Adjacent bookings do not overlap because the end time is not included.
     private IQueryable<Booking> Overlapping(Booking booking, int? excludedBookingId) =>
         _context.Bookings.Where(existing =>
             (excludedBookingId == null || existing.BookingId != excludedBookingId) &&
@@ -129,7 +127,6 @@ public class BookingRepository : IBookingRepository
         return _context.Bookings.CountAsync(booking => booking.UserId == userId && booking.EndTime >= now);
     }
 
-    // Add a new booking.
     public async Task AddAsync(Booking booking)
     {
         _context.Bookings.Add(booking);
@@ -137,13 +134,11 @@ public class BookingRepository : IBookingRepository
 
     }
 
-    // Save changes to the database.
     public Task SaveChangesAsync()
     {
         return _context.SaveChangesAsync();
     }
 
-    // Delete an existing booking.
     public async Task DeleteAsync(Booking booking)
     {
         _context.Bookings.Remove(booking);

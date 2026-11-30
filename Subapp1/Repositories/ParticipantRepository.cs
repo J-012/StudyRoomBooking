@@ -13,21 +13,19 @@ public class ParticipantRepository : IParticipantRepository
         _context = context;
     }
 
-    // Find participant by the authenticated user's ID.
+    // Find the participant linked to this user.
     public Task<Participant?> GetByUserIdAsync(string userId)
     {
         return _context.Participants
             .FirstOrDefaultAsync(p => p.UserId == userId);
     }
 
-    // Create a participant profile.
     public async Task AddAsync(Participant participant)
     {
         _context.Participants.Add(participant);
         await _context.SaveChangesAsync();
     }
 
-    // Join a booking.
     public async Task AddToBookingAsync(
         BookingParticipant bookingParticipant)
     {
@@ -40,7 +38,7 @@ public class ParticipantRepository : IParticipantRepository
         int bookingId,
         IReadOnlyCollection<User> users)
     {
-        // Load participant profiles in one query; EF links new profiles when saving the booking links.
+        // Load existing profiles together before saving the booking links.
         var userIds = users.Select(user => user.UserId).Distinct().ToList();
         var existing = await _context.Participants
             .Where(participant => userIds.Contains(participant.UserId))
@@ -64,7 +62,6 @@ public class ParticipantRepository : IParticipantRepository
         await _context.SaveChangesAsync();
     }
 
-    // Leave a booking.
     public async Task RemoveFromBookingAsync(
         BookingParticipant bookingParticipant)
     {

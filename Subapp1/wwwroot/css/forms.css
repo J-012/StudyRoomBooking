@@ -1,4 +1,4 @@
-/* 7. Forms and validation */
+/* Forms and validation */
 .form-label {
   font-weight: 600;
   font-size: 0.9rem;
@@ -117,7 +117,7 @@
   padding-left: 1.15rem;
 }
 
-/* 8. Footer */
+/* Footer */
 .footer {
   flex-shrink: 0;
   background-color: #fff;

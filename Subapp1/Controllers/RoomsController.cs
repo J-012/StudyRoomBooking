@@ -20,7 +20,7 @@ public class RoomsController(
 
         if (filters.Date == default) filters.Date = DateTime.Today;
 
-        // Validate the raw time-of-day values before combining them with the selected date.
+        // Check the times before combining them with the selected date.
         if (filters.StartTime < TimeSpan.Zero || filters.StartTime >= TimeSpan.FromDays(1))
             ModelState.AddModelError(nameof(filters.StartTime), "Choose a valid start time.");
         if (filters.EndTime < TimeSpan.Zero || filters.EndTime >= TimeSpan.FromDays(1))

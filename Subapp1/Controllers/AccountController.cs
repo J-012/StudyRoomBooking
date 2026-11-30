@@ -15,7 +15,7 @@ namespace StudyRoomBooking.Mvc.Controllers
             _userService = userService;
         }
 
-        // LOGIN
+        // Log in.
         [HttpGet]
         public IActionResult Login(string? returnUrl = null)
         {
@@ -33,7 +33,7 @@ namespace StudyRoomBooking.Mvc.Controllers
         public async Task<IActionResult> Login(string userId, string password, string? returnUrl = null)
         {
             returnUrl = GetLocalReturnUrl(returnUrl);
-            // Authenticate the user.
+            // Check the user's login details.
             var user = await _userService.AuthenticateAsync(userId, password);
 
             if (user is null)
@@ -42,7 +42,7 @@ namespace StudyRoomBooking.Mvc.Controllers
                 return RedirectToAction("Index", "Home", new { returnUrl });
             }
 
-            // Creates user claims
+            // Add the user's details to the sign-in claims.
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.UserId),
@@ -55,7 +55,7 @@ namespace StudyRoomBooking.Mvc.Controllers
                 claims,
                 CookieAuthenticationDefaults.AuthenticationScheme
             );
-            // Signs in the user and creates an authentication cookie
+            // Sign in and create the auth cookie.
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(identity)
@@ -64,7 +64,7 @@ namespace StudyRoomBooking.Mvc.Controllers
             return returnUrl is null ? RedirectToAction("Index", "Rooms") : LocalRedirect(returnUrl);
         }
 
-        // REGISTER
+        // Register a new user.
 
         [HttpGet]
         public IActionResult Register(string? returnUrl = null)
@@ -86,7 +86,7 @@ namespace StudyRoomBooking.Mvc.Controllers
         {
             returnUrl = GetLocalReturnUrl(returnUrl);
             ViewBag.ReturnUrl = returnUrl;
-            // Validate the user’s registration information.
+            // Check the registration details.
             var result = await _userService.RegisterAsync(userId, name, password, email, confirmPassword);
 
             if (!result.Succeeded)
@@ -102,7 +102,7 @@ namespace StudyRoomBooking.Mvc.Controllers
             return RedirectToAction("Index", "Home", new { returnUrl });
         }
 
-        // LOGOUT
+        // Sign out the user.
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -116,7 +116,7 @@ namespace StudyRoomBooking.Mvc.Controllers
         private string? GetLocalReturnUrl(string? returnUrl) =>
             !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : null;
 
-        // ACCESS DENIED
+        // Show the access denied page.
 
         [HttpGet]
         public IActionResult AccessDenied()

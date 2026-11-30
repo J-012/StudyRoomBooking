@@ -42,6 +42,7 @@ public class UserService : IUserService
         name = name?.Trim() ?? string.Empty;
         email = email?.Trim() ?? string.Empty;
 
+        // Check the registration details before creating the account.
         if (string.IsNullOrWhiteSpace(userId))
         {
             return UserRegistrationResult.Failure("Username is required.");
@@ -83,7 +84,7 @@ public class UserService : IUserService
         }
 
         var user = new User { UserId = userId, Name = name, Role = UserRole.Student, Email = email };
-        // Only the salted password hash is persisted; authentication verifies against this value.
+        // Store only the salted hash; login checks passwords against it.
         user.PasswordHash = _passwordHasher.HashPassword(user, password);
 
         await _userRepository.AddAsync(user);

@@ -9,13 +9,11 @@ using StudyRoomBooking.ViewModels.Admin;
 
 namespace StudyRoomBooking.Controllers;
 
-/// <summary>
-/// Handles study-session booking, enrollment, editing, and deletion workflows.
-/// </summary>
+// Handles bookings, participation, and admin actions.
 [Authorize]
 public class BookingsController : Controller
 {
-    // Repositories provide persistence access; services contain validation and enrollment business rules.
+    // Repositories access data; services handle validation and booking rules.
     private readonly IBookingRepository _bookingRepository;
     private readonly IRoomRepository _roomRepository;
     private readonly IUserRepository _userRepository;
@@ -43,17 +41,13 @@ public class BookingsController : Controller
         _buildingService = buildingService;
     }
 
-    // GET: /Bookings
-    /// <summary>
-    /// Displays study sessions owned or created by the current user.
-    /// </summary>
+    // Show bookings owned by the signed-in user.
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        // Get the current user's ID from the claims.
+        // Get the user ID from the sign-in claims.
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        // If the user identifier is not found in the claims, return Unauthorized.
         if (string.IsNullOrWhiteSpace(userId))
         {
             return Unauthorized();
@@ -67,9 +61,7 @@ public class BookingsController : Controller
         return View(viewModel);
     }
 
-    /// <summary>
-    /// Searches sessions that the current user has joined, with optional building and course filters.
-    /// </summary>
+    // Find joined sessions by building or course.
     [HttpGet]
     public async Task<IActionResult> JoinedRooms([FromQuery] JoinedRoomsViewModel filters)
     {
@@ -85,10 +77,7 @@ public class BookingsController : Controller
         return View(filters);
     }
 
-    /// <summary>
-    /// Lists public study sessions available for a user to join.
-    /// This action is available to both signed-in users and anonymous visitors.
-    /// </summary>
+    // Show public sessions that users can join.
     [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> ToJoin([FromQuery] JoinRoomsViewModel filters)
@@ -103,9 +92,7 @@ public class BookingsController : Controller
         return View(filters);
     }
 
-    /// <summary>
-    /// Displays the administrator search and management view for all bookings.
-    /// </summary>
+    // Show all bookings for admin search and management.
     [Authorize(Roles = "Admin")]
     [HttpGet("/Admin/Bookings")]
     public async Task<IActionResult> AdminIndex([FromQuery] AdminBookingsViewModel filters)
@@ -119,9 +106,7 @@ public class BookingsController : Controller
         return View("~/Views/Admin/Bookings/Index.cshtml", filters);
     }
 
-    /// <summary>
-    /// Presents the create-booking form after validating the selected room and time.
-    /// </summary>
+    // Show the create form after checking the room and time.
     [HttpGet]
     public async Task<IActionResult> Create(
         int? roomId,
@@ -165,9 +150,7 @@ public class BookingsController : Controller
         return View(viewModel);
     }
 
-    /// <summary>
-    /// Validates and creates a booking for the current authenticated user.
-    /// </summary>
+    // Check and save a booking for the signed-in user.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("CourseCodes,Topic,RoomId,StartDate,StartClock,EndClock,IsPublic")] BookingFormViewModel viewModel)
@@ -208,9 +191,7 @@ public class BookingsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    /// <summary>
-    /// Loads an existing booking for editing by its owner.
-    /// </summary>
+    // Load the owner's booking for editing.
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
@@ -224,9 +205,7 @@ public class BookingsController : Controller
         return View(await BuildBookingFormAsync(booking));
     }
 
-    /// <summary>
-    /// Loads an existing booking for editing in the administrator interface.
-    /// </summary>
+    // Load a booking for admin editing.
     [Authorize(Roles = "Admin")]
     [HttpGet("/Admin/Bookings/Edit/{id:int}")]
     public async Task<IActionResult> AdminEdit(int id)
@@ -237,7 +216,7 @@ public class BookingsController : Controller
 
     private async Task<BookingFormViewModel> BuildBookingFormAsync(Booking booking)
     {
-        // Convert the persisted booking back into the fields used by the booking form.
+        // Fill the edit form with the saved booking.
         return new BookingFormViewModel
         {
             BookingId = booking.BookingId,
@@ -261,9 +240,7 @@ public class BookingsController : Controller
 
     }
 
-    /// <summary>
-    /// Applies validated changes to a booking owned by the current user.
-    /// </summary>
+    // Save changes to the signed-in user's booking.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, BookingFormViewModel viewModel)
@@ -278,9 +255,7 @@ public class BookingsController : Controller
         return await SaveEditAsync(existingBooking, viewModel, false);
     }
 
-    /// <summary>
-    /// Applies validated changes to a booking in the administrator interface.
-    /// </summary>
+    // Save changes to a booking as an admin.
     [Authorize(Roles = "Admin")]
     [HttpPost("/Admin/Bookings/Edit/{id:int}"), ValidateAntiForgeryToken]
     public async Task<IActionResult> AdminEdit(int id, BookingFormViewModel viewModel)
@@ -291,7 +266,7 @@ public class BookingsController : Controller
 
     private async Task<IActionResult> SaveEditAsync(Booking existingBooking, BookingFormViewModel viewModel, bool admin)
     {
-        // Keep the existing entity and update only editable booking fields.
+        // Update the existing booking's editable fields.
         var id = existingBooking.BookingId;
         viewModel.BookingId = id;
 
@@ -351,15 +326,13 @@ public class BookingsController : Controller
 
     private async Task<IActionResult> ReturnEditFormAsync(BookingFormViewModel viewModel, bool admin)
     {
-        // Restore dropdown data so validation errors do not leave an empty edit form.
+        // Reload the dropdown options after validation fails.
         viewModel.Rooms = await _roomRepository.GetAllAsync();
         viewModel.Courses = await _courseService.GetAllAsync();
         return admin ? View("~/Views/Admin/Bookings/Edit.cshtml", viewModel) : View("Edit", viewModel);
     }
 
-    /// <summary>
-    /// Deletes a booking when it belongs to the current user.
-    /// </summary>
+    // Delete the signed-in user's booking.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
@@ -383,9 +356,7 @@ public class BookingsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    /// <summary>
-    /// Deletes any booking from the administrator interface.
-    /// </summary>
+    // Delete a booking as an admin.
     [Authorize(Roles = "Admin")]
     [HttpPost("/Admin/Bookings/Delete/{id:int}"), ValidateAntiForgeryToken]
     public async Task<IActionResult> AdminDelete(int id)
@@ -402,7 +373,7 @@ public class BookingsController : Controller
 
     private async Task<User?> GetCurrentUserAsync()
     {
-        // Resolve the ASP.NET identity claim to the application's User entity.
+        // Find the app user linked to the sign-in claim.
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         return string.IsNullOrEmpty(userId) ? null : await _userRepository.GetByUserIdAsync(userId);
@@ -410,7 +381,7 @@ public class BookingsController : Controller
 
     private Task<Booking?> GetBookingForCurrentUserAsync(int id)
     {
-        // Limit ownership checks to the booking repository query for the signed-in user.
+        // Check ownership in the repository query.
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         return _bookingRepository.GetByIdForUserAsync(id, userId);
@@ -418,7 +389,7 @@ public class BookingsController : Controller
 
     private async Task<IActionResult> ReturnBookingFormAsync(BookingFormViewModel viewModel)
     {
-        // Re-populate room and course selections after model or booking validation fails.
+        // Reload room and course options after validation fails.
         viewModel.SelectedRoom = await _roomRepository.GetByIdAsync(viewModel.RoomId);
         viewModel.Rooms = await _roomRepository.GetAllAsync();
         viewModel.Courses = await _courseService.GetAllAsync();
@@ -428,7 +399,7 @@ public class BookingsController : Controller
 
     private void AddValidationErrors(BookingValidationResult validationResult)
     {
-        // Map service-level validation failures onto MVC fields and the error summary.
+        // Show booking rule errors beside the related fields.
         foreach (var error in validationResult.Errors)
         {
             ModelState.AddModelError(error.Key, error.Message);
@@ -437,7 +408,7 @@ public class BookingsController : Controller
 
     private async Task<List<string>?> ValidateCourseSelectionAsync(BookingFormViewModel viewModel)
     {
-        // Normalize course codes and verify that every selected code exists.
+        // Clean up course codes and check that each one exists.
         var selectedCodes = (viewModel.CourseCodes ?? new List<string>())
             .Where(code => !string.IsNullOrWhiteSpace(code))
             .Select(code => code.Trim().ToUpperInvariant())
@@ -461,7 +432,7 @@ public class BookingsController : Controller
 
     private static void SyncBookingCourses(Booking booking, IReadOnlyCollection<string> selectedCodes)
     {
-        // Update the many-to-many links without replacing the tracked booking or its participants.
+        // Update course links without replacing the booking or its participants.
         var selected = selectedCodes.ToHashSet(StringComparer.Ordinal);
         foreach (var link in booking.BookingCourses.Where(link => !selected.Contains(link.CourseCode)).ToList())
             booking.BookingCourses.Remove(link);
@@ -473,7 +444,7 @@ public class BookingsController : Controller
 
     private static Booking CreateBooking(BookingFormViewModel viewModel, User user, IReadOnlyList<string> selectedCodes)
     {
-        // Build the persistence entity and also preserve the primary course for backward compatibility.
+        // Keep the primary course field for older bookings.
         return new Booking
         {
             UserId = user.UserId,
@@ -490,13 +461,13 @@ public class BookingsController : Controller
         };
     }
 
-    // Only these status values are accepted in booking search views.
+    // Accept only these booking status filters.
     private static bool IsValidStatus(string? status) =>
         status is "all" or "upcoming" or "in-progress" or "completed";
 
     private IActionResult RedirectToRooms(DateOnly? date, TimeOnly? startTime, TimeOnly? endTime)
     {
-        // Preserve the selected search values when redirecting back to room availability.
+        // Keep the search values when returning to room availability.
         return RedirectToAction("Index", "Rooms", new
         {
             date,
@@ -506,9 +477,7 @@ public class BookingsController : Controller
     }
 
 
-    /// <summary>
-    /// Adds the current user to a public or joinable study session.
-    /// </summary>
+    // Add the signed-in user to a public session.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Join(int id)
@@ -547,10 +516,7 @@ public class BookingsController : Controller
         return RedirectToAction(nameof(ToJoin));
     }
 
-    /// <summary>
-    /// Removes the current user from a study session.
-    /// The optional redirect controls whether the user returns to joined or available sessions.
-    /// </summary>
+    // Remove the signed-in user from a session.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Leave(int id, bool returnToJoin = false)
@@ -589,10 +555,7 @@ public class BookingsController : Controller
         return RedirectToAction(returnToJoin ? nameof(ToJoin) : nameof(JoinedRooms));
     }
 
-    /// <summary>
-    /// Adds one or more existing users to a private session owned by the current user.
-    /// usernames may be supplied as comma-, semicolon-, or newline-separated values.
-    /// </summary>
+    // Add existing users to the owner's private session. Separate user IDs with commas, semicolons, or new lines.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddParticipants(int id, string? userIds)
