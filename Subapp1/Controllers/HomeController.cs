@@ -6,6 +6,7 @@ namespace StudyRoomBooking.Mvc.Controllers;
 
 public class HomeController : Controller
 {
+    // GET: /Home/Index
     public IActionResult Index(string? returnUrl = null)
     {
         returnUrl = !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl) ? returnUrl : null;
@@ -20,7 +21,7 @@ public class HomeController : Controller
 
         return View();
     }
-
+    // GET: /Home/Privacy
     public IActionResult Privacy()
     {
         return View();

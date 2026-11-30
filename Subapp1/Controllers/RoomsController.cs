@@ -43,7 +43,7 @@ public class RoomsController(
                 ModelState.AddModelError(field, error.Message);
             }
         }
-
+        // Validate the status filter if it was provided.
         if (filters.Status is not ("all" or "available" or "booked"))
             ModelState.AddModelError(nameof(filters.Status), "Invalid room status.");
 
@@ -60,7 +60,7 @@ public class RoomsController(
 
         return View(filters);
     }
-
+    // GET Admin/Rooms
     [Authorize(Roles = "Admin")]
     [HttpGet("/Admin/Rooms")]
     public async Task<IActionResult> AdminIndex([FromQuery] AdminRoomsViewModel filters)
@@ -78,7 +78,7 @@ public class RoomsController(
 
         return View("~/Views/Admin/Rooms/Index.cshtml", filters);
     }
-
+    // GET Admin/Rooms/Create
     [Authorize(Roles = "Admin")]
     [HttpGet("/Admin/Rooms/Create")]
     public async Task<IActionResult> AdminCreate() => RoomView("Create", await PopulateOptionsAsync(new RoomFormViewModel()));
@@ -106,7 +106,7 @@ public class RoomsController(
         TempData["Success"] = "Room added.";
         return RedirectToAction(nameof(AdminIndex));
     }
-
+    // GET Admin/Rooms/Edit/{id}
     [Authorize(Roles = "Admin")]
     [HttpGet("/Admin/Rooms/Edit/{id:int}")]
     public async Task<IActionResult> AdminEdit(int id)
@@ -123,7 +123,7 @@ public class RoomsController(
             AmenityIds = room.RoomAmenities.Select(link => link.AmenityId).ToList()
         }));
     }
-
+    // POST Admin/Rooms/Edit/{id}
     [Authorize(Roles = "Admin")]
     [HttpPost("/Admin/Rooms/Edit/{id:int}"), ValidateAntiForgeryToken]
     public async Task<IActionResult> AdminEdit(int id, [Bind("RoomNumber,BuildingId,Capacity,AmenityIds")] RoomFormViewModel input)
@@ -148,7 +148,7 @@ public class RoomsController(
         TempData["Success"] = "Room updated.";
         return RedirectToAction(nameof(AdminIndex));
     }
-
+    // POST Admin/Rooms/Delete/{id}
     [Authorize(Roles = "Admin")]
     [HttpPost("/Admin/Rooms/Delete/{id:int}"), ValidateAntiForgeryToken]
     public async Task<IActionResult> AdminDelete(int id)
@@ -159,7 +159,7 @@ public class RoomsController(
         else logger.LogWarning("Room {RoomId} deletion rejected: {Reason}", id, error);
         return RedirectToAction(nameof(AdminIndex));
     }
-
+    // Populate the building and amenity options for the room form.
     private async Task<RoomFormViewModel> PopulateOptionsAsync(RoomFormViewModel input)
     {
         input.Buildings = await buildingService.GetAllAsync();
